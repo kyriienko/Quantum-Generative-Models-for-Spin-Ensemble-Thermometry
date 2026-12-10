@@ -1,0 +1,99 @@
+{
+  "thermometry": {
+    "x_type": {
+      "profile": {
+        "readout": 0.015,
+        "x_prep": 0.005
+      },
+      "q_dev_singles_mean": 0.01971501657332758,
+      "q_dev_singles": [
+        0.01691878922897455,
+        0.018776000000000126,
+        0.01832734593709817,
+        0.018712000000000117,
+        0.021475385326940655,
+        0.020696000000000103,
+        0.01938800610887803,
+        0.022956000000000087,
+        0.020185622558056393
+      ],
+      "betaE_mean": 3.9102177986835986,
+      "d2_max": 0.014578831014322446,
+      "q_singles_vs_pairs_max": 0.006176465615040316,
+      "x_type_consistent": true
+    },
+    "full": {
+      "profile": {
+        "readout": 0.015,
+        "x_prep": 0.005,
+        "twoq_depol": 0.005,
+        "zz_miscal": 0.02
+      },
+      "q_dev_singles_mean": 0.03422372696623566,
+      "q_dev_singles": [
+        0.05235615267491961,
+        0.0776960000000001,
+        0.09008454209190903,
+        0.0024680000000001368,
+        0.03984884792929194,
+        0.0455600000000001,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "betaE_mean": 6.817231129608784,
+      "d2_max": 0.12207206582173613,
+      "q_singles_vs_pairs_max": 0.06335446966725555,
+      "x_type_consistent": false
+    }
+  },
+  "compensation": {
+    "x_type": {
+      "target_margin": 0.03,
+      "q_tgt_mean": 0.04971501657332758,
+      "q_eff_mean": 0.049249191314570104,
+      "max_abs_q_eff_minus_tgt": 0.005359999999999948,
+      "added_flip_mean": 0.031231856900893733
+    },
+    "full": {
+      "target_margin": 0.03,
+      "q_tgt_mean": 0.06422372696623566,
+      "q_eff_mean": 0.058666117667630885,
+      "max_abs_q_eff_minus_tgt": 0.021014948855938492,
+      "added_flip_mean": 0.032375065100520205
+    }
+  },
+  "prepared_vs_post": {
+    "x_type": {
+      "M": 20000,
+      "prepared_split_circuit_post": [
+        20000,
+        0
+      ],
+      "singleton_max_dev": 0.02780000000000002,
+      "pair_max_dev": 0.013799999999999993,
+      "ci_5sigma": 0.035355339059327376
+    },
+    "full": {
+      "M": 20000,
+      "prepared_split_circuit_post": [
+        20000,
+        0
+      ],
+      "singleton_max_dev": 0.02629999999999999,
+      "pair_max_dev": 0.02380000000000001,
+      "ci_5sigma": 0.035355339059327376
+    }
+  },
+  "flag": {
+    "n_logical": 8,
+    "r": 3,
+    "p_phys": 0.1,
+    "rho_phys_true": 0.8,
+    "rho_phys_est_mean": 0.7998928370257031,
+    "rho_phys_est_max_abs_err": 0.001661743129411919,
+    "decoded_logical_error": 0.0280103125,
+    "p_fail_predicted": 0.028000000000000008,
+    "rw_bound": 0.2160000000000001
+  }
+}

@@ -1,0 +1,12 @@
+== s_min on LxL lattices (search up to size cap) ==
+L=3 open  n= 9: s_min=3  example=(0, 4, 8)  diag closed=True  L/2=1.5
+L=3 torus n= 9: s_min=3  example=(0, 4, 8)  diag closed=True  L/2=1.5
+L=4 open  n=16: s_min=4  example=(0, 5, 10, 15)  diag closed=True  L/2=2.0
+L=4 torus n=16: s_min=4  example=(0, 2, 5, 13)  diag closed=True  L/2=2.0
+L=5 open  n=25: s_min=5  example=(0, 6, 12, 18, 24)  diag closed=True  L/2=2.5
+L=5 torus n=25: s_min=5  example=(0, 6, 12, 18, 24)  diag closed=True  L/2=2.5
+L=6 open  n=36: s_min=>5  example=None  diag closed=True  L/2=3.0
+L=6 torus n=36: s_min=>5  example=None  diag closed=True  L/2=3.0
+
+== CZ+T moment of the diagonal on the open 6x6 patch ==
+c_diag = 0.125000   expected +-cos(pi/4)^6 = 0.125000

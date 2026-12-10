@@ -1,0 +1,35 @@
+# E0 - Moment gate.
+# Each entry builds one IQPSpec; the driver computes all p_hat_0(S) for
+# |S| <= max_order by the cut-term formula and, when n <= brute_force_max,
+# cross-checks against brute-force FWHT.
+max_order: 4
+brute_force_max: 20          # exact FWHT cross-check only up to this n
+tol: 1.0e-10                 # nonzero-moment threshold
+agree_tol: 1.0e-12           # cut-term vs FWHT agreement requirement
+gen_seed: 20261017           # seed for F_gen random angles / RW random T phases
+
+circuits:
+  - key: rw_cz_t_2d_6x6
+    family: rw_cz_t          # Clifford (CZ) edges + random T phases
+    graph: {kind: square, w: 6, L: 6}
+    note: "RW-type 2D patch (CZ + T phases), 36 qubits"
+
+  - key: rw_cz_t_3d_rhg
+    family: rw_cz_t
+    graph: {kind: rhg3d, L: 2}
+    note: "RW-type 3D/RHG patch, CZ (exp(iZZ pi/4)) + one T layer, 18 qubits deg 4"
+
+  - key: fpi8_square_6x6
+    family: fpi8
+    graph: {kind: square, w: 6, L: 6}
+    note: "F_pi/8 square, 36 qubits"
+
+  - key: fpi8_heavy_hex_27
+    family: fpi8
+    graph: {kind: heavy_hex}
+    note: "F_pi/8 heavy-hex patch, 27 qubits"
+
+  - key: fgen_square_4x5
+    family: fgen             # random angles in [0.2, 0.6]
+    graph: {kind: square, w: 4, L: 5}
+    note: "F_gen random angles, 20 qubits (brute-force cross-checkable)"

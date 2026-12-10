@@ -1,0 +1,24 @@
+# E4 - Classical competitor benchmark with identical information.
+# Each competitor is given the circuit + the true q and must approximate p_q.
+# Exact TV for 2D patches; the strip transfer-matrix sampler is the "wins on
+# strips" entry (reproduces p_q exactly, cost O(L 4^w)).
+# Gate G2: does a q window exist (at the largest n) where TV to EVERY cheap
+# competitor is >= 0.2?
+
+family: fpi8
+
+exact_patches:
+  - {key: square_4x4, kind: square, w: 4, L: 4, maxent: true}    # n = 16
+  - {key: square_4x5, kind: square, w: 4, L: 5, maxent: false}   # n = 20
+  - {key: square_4x6, kind: square, w: 4, L: 6, maxent: false}   # n = 24 (G2 decider)
+
+strip_demo: {key: strip_4x5, w: 4, L: 5}   # exact, shows strip-transfer wins
+
+# "cheap" competitors used for the G2 decision (strip-transfer excluded: exact but
+# exponential in width; empirical_resample excluded: needs data, not fresh-sample).
+cheap: [uniform, independent, fourier_l2, fourier_l4]
+
+q_values: [0.0, 0.02, 0.04, 0.06, 0.08, 0.10, 0.13, 0.16, 0.20, 0.25, 0.30]
+g2_threshold: 0.2
+g2_decider: square_4x6
+gen_seed: 20261017

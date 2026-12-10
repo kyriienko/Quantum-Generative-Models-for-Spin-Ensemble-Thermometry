@@ -1,0 +1,9 @@
+{
+  "geometry": "square_3x4",
+  "regime": "rw_window",
+  "M": 100000,
+  "seeds": 200,
+  "coverage": 1.0,
+  "target": 0.9,
+  "n": 12
+}

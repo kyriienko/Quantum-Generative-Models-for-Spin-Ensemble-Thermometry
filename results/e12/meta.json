@@ -1,0 +1,25 @@
+{
+  "generated": "2026-10-18T16:45:43.951932+00:00",
+  "config": {
+    "fake_backend": "FakeSherbrooke",
+    "n": 12,
+    "seed_qubit": 60,
+    "n_candidate": 16,
+    "shots_candidate": 20000,
+    "q_dev_exclude": 0.08,
+    "family": "fpi8",
+    "regime": [
+      0.05,
+      0.13
+    ],
+    "M_train": 200000,
+    "shots": 100000,
+    "max_distinct_circuits": 200,
+    "optimization_level": 1,
+    "seed": 20261018
+  },
+  "numpy": "2.4.2",
+  "qiskit": "2.6.0",
+  "qiskit_aer": "0.17.2",
+  "qiskit_ibm_runtime": "0.50.0"
+}

@@ -1,0 +1,63 @@
+# E21 - Sensing with unknown geometry.
+# One fixed commuting sequence with a uniform edge angle theta on a graph G, product input
+# with polarisations r, projective readout.  Graph selection within a candidate class by
+# exact maximum likelihood (r free per candidate), angle sweep throughout; unknown angles;
+# two-condition fingerprint; stress and falsification; Fisher check.
+
+seed: 20261115
+thetas: [0.09817477, 0.19634954, 0.26179939, 0.39269908, 0.58904862, 0.78539816]   # pi/32, pi/16, pi/12, pi/8, 3pi/16, pi/4
+theta_names: ["pi/32", "pi/16", "pi/12", "pi/8", "3pi/16", "pi/4"]
+restarts: 1                      # random starts in addition to the singleton-inversion start
+
+partA:
+  note:                          # the five-spin chain of the NMR note
+    r: [0.80, -0.65, 0.72, 0.61, -0.75]
+    M: 50000
+    theta: 0.39269908
+    seed: 27
+  sweep:
+    instances:
+      - {n_backbone: 5, pendants: [1, 2, 3], seeds: 20}      # n = 8
+      - {n_backbone: 6, pendants: [1, 2, 3, 4], seeds: 10}   # n = 10
+    patterns: {strong: 1.0, weak: 0.125}                     # scale of the mixed-sign pattern
+    M: [1000, 3000, 10000, 30000, 100000]
+    n_random_trees: 4
+    accuracy_target: 0.95
+
+partB:
+  n_backbone: 5
+  pendants: [1, 2, 3]
+  M: [10000, 100000]
+  seeds: 10
+  theta_max: 0.78539816
+  confounded: {site: 2, phi: 0.2, theta: 0.26179939, M: 100000, phi_grid: 41}
+
+partC:
+  n_backbone: 5
+  pendants: [1, 2, 3]
+  sites: [1, 4, 6]
+  deltas: [0.02, 0.05, 0.10]
+  M: [10000, 100000]
+  seeds: 10
+  bootstrap: 50
+  batch_sizes: [10, 100, 1000]
+  n_batches: 200
+  angle_variant: {edge: [1, 2], dtheta: 0.1, M: 100000, seeds: 10}
+
+partD:
+  n_backbone: 5
+  pendants: [1, 2, 3]
+  thetas: [0.26179939, 0.39269908]
+  M: 100000
+  seeds: 20
+  calibration_seeds: 40
+  false_alarm: 0.05
+  residual_edge: [5, 7]
+  residual_angle: [0.1, 0.2, 0.3]
+  readout_eps: [0.01, 0.03, 0.05]
+  xy_eps: [0.02, 0.05, 0.10]
+  dimer_kappa_frac: [0.5, 0.9]   # fraction of the feasible negative covariance inside each dimer
+
+partE:
+  thetas: [0.26179939, 0.39269908]
+  scales: [1.0, 0.1, 0.0001]

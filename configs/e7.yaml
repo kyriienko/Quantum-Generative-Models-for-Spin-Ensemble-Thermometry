@@ -1,0 +1,29 @@
+# E7 - Untrained-correlation prediction and the error triangle.
+# E7a: fit SINGLES ONLY on M training records; predict held-out pairs, connected triples,
+#      plaquettes and connected |S|=6,8 sets; compare with independent-bit and pairwise
+#      MaxEnt models fitted to the SAME records (MaxEnt uses singles + all pairs).
+# E7b: error triangle on a noisy simulator (Aer): training error (exact), deployment error
+#      (device output vs ideal learned model), end-to-end error, with compensation.
+
+family: fpi8
+
+e7a:
+  geometries:
+    - {key: square_4x4, kind: square, w: 4, L: 4}     # n = 16, has plaquettes
+    - {key: heavyhex_16, kind: heavy_hex_sub, n: 16}  # n = 16, no 4-cycles
+  regime: [0.005, 0.13]        # hidden q* range (E1 'mixed')
+  M_values: [100000, 1000000]  # training records
+  n_connected_sets: 30         # random connected sets per size
+  connected_sizes: [3, 6, 8]
+  delta: 0.1                   # Hoeffding confidence for the noise floor
+  seed0: 20261018
+
+e7b:
+  geometry: {key: square_3x3, kind: square, w: 3, L: 3}   # n = 9 (Aer-cheap)
+  regime: [0.05, 0.13]         # q* >= device noise so compensation is feasible
+  M_train: 200000              # synthetic classical training records (exact sampler)
+  M_dev: 400000                # device shots per run (thermometry / deployment)
+  noise_profiles:
+    x_type: {readout: 0.015, x_prep: 0.005}
+    full:   {readout: 0.015, x_prep: 0.005, twoq_depol: 0.005, zz_miscal: 0.02}
+  seed: 20261018

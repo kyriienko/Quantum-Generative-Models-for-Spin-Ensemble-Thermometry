@@ -1,0 +1,36 @@
+{
+  "generated": "2026-10-17T19:29:12.008144+00:00",
+  "config": {
+    "geometry": {
+      "kind": "square",
+      "w": 3,
+      "L": 3
+    },
+    "family": "fpi8",
+    "noise_profiles": {
+      "x_type": {
+        "readout": 0.015,
+        "x_prep": 0.005
+      },
+      "full": {
+        "readout": 0.015,
+        "x_prep": 0.005,
+        "twoq_depol": 0.005,
+        "zz_miscal": 0.02
+      }
+    },
+    "M": 1000000,
+    "M_prepared": 20000,
+    "target_margin": 0.03,
+    "d2_threshold": 0.03,
+    "delta": 0.05,
+    "seed": 20261017,
+    "flag": {
+      "n_logical": 8,
+      "r": 3,
+      "p_phys": 0.1,
+      "M": 400000
+    }
+  },
+  "numpy": "2.4.2"
+}

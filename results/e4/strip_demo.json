@@ -1,0 +1,15 @@
+{
+  "key": "strip_4x5",
+  "n": 20,
+  "w": 4,
+  "L": 5,
+  "q": 0.08,
+  "strip_transfer_tv": 3.2745679972836737e-16,
+  "cheap_tv": {
+    "uniform": 0.42184620419971397,
+    "independent": 0.26660969793011896,
+    "fourier_l2": 0.27180613421902533,
+    "fourier_l4": 0.1997867725431399
+  },
+  "cost_note": "strip transfer cost O(L*4^w); here 4^4=256 states/column. Width w>=10 => 4^10~1e6 states/column, the boundary where the strip sampler stops being cheap (justifies hard regime width>=10)."
+}

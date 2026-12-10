@@ -1,0 +1,36 @@
+# E20 - Molecular bitstring learning.
+# Spin-echo sequence U(t) = exp(-i t sum_e g_e X_j X_k) on a tree molecule (backbone +
+# pendants), product input with the 12-site hyperpolarised pattern, projective readout at
+# several durations.  Populations and couplings are fitted jointly from the singleton
+# trajectories; validation at withheld durations.
+#
+# Part A  n = 12 (exact validation): scales x shot budgets x shot split x repeats.
+# Part B  n = 60 (tree sampler, local validation): one scale, two shot budgets.
+
+seed: 20261113
+J_range_hz: [3.0, 12.0]
+g_max_hz: 20.0                       # coupling bound of the fit
+r_pattern: [0.25, 0.30, 0.20, 0.28, 0.05, 0.03, 0.22, 0.04, 0.06, 0.02, 0.05, 0.03]
+times_ms: [3, 6, 10, 15, 22, 30, 45, 65, 90, 120]
+withheld_ms: [18, 50, 100]
+fit: {restarts: 4, grid_points: 241, sweeps: 3}
+bootstrap: 50
+n_triples: 20                        # path triples checked at withheld durations
+
+partA:
+  n_backbone: 6
+  scales: [1.0, 0.3, 0.1]
+  shots_total: [100000, 1000000, 10000000]
+  short_fraction: [null, 0.5]        # null = equal split; 0.5 = half the shots at the shortest duration
+  repeats: 3
+  n_gen: 1000000                     # synthetic bitstrings drawn from the fitted model at withheld durations
+
+partB:
+  n_backbone: 30
+  scale: 0.3
+  shots_total: [1000000, 10000000]
+  short_fraction: 0.5
+  repeats: 1
+  n_gen: 200000
+  block_size: 3                      # consecutive backbone sites per validation block (+ their pendants)
+  n_blocks: 3

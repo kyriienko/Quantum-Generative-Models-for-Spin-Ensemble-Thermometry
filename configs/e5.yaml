@@ -1,0 +1,18 @@
+# E5 - Strip-scale exact validation.
+# Data from the strip sampler at hidden q*; learn q_hat (diagonal inversion);
+# deploy with the strip sampler at q_hat; score with exact log-likelihood/KL,
+# exact 3x3 block-marginal TVs, |S|=8 witness moments, and parameter RMSE.
+#
+# The two-replica transfer is O(w 4^w) per column; FFBS sampling of M strings is
+# O(L 2^w 4^w M).  We use w=4 strips and moderate M; the acceptance is evaluated at
+# the M actually used.
+
+family: fpi8
+strips:
+  - {key: strip_4x8, w: 4, L: 8, M_train: 200000, M_test: 100000}
+  - {key: strip_4x16, w: 4, L: 16, M_train: 100000, M_test: 50000}
+
+q_bounds: [0.05, 0.13]     # hidden q* per site (RW window)
+delta: 0.05                # witness CI confidence 1-delta
+seed0: 20261017
+kl_accept: 1.0e-3          # acceptance: KL <= this (evaluated at the M used)

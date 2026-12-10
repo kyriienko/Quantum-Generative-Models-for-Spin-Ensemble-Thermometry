@@ -1,0 +1,19 @@
+# E3 - Learnability / hardness phase diagram.
+# Sweep the mean flip q; for F_pi/8 and the RW-type CZ family measure
+# TV(p_q, Unif), chi^2, collision probability, Fourier weight profiles, the exact
+# TV of degree-l Fourier-truncation samplers, and the learning error at fixed M.
+#
+# Expected picture: the RW-type (CZ) rows sit essentially on uniform and collapse
+# further with n; the F_pi/8 rows stay Theta(1) from uniform while low-l
+# truncations fail for q below a measured value -> the deployment window.
+
+geometries:
+  - {key: square_4x4, kind: square, w: 4, L: 4}   # n = 16
+  - {key: square_4x5, kind: square, w: 4, L: 5}   # n = 20
+  - {key: heavyhex_20, kind: heavy_hex_sub, n: 20}
+
+families: [fpi8, rw_cz_t]
+q_values: [0.0, 0.02, 0.04, 0.06, 0.08, 0.10, 0.13, 0.16, 0.20, 0.25, 0.30]
+trunc_orders: [2, 4]
+learn_M: 200000
+gen_seed: 20261017

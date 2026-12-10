@@ -1,0 +1,33 @@
+== (A) exhaustive ensemble average of Z_0 vs formula ==
+n=3 p=0.5: exhaustive E[Z0] = 2.4375000000   formula alpha = 2.4375000000
+n=4 p=0.5: exhaustive E[Z0] = 2.7734375000   formula alpha = 2.7734375000
+n=4 p=0.3: exhaustive E[Z0] = 3.4590375000   formula alpha = 3.4590375000
+
+== (B) Monte Carlo E_C[Z_0] vs formula, p = gamma ln n / n ==
+gamma=2.5 n=12: MC mean Z0 = 2.583 +/- 0.042 (min 2.16, max 3.14, 40 seeds, 0s)   formula = 2.547
+gamma=2.5 n=16: MC mean Z0 = 2.573 +/- 0.063 (min 2.14, max 3.56, 30 seeds, 2s)   formula = 2.588
+gamma=2.5 n=20: MC mean Z0 = 2.511 +/- 0.065 (min 2.19, max 3.19, 16 seeds, 41s)   formula = 2.580
+gamma=2.5 n=24: MC mean Z0 = 2.450 +/- 0.041 (min 2.32, max 2.59, 6 seeds, 602s)   formula = 2.552
+gamma=3.0 n=12: MC mean Z0 = 2.241 +/- 0.033 (min 2.01, max 3.01, 40 seeds, 0s)   formula = 2.213
+gamma=3.0 n=16: MC mean Z0 = 2.199 +/- 0.022 (min 2.03, max 2.49, 30 seeds, 7s)   formula = 2.221
+gamma=3.0 n=20: MC mean Z0 = 2.214 +/- 0.035 (min 2.08, max 2.48, 16 seeds, 98s)   formula = 2.207
+gamma=3.0 n=24: MC mean Z0 = 2.277 +/- 0.046 (min 2.10, max 2.40, 6 seeds, 499s)   formula = 2.189
+
+== (C) alpha(n, gamma ln n / n) from the exact formula ==
+gamma \ n:        16        32        64       128       256       512      1024      2048      4096      8192
+gamma=1.5:     6.784    10.770    13.378    14.628    18.424    25.609    38.821    64.603   119.583   250.609
+gamma=2.0:     3.604     3.738     3.457     3.342     3.309     3.299     3.295     3.295     3.296     3.296
+gamma=2.2:     3.067     3.018     2.806     2.710     2.651     2.603     2.560     2.521     2.483     2.449
+gamma=2.5:     2.588     2.488     2.363     2.299     2.252     2.213     2.180     2.152     2.128     2.107
+gamma=3.0:     2.221     2.157     2.107     2.078     2.057     2.042     2.030     2.022     2.015     2.011
+gamma=4.0:     2.028     2.018     2.010     2.006     2.003     2.002     2.001     2.000     2.000     2.000
+
+== (D) c_min = 2^{-(d_max+1)/2} of G(n, gamma ln n / n), 50 samples ==
+gamma=2.5: n=100: d_max=19.8, c_min=7.40e-04; n=1000: d_max=32.0, c_min=1.09e-05; n=10000: d_max=43.6, c_min=1.95e-07; n=100000: d_max=55.3, c_min=3.33e-09   local exponents c_min ~ n^-x: 1.83, 1.75, 1.77
+gamma=3.0: n=100: d_max=23.0, c_min=2.46e-04; n=1000: d_max=36.4, c_min=2.38e-06; n=10000: d_max=50.3, c_min=1.91e-08; n=100000: d_max=62.9, c_min=2.41e-10   local exponents c_min ~ n^-x: 2.01, 2.10, 1.90
+
+== (E) regime L on one F_sparse instance, n=24, gamma=3: sum_i q_i = 0.5 ==
+instance: edges=111, d_max=15, c_min=0.0039, Z0=2.234, TV(p_q, p_0) = 0.1463 <= sum q = 0.500
+M=  100000: max|q_hat-q*| = 0.1595, L1 = 0.7660, exact TV(p_qhat, p_q*) = 0.0915
+M= 1000000: max|q_hat-q*| = 0.0609, L1 = 0.2947, exact TV(p_qhat, p_q*) = 0.0248
+M= 4000000: max|q_hat-q*| = 0.0446, L1 = 0.2272, exact TV(p_qhat, p_q*) = 0.0214

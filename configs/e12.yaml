@@ -1,0 +1,24 @@
+# E12 - Hardware dry run.
+# Fake IBM backend (calibration-derived noise, real heavy-hex coupling map) through the SAME
+# IBMBackend / SamplerV2 code path that a QPU session will use.
+#   1. choose a connected n-qubit induced patch of the device map (no routing),
+#   2. report compiled resources (two-qubit gates, depth),
+#   3. thermometry: bare run -> q_dev, D2,
+#   4. stage A: synthetic classical records -> q_hat (exact training error),
+#   5. stage B: deploy q_hat naively and with compensation; triangle vs exact p_qhat,
+#   6. direct preparation vs base-run XOR (hardware identity),
+#   7. drift: repeat the bare run and compare q_dev.
+
+fake_backend: FakeSherbrooke     # 127-qubit Eagle heavy-hex; any qiskit_ibm_runtime fake backend
+n: 12
+seed_qubit: 60                   # BFS seed on the device map (central region)
+n_candidate: 16                  # step 0: thermometry on a larger candidate region first (2^16 states: cheap)
+shots_candidate: 20000           # shots for the candidate thermometry (CI half-width ~0.03 at c_min=0.25)
+q_dev_exclude: 0.08              # exclude candidate qubits whose effective flip rate exceeds this
+family: fpi8
+regime: [0.05, 0.13]             # hidden q* >= device noise so compensation is feasible
+M_train: 200000                  # synthetic training records (exact sampler)
+shots: 100000                    # device shots per run
+max_distinct_circuits: 200
+optimization_level: 1
+seed: 20261018

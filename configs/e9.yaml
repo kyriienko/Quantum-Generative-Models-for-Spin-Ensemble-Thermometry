@@ -1,0 +1,13 @@
+# E9 - Sparse ensemble F_sp in the low-temperature regime (Theorem A).
+# For each n, draw instances of F_sp(n, gamma ln n / n) (theta_e = +-pi/8, phi_j in {1,3,5,7} pi/8),
+# a spectrum with sum_i q_i = delta, M exact samples, singles-only inversion, exact deployed TV.
+# Records the sample-complexity driver sum_j 1/|c_j| and its growth with n.
+
+gamma: 3.0
+delta_total: 0.5                 # sum_i q_i (low-temperature regime)
+ns: [12, 16, 20, 24]
+instances: {12: 4, 16: 3, 20: 2, 24: 1}
+M_values: [100000, 1000000, 4000000]
+tv_target: 0.05                  # report the M needed for TV <= this (extrapolated as M^-1/2)
+delta_ci: 0.1
+seed0: 20261018

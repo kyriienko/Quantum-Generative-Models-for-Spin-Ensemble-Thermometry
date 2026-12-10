@@ -1,0 +1,44 @@
+{
+ "methods": [
+  "greedy",
+  "random-greedy",
+  "labels",
+  "spinglass",
+  "walktrap",
+  "betweenness"
+ ],
+ "repeats": 32,
+ "rows": [
+  {
+   "n": 40,
+   "d": 5,
+   "graph": 0,
+   "edges": 100,
+   "treewidth_min_fill": 12,
+   "plain": {
+    "log2_ops": 16.110320173609697,
+    "width": 12.0,
+    "slices": 1,
+    "seconds": 2.8162927627563477,
+    "score_best_by_quarter": [
+     Infinity,
+     18.690760213884296,
+     16.13700102757374,
+     16.13700102757374
+    ]
+   },
+   "sliced_2^30": {
+    "log2_ops": 16.110320173609697,
+    "width": 12.0,
+    "slices": 1,
+    "seconds": 0.0
+   },
+   "sliced_2^34": {
+    "log2_ops": 16.110320173609697,
+    "width": 12.0,
+    "slices": 1,
+    "seconds": 0.0
+   }
+  }
+ ]
+}

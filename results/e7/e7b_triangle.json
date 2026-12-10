@@ -1,0 +1,67 @@
+{
+ "n": 9,
+ "spec_hash": "9c815a8d4774",
+ "q_true": [
+  0.11997020061489762,
+  0.08088828537314255,
+  0.05272442759169833,
+  0.10872702329797235,
+  0.11872204119396275,
+  0.11159630778158258,
+  0.1033051730821383,
+  0.051484514602756166,
+  0.05018604288739483
+ ],
+ "q_hat": [
+  0.11558846947574536,
+  0.07876000000000011,
+  0.05828453592838756,
+  0.10236000000000012,
+  0.12017052141783424,
+  0.1137800000000001,
+  0.10349694351745542,
+  0.04654000000000014,
+  0.047324380819996126
+ ],
+ "training_tv": 0.004386835252170753,
+ "param_l1": 0.030067267694717036,
+ "empirical_tv_floor_at_M_dev": 0.013581450592395058,
+ "profiles": {
+  "x_type": {
+   "q_dev_mean": 0.02020212720986371,
+   "q_dev_max": 0.023367603073395915,
+   "naive": {
+    "deployment_tv_vs_learned": 0.027428542258995856,
+    "end_to_end_tv_vs_target": 0.026559023290163908,
+    "singleton_max_dev_vs_learned": 0.01348499999999997,
+    "triangle_holds": true
+   },
+   "compensated": {
+    "deployment_tv_vs_learned": 0.01336993939139978,
+    "end_to_end_tv_vs_target": 0.013950166708261652,
+    "singleton_max_dev_vs_learned": 0.0037799999999999223,
+    "triangle_holds": true
+   },
+   "compensation_feasible": true,
+   "added_flip_mean": 0.07001336169265615
+  },
+  "full": {
+   "q_dev_mean": 0.004814595939980706,
+   "q_dev_max": 0.02343831375151456,
+   "naive": {
+    "deployment_tv_vs_learned": 0.03480571522030902,
+    "end_to_end_tv_vs_target": 0.03424282644287957,
+    "singleton_max_dev_vs_learned": 0.0156250000000005,
+    "triangle_holds": true
+   },
+   "compensated": {
+    "deployment_tv_vs_learned": 0.0317502352424876,
+    "end_to_end_tv_vs_target": 0.03047719449253068,
+    "singleton_max_dev_vs_learned": 0.01622000000000018,
+    "triangle_holds": true
+   },
+   "compensation_feasible": true,
+   "added_flip_mean": 0.0832068695565279
+  }
+ }
+}

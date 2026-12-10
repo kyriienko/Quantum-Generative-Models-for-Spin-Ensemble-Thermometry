@@ -1,0 +1,26 @@
+# E6 - Noisy-simulator (Aer) diagnostics.
+# Metrics at this scale are diagnostics only; no TV claims.
+#
+# E6a device thermometry, E6b compensated deployment, E6c quantum-prepared vs
+# post-processed, E6e flag-encoded variant.  (E6d polarisation-restoration
+# infeasibility is stated analytically in the report; QPU runs are additive.)
+
+geometry: {kind: square, w: 3, L: 3}   # n = 9 (keeps Aer per-shot circuits cheap)
+family: fpi8
+
+noise_profiles:
+  x_type: {readout: 0.015, x_prep: 0.005}                          # X-type only
+  full:   {readout: 0.015, x_prep: 0.005, twoq_depol: 0.005, zz_miscal: 0.02}
+
+M: 1000000           # base / thermometry / compensation shots (D2 sampling floor ~1/sqrt(M)/base)
+M_prepared: 20000    # E6c prepared-vs-postprocessed shots (per-shot X^y circuits)
+target_margin: 0.03  # E6b: q_tgt = q_dev + margin (componentwise)
+d2_threshold: 0.03   # D2 consistency threshold (sampling floor at M=1e6 for this geometry)
+delta: 0.05
+seed: 20261017
+
+flag:                # E6e flag-encoded channel (pure channel sim)
+  n_logical: 8
+  r: 3
+  p_phys: 0.10
+  M: 400000

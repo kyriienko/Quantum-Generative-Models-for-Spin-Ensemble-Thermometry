@@ -1,0 +1,20 @@
+# E25 - small noisy rehearsal of the hardware protocol.
+# Heron-class noise model; the fake backend exposes CZ only, so each ZZ rotation costs two CZ gates.
+backend: FakeFez
+sizes: [16]
+seed_qubit: 60
+readout_error_exclude: 0.03       # shortlist from the calibration data
+cz_error_exclude: 0.01
+shots: {16: 50000, 20: 10000}      # per circuit; set by the timing probe (about 11 and 100 ms per shot)
+shots_per_input: 10                 # physical inputs: shots per input string in the parameter sweep
+optimization_level: 1
+seed: 20261122
+backend_options: {}
+
+angles_H2: ["pi/16", "pi/12", "pi/8"]
+q_star_max: 0.16
+
+# H5: heterogeneous edge angles and injected occupations
+H5_theta_range: ["pi/14", "pi/8"]
+H5_q_in_range: [0.05, 0.15]
+H5_z_edge: 5.0

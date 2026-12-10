@@ -1,0 +1,37 @@
+# E24 - Encode and restore on fake IBM backends.
+#   P1 thermometry and patch (bare runs at four angles, drift at the end)
+#   P2 encode and restore a spectrum (compensated deployment, untrained parities vs fresh run)
+#   P3 encode and restore a register (couplings g_e t at ten durations on the patch tree)
+#   P4 two-condition sensing (Delta r on three sites, bootstrap, LLR classification)
+#   P5 restore the geometry (per-candidate maximum likelihood on P2 device samples)
+#   P6 moment-level mitigation on the bare run
+
+backends: [FakeSherbrooke, FakeTorino]   # Eagle (ecr) and Heron (cz) calibration-derived noise models
+n: 12
+seed_qubit: {default: 60, FakeTorino: 60}
+n_candidate: 16
+shots_candidate: 20000
+q_dev_exclude: 0.08
+shots: 100000
+max_distinct_circuits: 200                # P2: most common input strings as real circuits, rest by XOR post-processing
+max_distinct_circuits_prepared: 500       # P3/P4: prepared inputs (near-uniform strings), ~1/4 of the shots as distinct circuits
+optimization_level: 1
+seed: 20261115
+
+angles_P2: ["pi/16", "pi/12", "pi/8"]
+q_star_max: 0.16
+angles_P4: ["pi/12", "pi/8"]
+angles_P5: ["pi/12", "pi/8"]
+
+# P3 register (as E20)
+J_range_hz: [3.0, 12.0]
+g_max_hz: 20.0
+times_ms: [3, 6, 10, 15, 22, 30, 45, 65, 90, 120]
+withheld_ms: [18, 50, 100]
+fit: {restarts: 4, grid_points: 241, sweeps: 3}
+bootstrap: 20
+
+# P4
+delta_r: 0.05
+delta_sites: [0, 4, 8]
+batches: [10, 100, 1000]

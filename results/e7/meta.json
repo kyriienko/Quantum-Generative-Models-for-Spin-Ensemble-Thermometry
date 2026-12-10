@@ -1,0 +1,65 @@
+{
+  "generated": "2026-12-10T10:03:36.957899+00:00",
+  "config": {
+    "family": "fpi8",
+    "e7a": {
+      "geometries": [
+        {
+          "key": "square_4x4",
+          "kind": "square",
+          "w": 4,
+          "L": 4
+        },
+        {
+          "key": "heavyhex_16",
+          "kind": "heavy_hex_sub",
+          "n": 16
+        }
+      ],
+      "regime": [
+        0.005,
+        0.13
+      ],
+      "M_values": [
+        100000,
+        1000000
+      ],
+      "n_connected_sets": 30,
+      "connected_sizes": [
+        3,
+        6,
+        8
+      ],
+      "delta": 0.1,
+      "seed0": 20261018
+    },
+    "e7b": {
+      "geometry": {
+        "key": "square_3x3",
+        "kind": "square",
+        "w": 3,
+        "L": 3
+      },
+      "regime": [
+        0.05,
+        0.13
+      ],
+      "M_train": 200000,
+      "M_dev": 400000,
+      "noise_profiles": {
+        "x_type": {
+          "readout": 0.015,
+          "x_prep": 0.005
+        },
+        "full": {
+          "readout": 0.015,
+          "x_prep": 0.005,
+          "twoq_depol": 0.005,
+          "zz_miscal": 0.02
+        }
+      },
+      "seed": 20261018
+    }
+  },
+  "numpy": "2.4.2"
+}

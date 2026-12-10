@@ -1,0 +1,38 @@
+== BMS sparse ensemble (as defined) ==
+gamma=2.0 n=14: edges=23.5 (Clifford 8.0) dmean=3.36  Z0=   4.36  visible-singleton frac=0.21  nonzero moments |S|=1,2,3: 3.0/14, 8.5/91, 29.5/364
+gamma=2.0 n=16: edges=33.2 (Clifford 12.2) dmean=4.16  Z0=   2.59  visible-singleton frac=0.14  nonzero moments |S|=1,2,3: 2.2/16, 6.0/120, 28.2/560
+gamma=2.0 n=18: edges=37.0 (Clifford 12.8) dmean=4.11  Z0=   4.13  visible-singleton frac=0.19  nonzero moments |S|=1,2,3: 3.5/18, 12.0/153, 44.2/816
+gamma=2.0 n=20: edges=42.5 (Clifford 15.8) dmean=4.25  Z0=   3.79  visible-singleton frac=0.17  nonzero moments |S|=1,2,3: 3.5/20, 11.5/190, 45.2/1140
+gamma=4.0 n=14: edges=51.2 (Clifford 18.5) dmean=7.32  Z0=   2.07  visible-singleton frac=0.02  nonzero moments |S|=1,2,3: 0.2/14, 5.2/91, 38.8/364
+gamma=4.0 n=16: edges=66.5 (Clifford 24.0) dmean=8.31  Z0=   2.00  visible-singleton frac=0.02  nonzero moments |S|=1,2,3: 0.2/16, 2.8/120, 23.5/560
+gamma=4.0 n=18: edges=68.0 (Clifford 25.2) dmean=7.56  Z0=   2.01  visible-singleton frac=0.00  nonzero moments |S|=1,2,3: 0.0/18, 3.5/153, 20.8/816
+gamma=4.0 n=20: edges=85.5 (Clifford 31.5) dmean=8.55  Z0=   2.01  visible-singleton frac=0.01  nonzero moments |S|=1,2,3: 0.2/20, 2.0/190, 18.0/1140
+
+== F_sparse: ER(n, gamma ln n / n), theta=pi/8 everywhere, phi=pi/8 ==
+gamma=1.0 n=12: dmean=1.96 dmax=4.0 c_min=0.1875  Z0=   21.22 (min 14.71, max 31.98)
+gamma=1.0 n=14: dmean=2.25 dmax=5.0 c_min=0.1326  Z0=   37.92 (min 22.78, max 61.94)
+gamma=1.0 n=16: dmean=2.59 dmax=5.0 c_min=0.1326  Z0=   39.93 (min 18.76, max 79.38)
+gamma=1.0 n=18: dmean=2.03 dmax=5.0 c_min=0.1250  Z0=   97.28 (min 78.66, max 149.87)
+gamma=1.0 n=20: dmean=2.12 dmax=5.2 c_min=0.1158  Z0=  164.86 (min 68.29, max 341.40)
+gamma=2.0 n=12: dmean=3.96 dmax=7.0 c_min=0.0644  Z0=    8.52 (min 6.08, max 10.53)
+gamma=2.0 n=14: dmean=4.39 dmax=7.8 c_min=0.0501  Z0=    8.12 (min 6.60, max 11.81)
+gamma=2.0 n=16: dmean=4.97 dmax=7.8 c_min=0.0543  Z0=    6.29 (min 4.76, max 7.89)
+gamma=2.0 n=18: dmean=5.33 dmax=8.5 c_min=0.0391  Z0=    6.31 (min 4.03, max 9.63)
+gamma=2.0 n=20: dmean=6.10 dmax=10.2 c_min=0.0211  Z0=    5.86 (min 4.46, max 9.29)
+gamma=3.0 n=12: dmean=6.46 dmax=8.2 c_min=0.0423  Z0=    5.75 (min 4.67, max 7.79)
+gamma=3.0 n=14: dmean=7.75 dmax=10.8 c_min=0.0172  Z0=    4.80 (min 3.79, max 5.78)
+gamma=3.0 n=16: dmean=7.59 dmax=10.8 c_min=0.0184  Z0=    4.45 (min 3.70, max 4.96)
+gamma=3.0 n=18: dmean=7.53 dmax=12.0 c_min=0.0110  Z0=    3.71 (min 3.56, max 3.97)
+gamma=3.0 n=20: dmean=8.65 dmax=12.0 c_min=0.0114  Z0=    3.10 (min 2.76, max 3.45)
+
+== F_sparse with random non-Clifford local phases phi in {1,3,5,7} pi/8 ==
+gamma=2.0 n=12: dmean=4.71 c_min=0.0566  Z0=    4.03 (min 3.36, max 4.52)
+gamma=2.0 n=14: dmean=5.14 c_min=0.0488  Z0=    3.82 (min 3.74, max 3.99)
+gamma=2.0 n=16: dmean=5.16 c_min=0.0393  Z0=    4.81 (min 3.69, max 6.24)
+gamma=2.0 n=18: dmean=5.53 c_min=0.0423  Z0=    4.40 (min 2.93, max 5.79)
+gamma=2.0 n=20: dmean=5.68 c_min=0.0221  Z0=    5.01 (min 3.49, max 8.41)
+gamma=3.0 n=12: dmean=6.87 c_min=0.0368  Z0=    3.33 (min 2.87, max 3.79)
+gamma=3.0 n=14: dmean=7.50 c_min=0.0211  Z0=    2.84 (min 2.39, max 3.19)
+gamma=3.0 n=16: dmean=8.34 c_min=0.0125  Z0=    2.60 (min 2.32, max 2.78)
+gamma=3.0 n=18: dmean=8.28 c_min=0.0133  Z0=    2.48 (min 2.40, max 2.55)
+gamma=3.0 n=20: dmean=8.80 c_min=0.0102  Z0=    2.42 (min 2.27, max 2.56)

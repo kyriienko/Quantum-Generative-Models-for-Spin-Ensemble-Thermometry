@@ -1,0 +1,103 @@
+{
+ "rows": [
+  {
+   "n": 20,
+   "d": 5,
+   "edges": 50,
+   "elimination": {
+    "log2_ops": 11.28424574982967,
+    "width": 8.0
+   },
+   "log2_ops_tree": 11.487840033823051,
+   "width_tree": 8.0,
+   "seconds": 0.012978799873962998,
+   "amplitude_abs": 0.0003444865671880453,
+   "ops_per_second": 221283.94211251923,
+   "brute_force_difference": 4.663329871477281e-19
+  },
+  {
+   "n": 40,
+   "d": 5,
+   "edges": 100,
+   "elimination": {
+    "log2_ops": 17.703457527501854,
+    "width": 15.0
+   },
+   "log2_ops_tree": 17.728292564047244,
+   "width_tree": 15.0,
+   "seconds": 0.011263600084930658,
+   "amplitude_abs": 4.1968291590729177e-07,
+   "ops_per_second": 19278383.319957595
+  },
+  {
+   "n": 50,
+   "d": 5,
+   "edges": 125,
+   "elimination": {
+    "log2_ops": 21.07158674732288,
+    "width": 18.0
+   },
+   "log2_ops_tree": 20.41535391265584,
+   "width_tree": 16.0,
+   "seconds": 0.02236609999090433,
+   "amplitude_abs": 1.5382662125077806e-09,
+   "ops_per_second": 62523551.2927463
+  },
+  {
+   "n": 60,
+   "d": 5,
+   "edges": 150,
+   "elimination": {
+    "log2_ops": 23.5593768571135,
+    "width": 20.0
+   },
+   "log2_ops_tree": 24.54737279768797,
+   "width_tree": 21.0,
+   "seconds": 0.5090681000147015,
+   "amplitude_abs": 1.422893986721594e-10,
+   "ops_per_second": 48163677.90339229
+  },
+  {
+   "n": 70,
+   "d": 5,
+   "edges": 175,
+   "elimination": {
+    "log2_ops": 27.49374844487102,
+    "width": 24.0
+   },
+   "log2_ops_tree": 26.736417622179996,
+   "width_tree": 23.0,
+   "seconds": 1.6551687999162823,
+   "amplitude_abs": 4.569365707209688e-13,
+   "ops_per_second": 67549383.48623715
+  },
+  {
+   "n": 30,
+   "d": 12,
+   "edges": 180,
+   "elimination": {
+    "log2_ops": 21.9715428523162,
+    "width": 19.0
+   },
+   "log2_ops_tree": 22.498161640778186,
+   "width_tree": 20.0,
+   "seconds": 0.8027961000334471,
+   "amplitude_abs": 1.6215953803691766e-05,
+   "ops_per_second": 7379318.3596098395
+  },
+  {
+   "n": 40,
+   "d": 12,
+   "edges": 240,
+   "elimination": {
+    "log2_ops": 27.87079814482661,
+    "width": 25.0
+   },
+   "log2_ops_tree": 28.17629602718788,
+   "width_tree": 25.0,
+   "seconds": 11.620123200118542,
+   "amplitude_abs": 5.064236664005651e-07,
+   "ops_per_second": 26103547.85196301
+  }
+ ]
+}

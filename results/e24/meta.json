@@ -1,0 +1,88 @@
+{
+  "generated": "2026-11-16T01:28:14.008391+00:00",
+  "config": {
+    "backends": [
+      "FakeSherbrooke",
+      "FakeTorino"
+    ],
+    "n": 12,
+    "seed_qubit": {
+      "default": 60,
+      "FakeTorino": 60
+    },
+    "n_candidate": 16,
+    "shots_candidate": 20000,
+    "q_dev_exclude": 0.08,
+    "shots": 100000,
+    "max_distinct_circuits": 200,
+    "max_distinct_circuits_prepared": 500,
+    "optimization_level": 1,
+    "seed": 20261115,
+    "angles_P2": [
+      "pi/16",
+      "pi/12",
+      "pi/8"
+    ],
+    "q_star_max": 0.16,
+    "angles_P4": [
+      "pi/12",
+      "pi/8"
+    ],
+    "angles_P5": [
+      "pi/12",
+      "pi/8"
+    ],
+    "J_range_hz": [
+      3.0,
+      12.0
+    ],
+    "g_max_hz": 20.0,
+    "times_ms": [
+      3,
+      6,
+      10,
+      15,
+      22,
+      30,
+      45,
+      65,
+      90,
+      120
+    ],
+    "withheld_ms": [
+      18,
+      50,
+      100
+    ],
+    "fit": {
+      "restarts": 4,
+      "grid_points": 241,
+      "sweeps": 3
+    },
+    "bootstrap": 20,
+    "delta_r": 0.05,
+    "delta_sites": [
+      0,
+      4,
+      8
+    ],
+    "batches": [
+      10,
+      100,
+      1000
+    ]
+  },
+  "parts": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6"
+  ],
+  "smoke": false,
+  "numpy": "2.4.2",
+  "qiskit": "2.6.0",
+  "qiskit_aer": "0.17.2",
+  "qiskit_ibm_runtime": "0.50.0"
+}

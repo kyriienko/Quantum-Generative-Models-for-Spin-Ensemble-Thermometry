@@ -1,0 +1,26 @@
+# E1 - Exact end-to-end pipeline.
+# Hidden q* drawn per regime; M exact samples; diagonal + LSQ + L1 + SGD learners;
+# exact TV of the deployed model; L1/CI bounds; baselines; M^-1/2 scaling; coverage.
+
+geometries:
+  - {key: square_3x4, kind: square, w: 3, L: 4}   # n = 12
+  - {key: square_4x4, kind: square, w: 4, L: 4}   # n = 16
+  - {key: heavyhex_16, kind: heavy_hex_sub, n: 16} # induced 16-qubit heavy-hex patch
+
+family: fpi8
+
+regimes:
+  low:        [0.005, 0.03]
+  rw_window:  [0.05, 0.13]
+  mixed:      [0.005, 0.13]
+
+M_values: [10000, 100000, 1000000]
+rmse_seeds: 15            # seeds for parameter-RMSE-vs-M
+coverage_geometry: square_3x4
+coverage_regime: rw_window
+coverage_M: 100000
+coverage_seeds: 200
+delta: 0.1                # CI confidence 1-delta
+baseline_M: 1000000
+seed0: 20261017
+tv_accept: 0.02           # acceptance: exact TV at max M <= this, all regimes

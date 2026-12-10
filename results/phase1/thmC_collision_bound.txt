@@ -1,0 +1,16 @@
+== Thm C: collision ratio lower bound ==
+Fpi8 square 3x4              n=12 dmax=4 c_min=0.1768 |I|= 3 Z0=   10.858  prod(1+c_j^2)=1.3447  (1+cmin^2)^(n/(d^3+1))=1.0057  holds=True
+Fpi8 square 4x4              n=16 dmax=4 c_min=0.1768 |I|= 4 Z0=   20.089  prod(1+c_j^2)=1.6018  (1+cmin^2)^(n/(d^3+1))=1.0076  holds=True
+Fpi8 square 4x5              n=20 dmax=4 c_min=0.1768 |I|= 5 Z0=   37.419  prod(1+c_j^2)=1.6519  (1+cmin^2)^(n/(d^3+1))=1.0095  holds=True
+Fpi8 square 3x6              n=18 dmax=4 c_min=0.1768 |I|= 4 Z0=   29.317  prod(1+c_j^2)=1.4288  (1+cmin^2)^(n/(d^3+1))=1.0086  holds=True
+Fpi8 square 2x8              n=16 dmax=3 c_min=0.2500 |I|= 4 Z0=   27.569  prod(1+c_j^2)=1.4288  (1+cmin^2)^(n/(d^3+1))=1.0352  holds=True
+Fpi8 square 2x10             n=20 dmax=3 c_min=0.2500 |I|= 5 Z0=   59.100  prod(1+c_j^2)=1.5181  (1+cmin^2)^(n/(d^3+1))=1.0443  holds=True
+Fpi8 heavy-hex 20            n=20 dmax=3 c_min=0.2500 |I|= 7 Z0=  102.333  prod(1+c_j^2)=3.8624  (1+cmin^2)^(n/(d^3+1))=1.0443  holds=True
+Fgen square 4x5 s0           n=20 dmax=4 c_min=0.0333 |I|= 4 Z0=   14.941  prod(1+c_j^2)=1.5965  (1+cmin^2)^(n/(d^3+1))=1.0003  holds=True
+RWczT square 4x4 (Clifford)  n=16 dmax=4 c_min=0.0000 |I|= 4 Z0=    2.245  prod(1+c_j^2)=1.0000  (1+cmin^2)^(n/(d^3+1))=1.0000  holds=True
+
+== Z0 growth for Fpi8 square 4xL ==
+Fpi8 square 4x2              n= 8 dmax=3 c_min=0.2500 |I|= 2 Z0=    5.988  prod(1+c_j^2)=1.2656  (1+cmin^2)^(n/(d^3+1))=1.0175  holds=True
+Fpi8 square 4x3              n=12 dmax=4 c_min=0.1768 |I|= 3 Z0=   10.858  prod(1+c_j^2)=1.3447  (1+cmin^2)^(n/(d^3+1))=1.0057  holds=True
+Fpi8 square 4x4              n=16 dmax=4 c_min=0.1768 |I|= 4 Z0=   20.089  prod(1+c_j^2)=1.6018  (1+cmin^2)^(n/(d^3+1))=1.0076  holds=True
+Fpi8 square 4x5              n=20 dmax=4 c_min=0.1768 |I|= 5 Z0=   37.419  prod(1+c_j^2)=1.6519  (1+cmin^2)^(n/(d^3+1))=1.0095  holds=True

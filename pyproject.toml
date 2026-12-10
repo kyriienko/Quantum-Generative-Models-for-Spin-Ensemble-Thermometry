@@ -1,0 +1,28 @@
+[project]
+name = "iqpgibbs"
+version = "0.0.1"
+description = "Thermal states of IQP-dressed spin Hamiltonians: closed-form training, exact references, classical samplers."
+requires-python = ">=3.12"
+dependencies = [
+    "numpy==2.4.2",
+    "scipy==1.17.0",
+    "pyyaml==6.0.3",
+    "matplotlib==3.11.1",
+    "networkx==3.6.1",
+]
+
+[project.optional-dependencies]
+test = ["pytest==9.1.1"]
+# noisy simulators and processor backends (tests of the backends are skipped without them)
+sim = ["qiskit==2.6.0", "qiskit-aer==0.17.2", "qiskit-ibm-runtime==0.50.0"]
+# neural and IQP baselines, mixtures of products (tests of `compare` are skipped without it)
+ml = ["torch==2.13.0"]
+# contraction-cost experiments (e32)
+cost = ["cotengra==0.8.2"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.setuptools]
+packages = ["iqpgibbs", "iqpgibbs.backends"]
