@@ -18,6 +18,7 @@
 \usepackage{quantikz}
 \usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
 \usepackage[nameinlink,capitalise]{cleveref}
+\makeatletter\g@addto@macro{\UrlBreaks}{\do\-}\makeatother % URLs may break at hyphens
 \crefname{equation}{Eq.}{Eqs.}\Crefname{equation}{Equation}{Equations}
 \crefname{figure}{Fig.}{Figs.}\Crefname{figure}{Fig.}{Figs.}
 \crefname{section}{Sec.}{Secs.}\Crefname{section}{Section}{Sections}
@@ -441,14 +442,15 @@ averages of its spins alone when no joint record exists, generates
 larger synthetic datasets on a processor, predicts correlations that were
 not measured, and reads the temperature of the
 spins and of the defects that couple to them. The same model gives access to rare collective events that a dataset is too small to contain, and testing these predictions on bitstrings from a processor is the next step to take. Processors with long-range gates and longer coherence times or partial error correction would further push such models beyond classical sampling regimes, while keeping the simple classical training.
+
+\emph{Code and data.}---All numerical results are generated with the Python package \texttt{iqpgibbs}. The package, the scripts of the numerical experiments, the data of the figures and of the processor runs, and the independent checks of the formulas are available at \url{https://github.com/kyriienko/Quantum-Generative-Models-for-Spin-Ensemble-Thermometry} and are described in \cref{app:checks}.
 \vspace{4pt}
 
 \begin{acknowledgments}
 \textit{Acknowledgments.---}I acknowledge the support from the UK EPSRC Open Plus Fellowship award UKRI3937 ``Quantum Generative Modelling: from Foundations to Applications'' and QCi3 Hub (agreement No.~EP/Z53318X/1). I am grateful to the UK National Quantum Computing Centre for providing quantum cloud access within the SparQ Access Programme. I am also thankful to the Haiqu team for providing access to the Haiqu SDK suite for managing hardware jobs and streamlining error mitigation.
 \vspace{4pt}
 
-\textit{Code and data.---}All numerical results are generated with the Python package \texttt{iqpgibbs}. The package, the scripts of the numerical experiments and the independent checks of the formulas are described in \cref{app:checks}.
-\vspace{4pt}
+
 
 \textit{AI statement.---}This work originated from exploring the idea that thermal states of effective Hamiltonians \cite{rw} can be used as quantum generative models. AI tools were used for assisting with derivations, coding, plotting figures and drafting the manuscript. The author takes responsibility for results and presentation.
 \end{acknowledgments}
@@ -2039,7 +2041,7 @@ the physical range for single qubits, and the mitigated input runs of
 
 \emph{Choice of the graph.} A time sweep on all $120$ qubits
 shows $21$ qubits with flip rates above $0.08$ [\cref{fig:thermoruns}(c)].
-We removed qubits with high flip rates and the couplers with a calibrated error above $1\%$. The largest connected piece, graph T, has $100$ qubits, five of them among the $21$, and $153$ couplers, and it compiles to $306$
+We discarded qubits with high flip rates and the couplers with a calibrated error above $1\%$. The largest connected piece, graph T, has $100$ qubits and $153$ couplers and compiles to $306$
 controlled-$Z$ gates in eight layers [\cref{fig:thermo}(a)]. We write T$_{\mathrm h}$
 when the couplings differ from edge to edge and T$_{\mathrm u}$ when all
 couplers carry the same angle.
@@ -4434,14 +4436,10 @@ L & $120$ & $19$ evolution times & $8192$ \\
 \end{table}
 %
 
-\emph{Uniform angle.} On graph T$_{\mathrm u}$ all couplers carry the same
-angle $\theta$ and the vertex phases are $\theta/2$, which gives
-visibilities of $0.23$ to $0.65$ at $\theta=\pi/8$. The occupation read at
-a single angle has a median of $0.021$ to $0.023$ at every angle from
+\emph{Uniform angle.} On graph T$_{\mathrm u}$ (\cref{sec:thermoruns}) the occupation read at a single angle has a median of $0.021$ to $0.023$ at every angle from
 $\pi/64$ to $\pi/8$ [\cref{fig:thermoruns}(f)]. One occupation per qubit
 describes each of the two sweeps, with a median $\chi^2$ of $1.5$ and $1.6$ per point. Both sweeps pass the Clifford point $\theta=\pi/4$, where every average vanishes [\cref{fig:thermoruns}(d)]. Held-out sets of two to
-five qubits exceed the prediction by $1\%$ to $5\%$, and \cref{eq:pairtime}
-places $142$ of the $153$ couplings within $10\%$ of $\pi/8$.
+five qubits exceed the prediction by $1\%$ to $5\%$.
 
 \emph{Designed graph and reference without gates.} We repeated
 the time sweep and the prepared occupations on graph G, six days after the run of
@@ -4456,13 +4454,7 @@ the ends of three couplers that the calibration table of the day lists
 with errors above $10\%$ or without an entry. For the four prepared
 patterns [\cref{fig:thermoruns}(a),(b)] the root-mean-square error per
 qubit is $0.013$ to $0.015$, and $90$ to $92$ total occupations lie inside
-their intervals. The same strings were also measured with no gate between
-preparation and readout, which is a reading of uncoupled qubits. Its floor
-from preparation and readout is $0.011$ on average. With the floor
-removed, the interacting and the uncoupled readings differ by $0.000$ on
-average and by $0.014$ in the root mean square, with a correlation of
-$0.986$ [\cref{fig:thermoruns}(h)]. The gates add $0.004$ to the occupation
-of the median qubit.
+their intervals. The comparison with the same strings measured without gates is given in \cref{sec:thermoruns} [\cref{fig:thermoruns}(h)].
 %
 \begin{figure*}[t]
   \centering
@@ -4486,8 +4478,7 @@ of the median qubit.
 %
 
 \subsection{Routed graphs on two lattice processors}\label{sec:routed}
-On a lattice processor a long-range edge needs SWAP gates. To find the size at which routing fails, we ran random regular graphs of degree three to five
-on $16$, $24$ and $36$ qubits, with disordered angles of random sign and
+The routed runs summarized in \cref{sec:deploy} use random regular graphs of degree three to five on $16$, $24$ and $36$ qubits, with disordered angles of random sign and
 vertex phases $\pm\pi/16$, in compact regions of processors P and C (26
 and 27 November 2026). The runs are calibration sweeps at scale zero and
 one with $8192$ shots per run. They compare the flip rate at scale zero
@@ -4559,12 +4550,7 @@ deviation of $0.007$. On the circuit of $80$ layers two qubits have device
 occupations above their targets and cannot be compensated, and $11$ of
 $16$ lie within the interval.
 
-\emph{Cost of routing.} The device occupations of routed degree-five
-circuits are $0.05$ to $0.24$ on average, against $0.035$ for the lattice
-graph on the same qubits. A target spectrum must lie above them, so routing
-uses up a part of the temperature range that grows with the size of the
-circuit. At $36$ qubits the median device occupation is $0.15$. Instances beyond a few tens of
-qubits call for processors on which the long-range gates are native.
+\emph{Cost of routing.} \Cref{tab:limits} lists the mean device occupations of the routed circuits. At $36$ qubits the mean is $0.19$ and the median is $0.15$.
 
 % ============================================================================
 % SM S8: Fitted classical samplers
@@ -4653,7 +4639,6 @@ All numerical results are generated with our Python package
 enumeration, the exact methods of \cref{app:transfer}, the classical samplers of
 \cref{sec:sampling,sec:spoofing}, and backends for noisy simulators and
 processors. It passes a suite of unit and regression tests, which repeats the checks of the coefficients, of the Clifford rule, of \cref{eq:xorconv} and of the transfer-matrix likelihood. Each numerical experiment is
-one script with fixed seeds that writes its results to a file, and the
-figures are drawn from these files.
+one script with fixed seeds that writes its results to a file, and the figures are drawn from these files. The package, the scripts, the stored results and the measured data of the processor runs are in the repository named in the main text.
 
 \end{document}
