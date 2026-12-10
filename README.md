@@ -30,11 +30,14 @@ Python 3.12 or later.
 pip install -e ".[test,sim,ml]"
 ```
 
+The versions of all dependencies are pinned in `pyproject.toml`. On Windows, create the virtual environment in a
+folder with a short path: the PyTorch wheel contains file names that exceed the 260-character limit otherwise.
+
 `sim` adds Qiskit (noisy simulators and processor backends), `ml` adds PyTorch (neural and IQP
 baselines, mixtures of products), `cost` adds cotengra (contraction experiments). Without `sim` or
 `ml` the tests that need them are skipped, and `pytest` reports how many.
 
-## 1. Run the tests (about 2 minutes)
+## 1. Run the tests (about 4 minutes)
 
 ```
 python -m pytest
@@ -43,7 +46,8 @@ python -m pytest
 They check the package against exact enumeration of the full distribution on small circuits: the
 coefficients of the parity averages, the closed-form training and its total-variation bounds, the
 transfer-matrix likelihoods, the exact and classical samplers, the noisy-simulator and processor backends, and
-the encoded circuits. They repeat the first five checks listed in Sec. S9 of the Supplemental Material.
+the encoded circuits. They repeat the checks of the coefficients, of the Clifford rule, of the reduction to the all-zero input and of the
+transfer-matrix likelihood that Sec. S9 of the Supplemental Material lists.
 `tests/test_stored_data.py` also recomputes stored data from their stored inputs: the visibilities and
 distances of Figs. 2 and 4, and the flip rates and occupations of two processor runs.
 

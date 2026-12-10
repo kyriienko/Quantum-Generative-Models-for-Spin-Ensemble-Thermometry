@@ -122,4 +122,8 @@ PARTS["timing"] = timing
 if __name__ == "__main__":
     if "--threads" in sys.argv:
         torch.set_num_threads(int(sys.argv[sys.argv.index("--threads") + 1]))
+    if "--part" not in sys.argv or sys.argv[sys.argv.index("--part") + 1] not in PARTS:
+        sys.exit("usage: python make_fig3_spoofers.py --part {%s} [--threads N]\n"
+                 "Each part takes hours and writes data/fig3s_*.npz; make_fig3_baselines.py draws the figure."
+                 % ", ".join(PARTS))
     PARTS[sys.argv[sys.argv.index("--part") + 1]]()
