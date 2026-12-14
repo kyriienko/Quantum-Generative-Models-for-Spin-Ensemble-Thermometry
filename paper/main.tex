@@ -4,7 +4,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern,microtype}
 \usepackage{amsthm,mathtools,bm}
-\usepackage{graphicx,booktabs,tabularx,array}
+\usepackage{graphicx,booktabs}
 \usepackage{xcolor}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
@@ -3147,38 +3147,19 @@ measurement.
 magnitude. The last column says what this work contains.}
 \label{tab:platforms}
 \setlength{\tabcolsep}{5pt}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{.135\textwidth}>{\raggedright\arraybackslash}p{.18\textwidth}>{\raggedright\arraybackslash}p{.165\textwidth}>{\raggedright\arraybackslash}p{.15\textwidth}>{\raggedright\arraybackslash}p{.075\textwidth}>{\raggedright\arraybackslash}X@{}}
+\begin{tabular}{@{}llllll@{}}
 \toprule
-System & Origin of the occupations & Ising couplings & Readout & $q_j$ & Status\\
+\parbox[t]{.135\textwidth}{\raggedright\strut System\strut} & \parbox[t]{.18\textwidth}{\raggedright\strut Origin of the occupations\strut} & \parbox[t]{.165\textwidth}{\raggedright\strut Ising couplings\strut} & \parbox[t]{.15\textwidth}{\raggedright\strut Readout\strut} & \parbox[t]{.075\textwidth}{\raggedright\strut $q_j$\strut} & \parbox[t]{\dimexpr.295\textwidth-10\tabcolsep\relax}{\raggedright\strut Status\strut}\\
 \midrule
-Superconducting qubits~\cite{geerlings,jin,mundada} & residual excitation,
-with preparation, readout and gate flips & programmed gates, or the static
-couplings of idle qubits & dispersive, all qubits in each shot &
-$0.005$--$0.05$ & run on $100$ and $102$ qubits
-(\cref{sec:deploy})\\\addlinespace[2pt]
-Defects near superconducting qubits~\cite{lisenfeld,muller} & thermal, for
-splittings up to a few $k_{\mathrm B}T$ & shift of the qubit frequency by
-the state of the defect & through the qubit, as a spectator & $0.01$--$0.5$
-& proposed (\cref{eq:spectator})\\\addlinespace[2pt]
-Nuclear spins at a color center~\cite{robledo,bradley,abobeih,randall} &
-dynamic polarization, different for each spin & dipolar, secular part &
-single shot, through the electron spin & $0.05$--$0.5$ & simulated, $16$
-spins on a lattice (\cref{sec:loops})\\\addlinespace[2pt]
-Molecules and solids & thermal, or hyperpolarized & scalar couplings,
-weak-coupling limit & ensemble average of each resolved site & $0.2$--$0.5$
-& simulated with bitstrings, $12$ and $60$ spins
-(\cref{sec:molecular})\\\addlinespace[2pt]
-Atom arrays~\cite{zeiher} & preparation errors & van der Waals or dressed,
-long range & fluorescence of every atom & $\sim0.01$ &
-proposed\\\addlinespace[2pt]
-Ion crystals~\cite{bohnet} & preparation errors & mediated by the motion,
-all pairs & fluorescence, of every ion in chains & $\lesssim0.01$ &
-proposed\\\addlinespace[2pt]
-Spin qubits in quantum dots~\cite{philips,huang} & thermal at $0.1$ to
-$1$~K & exchange with a gradient of the splittings & conversion of spin to
-charge & $0.01$--$0.3$ & proposed\\\addlinespace[2pt]
+\parbox[t]{.135\textwidth}{\raggedright\strut Superconducting qubits~\cite{geerlings,jin,mundada}\strut} & \parbox[t]{.18\textwidth}{\raggedright\strut residual excitation, with preparation, readout and gate flips\strut} & \parbox[t]{.165\textwidth}{\raggedright\strut programmed gates, or the static couplings of idle qubits\strut} & \parbox[t]{.15\textwidth}{\raggedright\strut dispersive, all qubits in each shot\strut} & \parbox[t]{.075\textwidth}{\raggedright\strut $0.005$--$0.05$\strut} & \parbox[t]{\dimexpr.295\textwidth-10\tabcolsep\relax}{\raggedright\strut run on $100$ and $102$ qubits (\cref{sec:deploy})\strut}\\\addlinespace[2pt]
+\parbox[t]{.135\textwidth}{\raggedright\strut Defects near superconducting qubits~\cite{lisenfeld,muller}\strut} & \parbox[t]{.18\textwidth}{\raggedright\strut thermal, for splittings up to a few $k_{\mathrm B}T$\strut} & \parbox[t]{.165\textwidth}{\raggedright\strut shift of the qubit frequency by the state of the defect\strut} & \parbox[t]{.15\textwidth}{\raggedright\strut through the qubit, as a spectator\strut} & \parbox[t]{.075\textwidth}{\raggedright\strut $0.01$--$0.5$\strut} & \parbox[t]{\dimexpr.295\textwidth-10\tabcolsep\relax}{\raggedright\strut proposed (\cref{eq:spectator})\strut}\\\addlinespace[2pt]
+\parbox[t]{.135\textwidth}{\raggedright\strut Nuclear spins at a color center~\cite{robledo,bradley,abobeih,randall}\strut} & \parbox[t]{.18\textwidth}{\raggedright\strut dynamic polarization, different for each spin\strut} & \parbox[t]{.165\textwidth}{\raggedright\strut dipolar, secular part\strut} & \parbox[t]{.15\textwidth}{\raggedright\strut single shot, through the electron spin\strut} & \parbox[t]{.075\textwidth}{\raggedright\strut $0.05$--$0.5$\strut} & \parbox[t]{\dimexpr.295\textwidth-10\tabcolsep\relax}{\raggedright\strut simulated, $16$ spins on a lattice (\cref{sec:loops})\strut}\\\addlinespace[2pt]
+\parbox[t]{.135\textwidth}{\raggedright\strut Molecules and solids\strut} & \parbox[t]{.18\textwidth}{\raggedright\strut thermal, or hyperpolarized\strut} & \parbox[t]{.165\textwidth}{\raggedright\strut scalar couplings, weak-coupling limit\strut} & \parbox[t]{.15\textwidth}{\raggedright\strut ensemble average of each resolved site\strut} & \parbox[t]{.075\textwidth}{\raggedright\strut $0.2$--$0.5$\strut} & \parbox[t]{\dimexpr.295\textwidth-10\tabcolsep\relax}{\raggedright\strut simulated with bitstrings, $12$ and $60$ spins (\cref{sec:molecular})\strut}\\\addlinespace[2pt]
+\parbox[t]{.135\textwidth}{\raggedright\strut Atom arrays~\cite{zeiher}\strut} & \parbox[t]{.18\textwidth}{\raggedright\strut preparation errors\strut} & \parbox[t]{.165\textwidth}{\raggedright\strut van der Waals or dressed, long range\strut} & \parbox[t]{.15\textwidth}{\raggedright\strut fluorescence of every atom\strut} & \parbox[t]{.075\textwidth}{\raggedright\strut $\sim0.01$\strut} & \parbox[t]{\dimexpr.295\textwidth-10\tabcolsep\relax}{\raggedright\strut proposed\strut}\\\addlinespace[2pt]
+\parbox[t]{.135\textwidth}{\raggedright\strut Ion crystals~\cite{bohnet}\strut} & \parbox[t]{.18\textwidth}{\raggedright\strut preparation errors\strut} & \parbox[t]{.165\textwidth}{\raggedright\strut mediated by the motion, all pairs\strut} & \parbox[t]{.15\textwidth}{\raggedright\strut fluorescence, of every ion in chains\strut} & \parbox[t]{.075\textwidth}{\raggedright\strut $\lesssim0.01$\strut} & \parbox[t]{\dimexpr.295\textwidth-10\tabcolsep\relax}{\raggedright\strut proposed\strut}\\\addlinespace[2pt]
+\parbox[t]{.135\textwidth}{\raggedright\strut Spin qubits in quantum dots~\cite{philips,huang}\strut} & \parbox[t]{.18\textwidth}{\raggedright\strut thermal at $0.1$ to $1$~K\strut} & \parbox[t]{.165\textwidth}{\raggedright\strut exchange with a gradient of the splittings\strut} & \parbox[t]{.15\textwidth}{\raggedright\strut conversion of spin to charge\strut} & \parbox[t]{.075\textwidth}{\raggedright\strut $0.01$--$0.3$\strut} & \parbox[t]{\dimexpr.295\textwidth-10\tabcolsep\relax}{\raggedright\strut proposed\strut}\\\addlinespace[2pt]
 \bottomrule
-\end{tabularx}
+\end{tabular}
 \end{table*}
 
 \subsection{Candidate systems}
@@ -3549,19 +3530,19 @@ long-range edges of \cref{sec:sampling}, and the sparse family of
 %
 \begin{table*}[t]
 \centering\small
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{.25\textwidth}>{\raggedright\arraybackslash}p{.33\textwidth}>{\raggedright\arraybackslash}X@{}}
+\begin{tabular}{@{}lll@{}}
 \toprule
-Result & Setting & Relation to this work\\\midrule
-Classical simulation with noise after the circuit~\cite{bms} & depolarizing noise on every qubit after the circuit, anticoncentrating base & Same noise as our input flips. Applies to every anticoncentrating circuit. Does not apply to $\Fpi$\\
-Classical simulation with noise after each layer~\cite{rwl} & Pauli noise on every qubit after each layer of gates, depth above a constant threshold & Does not cover a single layer of flips at the input\\
-Clifford hard families~\cite{fujiitamate,bermejovega} & Clifford entanglers, random vertex phases & Spectrum invisible (\cref{eq:evencut}). Thermal state at constant $q$ classically simulable by Ref.~\cite{bms}\\
-Clifford families with flag qubits~\cite{rw} & single input flip layer on qubits and flags, constant temperature & Flag parities carry the spectrum at visibility one. Sampling hard under the conjectures of~\cite{rw} (\cref{app:encoded})\\
-BMS sparse family~\cite{bms} & $\diag(1,1,1,\ii^k)$ entanglers, $k$ uniform in $\{0,\dots,3\}$ & Anticoncentrates, but a quarter of its pair gates are Clifford CZ: almost all qubits invisible\\
-$\Fpi$ on a lattice, constant temperature & single input flip layer, non-anticoncentrating base & No hardness claim: a column sweep samples the lattice efficiently (\cref{sec:sampling})\\
-Long-range graphs, fixed visibility & single input flip layer, non-anticoncentrating base & Cost of the tested classical methods grows exponentially with $n$ (\cref{sec:sampling})\\
-$\Fsp$, low temperature & single input flip layer with $\sum_jq_j\le\delta$, anticoncentrating base & Separation under \cref{conj:sparse} (\cref{app:sparse})\\
+\parbox[t]{.25\textwidth}{\raggedright\strut Result\strut} & \parbox[t]{.33\textwidth}{\raggedright\strut Setting\strut} & \parbox[t]{\dimexpr.42\textwidth-4\tabcolsep\relax}{\raggedright\strut Relation to this work\strut}\\\midrule
+\parbox[t]{.25\textwidth}{\raggedright\strut Classical simulation with noise after the circuit~\cite{bms}\strut} & \parbox[t]{.33\textwidth}{\raggedright\strut depolarizing noise on every qubit after the circuit, anticoncentrating base\strut} & \parbox[t]{\dimexpr.42\textwidth-4\tabcolsep\relax}{\raggedright\strut Same noise as our input flips. Applies to every anticoncentrating circuit. Does not apply to $\Fpi$\strut}\\
+\parbox[t]{.25\textwidth}{\raggedright\strut Classical simulation with noise after each layer~\cite{rwl}\strut} & \parbox[t]{.33\textwidth}{\raggedright\strut Pauli noise on every qubit after each layer of gates, depth above a constant threshold\strut} & \parbox[t]{\dimexpr.42\textwidth-4\tabcolsep\relax}{\raggedright\strut Does not cover a single layer of flips at the input\strut}\\
+\parbox[t]{.25\textwidth}{\raggedright\strut Clifford hard families~\cite{fujiitamate,bermejovega}\strut} & \parbox[t]{.33\textwidth}{\raggedright\strut Clifford entanglers, random vertex phases\strut} & \parbox[t]{\dimexpr.42\textwidth-4\tabcolsep\relax}{\raggedright\strut Spectrum invisible (\cref{eq:evencut}). Thermal state at constant $q$ classically simulable by Ref.~\cite{bms}\strut}\\
+\parbox[t]{.25\textwidth}{\raggedright\strut Clifford families with flag qubits~\cite{rw}\strut} & \parbox[t]{.33\textwidth}{\raggedright\strut single input flip layer on qubits and flags, constant temperature\strut} & \parbox[t]{\dimexpr.42\textwidth-4\tabcolsep\relax}{\raggedright\strut Flag parities carry the spectrum at visibility one. Sampling hard under the conjectures of~\cite{rw} (\cref{app:encoded})\strut}\\
+\parbox[t]{.25\textwidth}{\raggedright\strut BMS sparse family~\cite{bms}\strut} & \parbox[t]{.33\textwidth}{\raggedright\strut $\diag(1,1,1,\ii^k)$ entanglers, $k$ uniform in $\{0,\dots,3\}$\strut} & \parbox[t]{\dimexpr.42\textwidth-4\tabcolsep\relax}{\raggedright\strut Anticoncentrates, but a quarter of its pair gates are Clifford CZ: almost all qubits invisible\strut}\\
+\parbox[t]{.25\textwidth}{\raggedright\strut $\Fpi$ on a lattice, constant temperature\strut} & \parbox[t]{.33\textwidth}{\raggedright\strut single input flip layer, non-anticoncentrating base\strut} & \parbox[t]{\dimexpr.42\textwidth-4\tabcolsep\relax}{\raggedright\strut No hardness claim: a column sweep samples the lattice efficiently (\cref{sec:sampling})\strut}\\
+\parbox[t]{.25\textwidth}{\raggedright\strut Long-range graphs, fixed visibility\strut} & \parbox[t]{.33\textwidth}{\raggedright\strut single input flip layer, non-anticoncentrating base\strut} & \parbox[t]{\dimexpr.42\textwidth-4\tabcolsep\relax}{\raggedright\strut Cost of the tested classical methods grows exponentially with $n$ (\cref{sec:sampling})\strut}\\
+\parbox[t]{.25\textwidth}{\raggedright\strut $\Fsp$, low temperature\strut} & \parbox[t]{.33\textwidth}{\raggedright\strut single input flip layer with $\sum_jq_j\le\delta$, anticoncentrating base\strut} & \parbox[t]{\dimexpr.42\textwidth-4\tabcolsep\relax}{\raggedright\strut Separation under \cref{conj:sparse} (\cref{app:sparse})\strut}\\
 \bottomrule
-\end{tabularx}
+\end{tabular}
 \caption{\textbf{Known results on noisy commuting circuits and their
 relation to $p_q$.} The input flips commute with the circuit, $[\hat U,X_j]=0$, and therefore coincide with the final-layer noise of Ref.~\cite{bms}.}
 \label{tab:compat}
@@ -4344,20 +4325,20 @@ repository~\cite{repo}, given by its leading name. The quoted results are
 without error mitigation.}
 \label{tab:runs}
 \centering\footnotesize
-\begin{tabularx}{\textwidth}{@{}lrrXll@{}}
+\begin{tabular}{@{}lrrlll@{}}
 \toprule
-Proc. & Qubits & CZ & Run and result & Section & Data \\
+Proc. & Qubits & CZ & \parbox[t]{.665\textwidth}{\raggedright\strut Run and result\strut} & Section & Data\\
 \midrule
-P & $102$ & $318$ & Lattice of $159$ couplers, $\theta=\pi/16$. Target spectrum encoded and learned back: all $102$ occupations inside their intervals, rms error $0.004$ & \ref{sec:device} & \texttt{batch9} \\
-P, C & $16$--$36$ & $46$--$430$ & Random regular graphs of degree three to five, routed with SWAP gates. The closed form holds: the device occupation grows with the compiled circuit, from $0.03$--$0.11$ at $16$ qubits to $0.19$--$0.24$ at $36$ & \ref{sec:routed} & \texttt{batch11}--\texttt{25} \\
-C & $100$ & $286$ & Designed graph of $143$ couplers, disordered angles. Spectrum learned back: $98$ of $100$ inside their intervals & \ref{sec:designed} & \texttt{batch28} \\
-C & $100$ & $286$ & Same graph, $19$ evolution times through zeros and revivals: one occupation per qubit fits all times & \ref{sec:thermoruns} & \texttt{batch29} \\
-C & $100$ & $286$ & Prepared occupations up to $5/16$ read with gates on and with no gates: correlation $0.986$, no offset & \ref{sec:thermoruns} & \texttt{batch29} \\
-C & $100$ & $306$ & Graph T of $153$ couplers, two sweeps of a uniform angle: all qubits visible, $142$ couplings learned within $10\%$ & \ref{sec:thermoruns} & \texttt{batch31}, TU \\
-C & $100$ & $306$ & Couplings between $0.024\pi$ and $0.158\pi$: learned values correlate at $0.976$ with the programmed ones & \ref{sec:thermoruns} & \texttt{batch31}, TH \\
-C & $100$ & $306$ & Prepared occupations $1/64$ to $3/64$ at $\theta=\pi/8$, $5\times10^5$ shots per qubit: resolved in the mean, $0.010$ per qubit & \ref{sec:thermoruns} & \texttt{batch31}, TU \\
+P & $102$ & $318$ & \parbox[t]{.665\textwidth}{\raggedright\strut Lattice of $159$ couplers, $\theta=\pi/16$. Target spectrum encoded and learned back: all $102$ occupations inside their intervals, rms error $0.004$\strut} & \ref{sec:device} & \texttt{batch9}\\
+P, C & $16$--$36$ & $46$--$430$ & \parbox[t]{.665\textwidth}{\raggedright\strut Random regular graphs of degree three to five, routed with SWAP gates. The closed form holds: the device occupation grows with the compiled circuit, from $0.03$--$0.11$ at $16$ qubits to $0.19$--$0.24$ at $36$\strut} & \ref{sec:routed} & \texttt{batch11}--\texttt{25}\\
+C & $100$ & $286$ & \parbox[t]{.665\textwidth}{\raggedright\strut Designed graph of $143$ couplers, disordered angles. Spectrum learned back: $98$ of $100$ inside their intervals\strut} & \ref{sec:designed} & \texttt{batch28}\\
+C & $100$ & $286$ & \parbox[t]{.665\textwidth}{\raggedright\strut Same graph, $19$ evolution times through zeros and revivals: one occupation per qubit fits all times\strut} & \ref{sec:thermoruns} & \texttt{batch29}\\
+C & $100$ & $286$ & \parbox[t]{.665\textwidth}{\raggedright\strut Prepared occupations up to $5/16$ read with gates on and with no gates: correlation $0.986$, no offset\strut} & \ref{sec:thermoruns} & \texttt{batch29}\\
+C & $100$ & $306$ & \parbox[t]{.665\textwidth}{\raggedright\strut Graph T of $153$ couplers, two sweeps of a uniform angle: all qubits visible, $142$ couplings learned within $10\%$\strut} & \ref{sec:thermoruns} & \texttt{batch31}, TU\\
+C & $100$ & $306$ & \parbox[t]{.665\textwidth}{\raggedright\strut Couplings between $0.024\pi$ and $0.158\pi$: learned values correlate at $0.976$ with the programmed ones\strut} & \ref{sec:thermoruns} & \texttt{batch31}, TH\\
+C & $100$ & $306$ & \parbox[t]{.665\textwidth}{\raggedright\strut Prepared occupations $1/64$ to $3/64$ at $\theta=\pi/8$, $5\times10^5$ shots per qubit: resolved in the mean, $0.010$ per qubit\strut} & \ref{sec:thermoruns} & \texttt{batch31}, TU\\
 \bottomrule
-\end{tabularx}
+\end{tabular}
 \end{table*}
 %
 
@@ -4469,6 +4450,33 @@ drifting qubits in $100$. In these runs the noisy simulation of a few tens of qu
 %
 
 \subsection{Thermometry runs: further data}\label{sm:thermo}
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/figA_thermo_runs.pdf}
+  \caption{\textbf{Thermometry runs, further data.} Upper row: maps on the
+  processor. (a) Occupations prepared on graph G [\cref{fig:rungraph}(a)]
+  as a gradient across the processor. (b) The total occupations read in
+  the same run with the gates on, which reproduce the gradient. (c) Flip
+  rate at zero angle of all $120$ qubits with every coupler in use, from
+  which the qubits of graph T [\cref{fig:thermo}(a)] are selected.
+  (d) Average of $\langle Z_j\rangle$ over the qubits of graph
+  T$_{\mathrm u}$ against the common angle. Curve: bare circuit without
+  flips. (e) Single-qubit averages against the evolution time for four
+  qubits of degree one to four on graph G. Curves: $c_j(t)(1-2\qt_j)$ with
+  the programmed couplings. (f) Occupation read at each angle on graph
+  T$_{\mathrm u}$, median and quartiles over the qubits: the reading does
+  not depend on the angle. (g) Prepared occupation of each qubit as read
+  with the gates on, against the value that was prepared. Points on the
+  diagonal are read correctly. Blue: levels $1/16$, $1/8$ and $1/4$ on
+  graph G. Orange: levels $1/64$, $2/64$ and $3/64$ on graph
+  T$_{\mathrm u}$. Inset: histogram of the readings at these three low
+  levels, with lines at the prepared values. (h) Occupation of each qubit
+  of graph G read with the gates on, against the same prepared occupation
+  read with no gates. Points on the diagonal show that the interactions do
+  not change the reading.}
+  \label{fig:thermoruns}
+\end{figure*}
+%
 \Cref{fig:thermoruns} shows the data of the thermometry runs that
 \cref{sec:thermoruns} cites. The graphs are T [\cref{fig:thermo}(a)] and G
 [\cref{fig:rungraph}(a)]. A sweep has $19$ evolution times or angles with
@@ -4497,32 +4505,7 @@ patterns [\cref{fig:thermoruns}(a),(b)] the root-mean-square error per
 qubit is $0.013$ to $0.015$, and $90$ to $92$ total occupations lie inside
 their intervals. The comparison with the same strings measured without gates is given in \cref{sec:thermoruns} [\cref{fig:thermoruns}(h)].
 %
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=\textwidth]{figures/figA_thermo_runs.pdf}
-  \caption{\textbf{Thermometry runs, further data.} Upper row: maps on the
-  processor. (a) Occupations prepared on graph G [\cref{fig:rungraph}(a)]
-  as a gradient across the processor. (b) The total occupations read in
-  the same run with the gates on, which reproduce the gradient. (c) Flip
-  rate at zero angle of all $120$ qubits with every coupler in use, from
-  which the qubits of graph T [\cref{fig:thermo}(a)] are selected.
-  (d) Average of $\langle Z_j\rangle$ over the qubits of graph
-  T$_{\mathrm u}$ against the common angle. Curve: bare circuit without
-  flips. (e) Single-qubit averages against the evolution time for four
-  qubits of degree one to four on graph G. Curves: $c_j(t)(1-2\qt_j)$ with
-  the programmed couplings. (f) Occupation read at each angle on graph
-  T$_{\mathrm u}$, median and quartiles over the qubits: the reading does
-  not depend on the angle. (g) Prepared occupation of each qubit as read
-  with the gates on, against the value that was prepared. Points on the
-  diagonal are read correctly. Blue: levels $1/16$, $1/8$ and $1/4$ on
-  graph G. Orange: levels $1/64$, $2/64$ and $3/64$ on graph
-  T$_{\mathrm u}$. Inset: histogram of the readings at these three low
-  levels, with lines at the prepared values. (h) Occupation of each qubit
-  of graph G read with the gates on, against the same prepared occupation
-  read with no gates. Points on the diagonal show that the interactions do
-  not change the reading.}
-  \label{fig:thermoruns}
-\end{figure*}
+
 %
 
 \subsection{Routed graphs on two lattice processors}\label{sec:routed}
