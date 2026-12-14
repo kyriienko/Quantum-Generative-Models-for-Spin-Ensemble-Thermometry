@@ -114,6 +114,25 @@ pdflatex main.tex
 
 The bibliography is in `references.bib`.
 
+## Cite the paper
+
+If you use this code or data, please cite
+
+> O. Kyriienko, "Trained classically, deployed on 100-qubit processors: quantum generative models
+> for spin-ensemble thermometry", arXiv:XXXX.XXXXX (2026).
+
+```bibtex
+@article{kyriienko2026trained,
+  author        = {Kyriienko, Oleksandr},
+  title         = {Trained classically, deployed on 100-qubit processors: quantum generative models for spin-ensemble thermometry},
+  year          = {2026},
+  eprint        = {XXXX.XXXXX},
+  archivePrefix = {arXiv},
+  primaryClass  = {quant-ph},
+  url           = {https://arxiv.org/abs/XXXX.XXXXX}
+}
+```
+
 ## License
 
 Mozilla Public License 2.0, see `LICENSE`.
