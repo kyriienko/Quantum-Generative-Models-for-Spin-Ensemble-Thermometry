@@ -21,6 +21,7 @@ what can be restored from it.
 |---|---|---|---|---|
 | `make_fig2_training.py` | 2: closed-form training on lattices of 16, 36 and 64 qubits | `fig2_*` | nothing (seeds) | 2 h |
 | `make_fig3_baselines.py` | 3: against other generative models | `fig3_*`, `fig3r_*`, `fig3s_*` | nothing (seeds) | hours |
+| `make_fig3c_average.py` | 3: closed-form points of the size panel, averaged over 20 training sets (5 at 64 qubits) | `fig3c_average` | `fig3_size_*`, `fig3_n20_M10000` | 1 h (64 qubits: 20 min per set) |
 | `fig3_rerun.py` | 3: seeds of the IQP baseline, tuned neural baselines, timings | `fig3r_*` | nothing (seeds) | many hours; resumes after interruption |
 | `make_fig3_spoofers.py` | 3: classical samplers fitted to the trained model | `fig3s_*` | nothing (seeds) | hours (`--part n20_M10000`) |
 | `make_fig4_circuits.py` | 4: visibility and collision rate | `fig4_*` | nothing | minutes |

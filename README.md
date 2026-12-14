@@ -107,9 +107,12 @@ lattice.
 ```
 cd paper
 pdflatex main.tex
+bibtex main
+pdflatex main.tex
+pdflatex main.tex
 ```
 
-three times. The bibliography is part of `main.tex`.
+The bibliography is in `references.bib`.
 
 ## License
 

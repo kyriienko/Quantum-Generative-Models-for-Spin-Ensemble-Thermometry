@@ -285,6 +285,11 @@ if __name__ == "__main__":
         else:
             v, s_ = excess(old[nn], "ours")
             y.append(v / nn / LN2), e.append(s_ / nn / LN2)
+    avg_file = os.path.join(HERE, "data", "fig3c_average.npz")
+    if os.path.exists(avg_file):  # means over independent training sets (make_fig3c_average.py)
+        avg = np.load(avg_file)
+        y = [float(avg["n%d" % nn].mean()) for nn in ns]
+        e = [float(avg["n%d" % nn].std(ddof=1)) for nn in ns]
     ax.errorbar(ns, y, yerr=e, fmt="o-", label=LABEL["ours"])
     ax.plot(ns[:2], [float(old[nn]["kl_maxent"]) / nn / LN2 for nn in ns[:2]], "o-", label=LABEL["maxent"])
     for name in ("made", "flow"):

@@ -1,11 +1,4 @@
-% ============================================================================
-%  Trained classically, deployed on 100-qubit processors: quantum generative
-%  models for spin-ensemble thermometry  --  paper_v0.9.2 (REVTeX 4.2)
-%  Single source file: main text, references, appendices, Supplemental Material.  Figures: figures/*.pdf
-%  Compile:  pdflatex -output-directory=build main.tex   (three passes)
-% ============================================================================
 \documentclass[aps,prl,twocolumn,floatfix,nofootinbib,longbibliography,amsmath,amssymb]{revtex4-2}
-% Work-around for REVTeX 4.2 on recent LaTeX kernels (\MakeTextUppercase is broken):
 \makeatletter\let\MakeTextUppercase\MakeUppercase\makeatother
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -18,7 +11,7 @@
 \usepackage{quantikz}
 \usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
 \usepackage[nameinlink,capitalise]{cleveref}
-\makeatletter\g@addto@macro{\UrlBreaks}{\do\-}\makeatother % URLs may break at hyphens
+\makeatletter\g@addto@macro{\UrlBreaks}{\do\-}\makeatother
 \crefname{equation}{Eq.}{Eqs.}\Crefname{equation}{Equation}{Equations}
 \crefname{figure}{Fig.}{Figs.}\Crefname{figure}{Fig.}{Figs.}
 \crefname{section}{Sec.}{Secs.}\Crefname{section}{Section}{Sections}
@@ -32,11 +25,10 @@
 \definecolor{ink}{HTML}{222222}
 
 \usetikzlibrary{decorations.pathreplacing}
-% --- style of the circuit diagrams
-\definecolor{cblue}{HTML}{A9CCE8}    % edge (two-qubit) rotations
-\definecolor{cgreen}{HTML}{A8DDBF}   % vertex (single-qubit) rotations
-\definecolor{corange}{HTML}{F4CF8A}  % encoded rotations
-\definecolor{cthermal}{HTML}{F0B9B4} % thermal input
+\definecolor{cblue}{HTML}{A9CCE8}
+\definecolor{cgreen}{HTML}{A8DDBF}
+\definecolor{corange}{HTML}{F4CF8A}
+\definecolor{cthermal}{HTML}{F0B9B4}
 \tikzset{
   cline/.style={draw=ink, line width=0.45pt},
   cwire/.style={draw=ink, line width=0.45pt},
@@ -83,7 +75,7 @@
 \newcommand{\ii}{\mathrm i}
 \newcommand{\eps}{\varepsilon}
 \newcommand{\mt}{\tilde m}
-\newcommand{\mh}{\mt}   % empirical values carry a tilde; hats are for operators
+\newcommand{\mh}{\mt}
 \newcommand{\qt}{\tilde q}
 \newcommand{\qh}{\qt}
 \newcommand{\rh}{\tilde r}
@@ -101,32 +93,34 @@
 \affiliation{School of Mathematical and Physical Sciences, University of Sheffield, Sheffield S3 7RH, United Kingdom}
 \date{\today}
 \begin{abstract}
-We propose a quantum generative model that is trained efficiently in total variation distance on probability distributions of interacting spin ensembles. We consider the thermal state of an effective Hamiltonian dressed by a dynamical sequence that corresponds to an instantaneous quantum polynomial-time (IQP) circuit. We show that all spin occupations are learned to high accuracy through a closed-form relation, with guarantees for the full distribution. We demonstrate that datasets can be augmented by deploying the learned model on quantum processors at scale. Running circuits with up to $102$ superconducting qubits, we generate $10^6$ samples within about ten seconds of cloud runtime and recover all $102$ occupations to within $0.004$ in the root mean square. From the dynamics of $100$ interacting qubits we also learn $153$ couplings with a median error of $5\%$. Classical samplers do not keep up at larger scale. For IQP graphs of degree $20$ on $100$ qubits we estimate that exact sampling of $10^4$ bitstrings takes $16$ years on an exascale computer, and spoofers fitted to low-order correlations stay at a total variation distance of $0.3$ from a $24$-qubit model at occupations of one percent. The proposed approach enables applications in which a model learned from a real molecular or spin ensemble with few shots generates larger synthetic datasets and predicts unmeasured correlations and rare collective events, from nuclear-spin thermometry to the characterization of defects.
+We propose a quantum generative model that is trained efficiently in total variation distance on probability distributions of interacting spin ensembles. We consider the thermal state of an effective Hamiltonian dressed by a dynamical sequence that corresponds to an instantaneous quantum polynomial-time (IQP) circuit. We show that all spin occupations are learned to high accuracy through a closed-form relation, with guarantees for the full distribution. We demonstrate that datasets can be augmented by deploying the learned model on quantum processors at scale. Running circuits with up to $102$ superconducting qubits, we generate $10^6$ samples within about ten seconds of cloud runtime and recover all $102$ occupations to within $0.004$ in the root mean square. From the dynamics of $100$ interacting qubits we also learn $153$ couplings with a median error of $5\%$. Classical samplers do not keep up at larger scale. For IQP graphs of degree $20$ on $100$ qubits we estimate that exact sampling of $10^4$ bitstrings takes $16$ years on an exascale computer, and spoofers fitted to low-order correlations stay at a total variation distance of $0.3$ from a $24$-qubit model at occupations of one percent. We propose applications in which a model learned with few shots from real molecular or spin ensembles generates larger synthetic datasets and predicts unmeasured correlations and rare collective events, from nuclear-spin thermometry to the characterization of defects.
 \end{abstract}
 
 \maketitle
+\setlength{\parskip}{0pt}
 
 % ============================================================================
 %  Main text
 % ============================================================================
-\emph{Introduction.}---Quantum generative modeling has grown into a major area of quantum machine learning~\cite{Benedetti2019rev,benedetti,rudolph,huanggen}, motivated by the sampling advantages of quantum circuits~\cite{shepherdbremner,bjs,bms16,Arute2019,hangleitereisert}. The models are typically based on projective measurements of a parameterized circuit, $x \sim p(x)=|\langle x |\hat{U}_\theta|\mathbf 0\rangle|^2$, which leads to samplers of the quantum circuit Born machine type~\cite{liuwang,benedetti,coyle}. Other examples include expectation-value samplers~\cite{Romero2021,barthe,shenevs,hirviniemi} and quantum quantile learning~\cite{paine}. To train quantum generative models (QGMs), different methods were proposed, including quantum generative adversarial networks~\cite{lloydgan,zoufal,Zeng2019,Chang2021}, training on the maximum mean discrepancy (MMD)~\cite{liuwang,coyle,rudolph}, spectral models with differentiable quantum generative modeling~\cite{dqgm,tuysuz}, and correlation-based training~\cite{herrero,le}.
-%%%
+\emph{Introduction.}---Quantum generative modeling has grown into a major area of quantum machine learning~\cite{Benedetti2019rev,benedetti,rudolph,huanggen}, motivated by the sampling advantages of quantum circuits~\cite{shepherdbremner,bjs,bms16,Arute2019,hangleitereisert,martiel}. The models are typically based on projective measurements of a parameterized circuit, $x \sim p(x)=|\langle x |\hat{U}_\theta|\mathbf 0\rangle|^2$, which leads to samplers of the quantum circuit Born machine type~\cite{liuwang,benedetti,coyle,bakograph,salavrakos}.
+%
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/Fig1_workflow_final.pdf}
   \caption{\textbf{Model and workflow.} Left: interacting spins in the thermal state $\hat\varrho$ of a dressed Hamiltonian $\hat H$, with unknown occupations $q_j$ (colors), are measured and return bitstrings. Center: classical training divides one average per qubit by a coefficient $c_j$ set by the couplings in the IQP sequence, and returns the spectrum without running a circuit. Right: a quantum processor prepares input bits drawn with the learned occupations, applies the same circuit $\hat U$, and generates new samples.}
   \label{fig:workflow}
 \end{figure*}
-%%%
+%
+Other examples include expectation-value samplers~\cite{Romero2021,barthe,shenevs,hirviniemi} and quantum quantile learning~\cite{paine}. To train quantum generative models (QGMs), different methods were proposed, including quantum generative adversarial networks~\cite{lloydgan,zoufal,Zeng2019,Chang2021,sedrakyan,bacarreza}, training on the maximum mean discrepancy (MMD)~\cite{liuwang,coyle,rudolph}, spectral models with differentiable quantum generative modeling~\cite{dqgm,tuysuz}, and correlation-based training~\cite{herrero,le}.
 
-While learning is typically based on empirical statistics, sampling requires inversion or rejection, and the complexity of training can be separated from that of inference. This was noted for instantaneous quantum polynomial-time (IQP) and forrelation-type circuits~\cite{kasture}, and developed into the train classically, deploy quantumly approach at scale~\cite{recio}, where the MMD loss is trained on classical estimates of expectation values~\cite{recio,vandennest,kurkin}. Other architectures followed, including quantum spectral models~\cite{tuysuz}, trainable shallow circuits~\cite{huanggen}, and fermionic~\cite{bako} and bosonic~\cite{kolarovszki,kurkinboson,gottlieb} Born machines. Some models become trainable once they have a hidden-visible structure~\cite{tuysuzqbm,demidik} or mimic quantum Boltzmann machines~\cite{amin,coopmans}. Training at scale is often hindered~\cite{Larocca2025}, however, by a loss that is not faithful, such as an MMD that weights only
-correlations of low order~\cite{rudolph,herrero,dunjko}. Recent work shows that classical spoofers then offer scalable alternatives to a model trained on a part of the correlations~\cite{crognaletti,herbst}.
+While learning is typically based on empirical statistics, sampling requires inversion or rejection, and the complexity of training can be separated from that of inference. This was noted for instantaneous quantum polynomial-time (IQP) and forrelation-type circuits~\cite{kasture}, and developed into the train classically, deploy quantumly (TCDQ) approach at scale~\cite{recio,ballo}, where the MMD loss is trained on classical estimates of expectation values~\cite{recio,vandennest,kurkin,kurkinhidden}. Other architectures followed, including quantum spectral models~\cite{tuysuz,huangspectral}, trainable shallow circuits~\cite{huanggen}, and fermionic~\cite{bako} and bosonic~\cite{kolarovszki,kurkinboson,gottlieb,rubioperez} Born machines. Some models become trainable once they have a hidden-visible structure~\cite{tuysuzqbm,demidik} or mimic quantum Boltzmann machines~\cite{amin,coopmans}. Training at scale is often hindered~\cite{Larocca2025,lerch}, however, by a loss that is not faithful, such as an MMD that weights only
+correlations of low order~\cite{rudolph,herrero,dunjko}. Recent work shows that classical spoofers then offer scalable alternatives to a model trained on a part of the correlations~\cite{crognaletti,herbst,kurkinadv}.
 
-Many of these models target classical distributions, and practical advantages with QGMs are still out of reach, despite proofs of sampling hardness~\cite{huanggen}. It remains open what to learn, what to sample, and where classical surrogates such as tensor networks~\cite{napp,graykourtis}, Bernoulli mixtures and Pauli-propagation samplers~\cite{crognaletti,paulipropagation} struggle. In this work, we point in this direction. Our motivation is the finding of Rajakumar and Watson~\cite{rw} that Gibbs states of local effective Hamiltonians can remain hard to sample at constant temperature. Can such states be trained? We identify a scenario in which they can. For thermal states of spins dressed by an IQP circuit, single-qubit averages of the data give all thermal occupations in closed form (hence, trained classically), with two-sided bounds on the total variation distance (TVD). Training thus requires no joint record of the spins, and the learned model predicts collective statistics that the data resolve poorly, such as correlations of high order and rare configurations. We deploy the learned model quantumly on cloud-based superconducting processors with up to $102$ qubits. We show that classical sampling becomes costly on graphs with long-range gates, and that spoofers fall short at low occupation. The proposed approach can be used for thermometry of spin ensembles and to infer the couplings of $100$-qubit systems from their dynamics.
+Many of these models target simple classical distributions, and practical advantages with QGMs are still out of reach~\cite{liuccm}, despite proofs of sampling hardness~\cite{huanggen,liucert}. It remains open what to learn, what to sample, and where classical surrogates such as tensor networks~\cite{napp,graykourtis}, Bernoulli mixtures and Pauli-propagation samplers~\cite{crognaletti,paulipropagation} struggle. In this work, we point in this direction. Our motivation is the finding of Rajakumar and Watson~\cite{rw} that Gibbs states of local effective Hamiltonians can remain hard to sample at constant temperature. Can such states be trained? We identify a scenario in which they can. For thermal states of spins dressed by an IQP circuit, single-qubit averages of the data give all thermal occupations in closed form (hence, trained classically), with two-sided bounds on the total variation distance (TVD). Training thus requires no joint record of the spins, and the learned model predicts collective statistics that the data resolve poorly, such as correlations of high order and rare configurations. We deploy the learned model quantumly on cloud-based superconducting processors with up to $102$ qubits. We show that classical sampling becomes costly on graphs with long-range gates, and that spoofers fall short at low occupation. The proposed approach can be used for thermometry of spin ensembles and to infer the couplings of $100$-qubit systems from their dynamics.
 
 \emph{Model.}---We consider $n$ qubits with the single-particle Hamiltonian
 $\hat H_0=\sum_jE_j\hat n_j$, where $\hat n_j=\ket1\bra1_j$. Its Gibbs state
-$\hat\varrho_0=e^{-\beta\hat H_0}/Z$ at inverse temperature $\beta$ is a
+$\hat\varrho_0=e^{-\beta\hat H_0}/\mathcal{Z}$ at inverse temperature $\beta$ is a
 product state, in which qubit $j$ is found in $\ket1$ with probability
 $q_j=1/(1+e^{\beta E_j})$. We refer to $q_j$ as the occupation and to
 $r_j=1-2q_j=\tanh(\beta E_j/2)$ as the polarization of qubit $j$. The
@@ -283,13 +277,13 @@ description, and noise that is not of bit-flip type. The same factorization
 lets the learned model predict parity averages of every order from $n$
 fitted numbers. On 16-qubit lattices it predicts the parities of connected
 sets of up to eight qubits to within the sampling resolution, although none
-of them entered the fit (\cref{sec:accuracy}). The trained model is then
-used in two ways. Deployed on a processor, it augments the dataset with new
+of them entered the fit (\cref{sec:accuracy}). We then use the trained model
+in two ways. Deployed on a processor, it augments the dataset with new
 samples of the same distribution, and it gives access to rare collective
 events that $M$ strings are too few to contain, with a relative guarantee
 on their probabilities (\cref{app:rare}).
 
-\emph{Comparison with other models.}---We compared our model, trained through \cref{eq:inversion}, with five alternatives trained on the same samples of a $4\times5$ lattice with $\theta=\varphi=\pi/8$ (\cref{sec:baselines}). The comparison shows how much the closed-form training loses against iterative training, and how much the known circuit gains. The relative entropy of our model falls as $1/M$ to $3\times10^{-6}$ bits per qubit at $M=10^6$, and its TVD to $0.004$. Gradient training of the same model on a kernel loss~\cite{recio} is a quarter to a third more accurate and takes $7\times10^4$ times longer. An IQP circuit with trainable gates contains the target, yet its training succeeds from only $2$ of $10$ random starts at $20$ qubits. Three classical models that are not given the circuit, a pairwise maximum-entropy model, an autoregressive network and a discrete flow, level off at a TVD between $0.08$ and $0.23$. Two classical samplers fitted to the low-order correlations of the trained model~\cite{crognaletti} stop at $0.09$ and $0.07$. Training our model costs $nM$ additions, $0.4$~ms at $n=20$ and $M=10^4$, where the other models take between one second and twelve minutes. Our model keeps up at scale. From $16$ to $64$ qubits its relative entropy at $M=10^4$ stays between $2\times10^{-4}$ and $5\times10^{-4}$ bits per qubit and training takes at most $4$~ms, while the two networks are $13$ to $80$ times less accurate. The known circuit is a physical prior that turns $n$ numbers into all correlations.
+\emph{Comparison with other models.}---We compared our model, trained through \cref{eq:inversion}, with five alternatives trained on the same samples of a $4\times5$ lattice with $\theta=\varphi=\pi/8$ (\cref{sec:baselines}). The comparison shows how much the closed-form training loses against iterative training, and how much the known circuit gains. The relative entropy of our model falls as $1/M$ to $3\times10^{-6}$ bits per qubit at $M=10^6$, and its TVD to $0.004$. Gradient training of the same model on a kernel loss~\cite{recio} is a quarter to a third more accurate and takes $7\times10^4$ times longer. An IQP circuit with trainable gates contains the target, yet its training succeeds from only $2$ of $10$ random starts at $20$ qubits. Three classical models that are not given the circuit, a pairwise maximum-entropy model, an autoregressive network and a discrete flow, level off at a TVD between $0.08$ and $0.23$. Two classical samplers fitted to the low-order correlations of the trained model~\cite{crognaletti} stop at $0.09$ and $0.07$. Training our model costs $nM$ additions, $0.4$~ms at $n=20$ and $M=10^4$, where the other models take between one second and twelve minutes. The accuracy persists at larger sizes, as from $16$ to $64$ qubits the relative entropy of our model at $M=10^4$ stays between $2\times10^{-4}$ and $3\times10^{-4}$ bits per qubit on average over training sets and training takes at most $4$~ms, while the two networks are $20$ to $70$ times less accurate. We attribute this to the known circuit, a physical prior that turns $n$ numbers into all correlations.
 %%%
 \begin{figure}[b]
   \centering
@@ -320,10 +314,10 @@ bounded-degree circuit with constant visibility thus cannot anticoncentrate
 visibility at $c_{\min}=O(n^{-1/2})$, and by \cref{eq:hoeffding} such a
 circuit remains learnable from polynomially many samples.
 
-\emph{Learn classically, sample fast.}---Training is one pass over the data
-at any size, and generation is one run of a shallow circuit per sample.
-What does the same sample cost a classical computer that knows the circuit
-and the occupations? The answer depends on the connectivity of the circuit
+\emph{Learn classically, sample fast.}---Training requires one pass over the data
+at any size, and generation requires one run of a shallow circuit per sample.
+We now ask what the same sample costs a classical computer that knows the circuit
+and the occupations. The answer depends on the connectivity of the circuit
 (\cref{sec:sampling}). On a square lattice the cost is low at learnable
 angles. A sampler that sweeps the lattice column by column~\cite{napp}
 stores a boundary state whose entanglement stays below one bit for
@@ -332,7 +326,7 @@ workflow against exact results.
 
 Graphs with long-range edges behave differently. They are native to trapped-ion processors~\cite{decross} and to reconfigurable atom arrays~\cite{bluvstein}, and long-range couplers are entering superconducting processors~\cite{bravyi}. Exact contraction is limited by the treewidth of the graph, which the angles do not affect. We take the $100$-qubit graph of our processor and add random long-range edges until every qubit has degree $d=12$, $16$, or $20$. One exact sample then costs $2\times10^{19}$, $2\times10^{21}$ or $5\times10^{22}$ operations with the best contraction orders we found, and random regular graphs cost the same within the spread between graphs. For $10^4$ samples, which a processor returns in $10^4$ runs of a shallow circuit, an exascale computer performing $10^{18}$ operations per second is projected to need two days ($d=12$), seven months ($d=16$), or $16$ years ($d=20$). The cost grows by a factor of about $1.5$ with every added qubit. Learning is unchanged, since the visibility depends only on the gates at each qubit.
 
-Approximate samplers are the stronger competitors. Ref.~\cite{crognaletti}
+Approximate samplers compete more strongly, as Ref.~\cite{crognaletti}
 shows that IQP models trained on a kernel loss can be spoofed. The loss
 sees only correlations of constant order, and a classical sampler fitted to
 these correlations of the trained circuit reaches the same loss, so the
@@ -343,7 +337,7 @@ stated in the TVD, in which a spoofer can be scored. We therefore built
 samplers of this kind, a Bayesian network and a mixture of product
 distributions fitted to the correlations of the trained model up to order nine or higher (\cref{sec:spoofing}). On the lattice they follow our model up to $M=10^2$ and level off beyond $M=10^3$ at a TVD of $0.09$ and $0.07$, while the trained model itself reaches $0.004$. On graphs with long-range edges their relative entropy to the model grows in proportion to $n$, and added
 resources help less as the degree grows. At $24$ qubits and $d=12$ the network is at a TVD of $0.35$ for $q=0$, $0.29$ for $q=0.01$ and
-$0.07$ for $q=0.1$, and the mixture agrees with it to within $0.015$. The spoofers thus come close at occupations near $0.1$ and fall short at occupations of one percent, the range of a processor near its ground state. We tested these samplers on up to $24$ qubits. Establishing an advantage in generation at scale requires extending such tests to larger sizes and to stronger samplers of this kind.
+$0.07$ for $q=0.1$, and the mixture agrees with it to within $0.015$. The spoofers thus come close at occupations near $0.1$ and fall short at occupations of one percent, the range of a processor near its ground state. We tested these samplers on up to $24$ qubits, and on single circuits of $26$ qubits. Establishing an advantage in generation at scale requires extending such tests to larger sizes and to stronger samplers of this kind.
 
 One family comes with a conditional proof. Sparse random circuits with
 mean degree $\gamma\ln n$, $\gamma>2$, edge angles $\pm\pi/8$ and random
@@ -385,7 +379,7 @@ corresponds to $52$~mK. We then reach a target $q_j\ge q^{\mathrm{dev}}_j$
 by adding only the missing flips.
 
 We ran this workflow on \texttt{ibm\_phoenix}, a superconducting processor
-with $120$ qubits on a square lattice (\texttt{Nighthawk r2} architecture). After leaving out $18$ qubits with flip rates above $0.05$, the model has $102$ qubits and $159$ couplers [\cref{fig:processor}(a)] and compiles to eight layers of native gates at
+with $120$ qubits on a square lattice (\texttt{Nighthawk r2} architecture). After leaving out $18$ qubits with flip rates above $0.05$, the model has $102$ qubits and $159$ couplers [\cref{fig:processor}(a)] and compiles to eight layers of native two-qubit gates at
 $\theta=\pi/16$, with no routing. The bare circuit returns occupations of
 $0.017$ on average. We encoded a heterogeneous target spectrum with
 $q^\star_j\in[0.06,0.16]$ through prepared input strings, compensated for
@@ -408,12 +402,12 @@ occupations and a reading of uncoupled qubits (\cref{sec:deploy}).
   (\texttt{ibm\_chicago}, no error mitigation). (a) Single-qubit averages
   against the evolution time for three qubits of $d=1,3,4$. Filled markers: times used in the fit, with one standard error. Open
   markers: withheld times. Curves: learned model. (b) The $153$ learned
-  couplings against the programmed values, in units of $1/t_0$.}
+  couplings against the programmed values, in units of $\pi/t_0$.}
   \label{fig:dynamics}
 \end{figure}
 %%%
 
-\emph{Dynamics of interacting spins.}---The identity also turns bitstrings into a probe of a physical system whose evolution is the circuit. For spins with couplings $g_{jk}$ in the form $\sum_{(j,k)}g_{jk}Z_jZ_k$, free evolution for a time $t$ between two $\pi/2$ pulses implements \cref{eq:U} with $\theta_{jk}=g_{jk}t$, and the single-spin averages evolve as $m_j(t)=r_jc_j(t)$. The unknown polarizations set the amplitudes, and the unknown couplings set the modulation. The pair averages separate the two. On an edge of a graph without triangles the factorization gives $m_jm_k=m_{jk}\cos^2(2g_{jk}t)$ for any occupations, so each coupling follows from its own edge.
+\emph{Dynamics of interacting spins.}---The identity also turns bitstrings into a probe of a physical system whose evolution is the circuit. For spins with couplings $g_{jk}$ in the form $\sum_{(j,k)}g_{jk}Z_jZ_k$, free evolution for a time $t$ between two $\pi/2$ pulses implements \cref{eq:U} with $\theta_{jk}=g_{jk}t$, and the single-spin averages evolve as $m_j(t)=r_jc_j(t)$. The unknown polarizations set the amplitudes, and the unknown couplings set the modulation. The pair averages separate the two, as on an edge of a graph without triangles the factorization gives $m_jm_k=m_{jk}\cos^2(2g_{jk}t)$ for any occupations, so each coupling follows from its own edge.
 
 We ran this protocol on $100$ qubits and $153$ couplers of
 \texttt{ibm\_chicago}. The couplings
@@ -428,7 +422,7 @@ then predicts the averages of all $100$ qubits at the withheld times
 [\cref{fig:dynamics}(a)]. The root-mean-square deviation is $0.018$ for the median qubit, about twice the shot noise of $0.009$, and stays below $0.05$ for $95$ qubits. One set of bitstrings thus returns the temperature of every
 qubit and the Hamiltonian that couples them, with the interactions on.
 
-\emph{Conclusions.}---We proposed a quantum generative model for thermal spin ensembles dressed by an IQP circuit, whose training is a closed-form relation with guarantees in total variation distance. Deployed on up to $102$ qubits of superconducting processors, the learned model reproduces all occupations with a root-mean-square error of $0.004$, and the dynamics of $100$ qubits returns $153$ couplings with a median error of $5\%$. The quantum processor is needed for generation. On graphs of large degree exact classical sampling is projected to take years on an exascale computer, and spoofers fitted to low-order correlations stay far from the model at low occupation.
+\emph{Conclusions.}---We proposed a quantum generative model for thermal spin ensembles dressed by an IQP circuit, whose training is a closed-form relation with guarantees in total variation distance. Deployed on up to $102$ qubits of superconducting processors, the learned model reproduces all occupations with a root-mean-square error of $0.004$, and the dynamics of $100$ qubits returns $153$ couplings with a median error of $5\%$. The quantum processor is needed for generation, since on graphs of large degree exact classical sampling is projected to take years on an exascale computer, and spoofers fitted to low-order correlations stay far from the model at low occupation.
 
 The workflow applies wherever spins with independent populations evolve
 under Ising couplings between two $\pi/2$ pulses and are read out one by
@@ -463,214 +457,9 @@ spins and of the defects that couple to them. The same model gives access to rar
 %  References
 % ============================================================================
 \begingroup\renewcommand{\addcontentsline}[3]{}% keep the references out of the appendix contents
-\begin{thebibliography}{99}
-\bibitem{Benedetti2019rev} M. Benedetti, E. Lloyd, S. Sack, and M. Fiorentini, \textit{Parameterized quantum circuits as machine learning models}, \href{https://doi.org/10.1088/2058-9565/ab4eb5}{Quantum Science and Technology \textbf{4}, 043001 (2019)}.
-
-\bibitem{benedetti} M.~Benedetti, D.~Garcia-Pintos, O.~Perdomo,
-V.~Leyton-Ortega, Y.~Nam, and A.~Perdomo-Ortiz, \emph{A generative modeling
-approach for benchmarking and training shallow quantum circuits}, npj Quantum
-Inf.\ \textbf{5}, 45 (2019).
-\bibitem{rudolph} M.~S.~Rudolph, S.~Lerch, S.~Thanasilp, O.~Kiss, O.~Shaya,
-S.~Vallecorsa, M.~Grossi, and Z.~Holmes, \emph{Trainability barriers and
-opportunities in quantum generative modeling}, npj Quantum Inf.\ \textbf{10},
-116 (2024).
-\bibitem{huanggen} H.-Y.~Huang, M.~Broughton, N.~Eassa, H.~Neven, R.~Babbush,
-and J.~R.~McClean, \emph{Generative quantum advantage for classical and
-quantum problems}, arXiv:2509.09033 (2025),
-\url{https://arxiv.org/abs/2509.09033}.
-\bibitem{shepherdbremner} D.~Shepherd and M.~J.~Bremner,
-\emph{Temporally unstructured quantum computation}, Proc.\ R.\ Soc.\ A
-\textbf{465}, 1413 (2009), \url{https://arxiv.org/abs/0809.0847}.
-\bibitem{bjs} M.~J.~Bremner, R.~Jozsa, and D.~J.~Shepherd,
-\emph{Classical simulation of commuting quantum computations implies collapse of
-the polynomial hierarchy}, Proc.\ R.\ Soc.\ A \textbf{467}, 459 (2011),
-\url{https://arxiv.org/abs/1005.1407}.
-\bibitem{bms16} M.~J.~Bremner, A.~Montanaro, and D.~J.~Shepherd,
-\emph{Average-case complexity versus approximate simulation of commuting quantum
-computations}, Phys.\ Rev.\ Lett.\ \textbf{117}, 080501 (2016),
-\url{https://arxiv.org/abs/1504.07999}.
-\bibitem{Arute2019} F. Arute et al., \textit{Quantum supremacy using a programmable superconducting processor}, \href{https://doi.org/10.1038/s41586-019-1666-5}{Nature \textbf{574}, 505 (2019)}.
-\bibitem{hangleitereisert} D.~Hangleiter and J.~Eisert, \emph{Computational
-advantage of quantum random sampling}, Rev.\ Mod.\ Phys.\ \textbf{95}, 035001
-(2023).
-\bibitem{liuwang} J.-G.~Liu and L.~Wang, \emph{Differentiable learning of
-quantum circuit Born machines}, Phys.\ Rev.\ A \textbf{98}, 062324 (2018).
-\bibitem{coyle} B.~Coyle, D.~Mills, V.~Danos, and E.~Kashefi, \emph{The Born
-supremacy: quantum advantage and training of an Ising Born machine}, npj
-Quantum Inf.\ \textbf{6}, 60 (2020), \url{https://arxiv.org/abs/1904.02214}.
-\bibitem{Romero2021} J. Romero and A. Aspuru-Guzik, \textit{Variational quantum generators: Generative adversarial quantum machine learning for continuous distributions}, \href{https://doi.org/10.1002/qute.202000003}{Adv. Quantum Technol. \textbf{4}, 2000003 (2021)}.
-\bibitem{barthe} A.~Barthe, M.~Grossi, S.~Vallecorsa, J.~Tura, and V.~Dunjko,
-\emph{Parameterized quantum circuits as universal generative models for
-continuous multivariate distributions}, arXiv:2402.09848 (2024),
-\url{https://arxiv.org/abs/2402.09848}.
-\bibitem{shenevs} K.~Shen, A.~Kurkin, A.~P\'erez-Salinas, E.~Shishenina,
-V.~Dunjko, and H.~Wang, \emph{Variational quantum generative modeling by
-sampling expectation values of tunable observables}, npj Quantum Inf.\ (2025),
-\url{https://doi.org/10.1038/s41534-025-01121-x}.
-\bibitem{hirviniemi} O.~Hirviniemi, A.~Basheer, T.~Cope, \emph{Random Quantum Circuits as Seeds for Continuous Generative Models}, arXiv:2602.10049 (2026).
-\bibitem{paine} A.~E.~Paine, V.~E.~Elfving, and O.~Kyriienko, \emph{Quantum
-quantile mechanics: solving stochastic differential equations for generating
-time-series}, Adv.\ Quantum Technol.\ \textbf{6}, 2300065 (2023).
-\bibitem{lloydgan} S.~Lloyd and C.~Weedbrook, \emph{Quantum generative
-adversarial learning}, Phys.\ Rev.\ Lett.\ \textbf{121}, 040502 (2018).
-\bibitem{zoufal} C.~Zoufal, A.~Lucchi, and S.~Woerner, \emph{Quantum generative
-adversarial networks for learning and loading random distributions}, npj
-Quantum Inf.\ \textbf{5}, 103 (2019).
-\bibitem{Zeng2019} Jinfeng Zeng, Yufeng Wu, Jin-Guo Liu, Lei Wang, and Jiangping Hu, \textit{Learning and inference on generative adversarial quantum circuits}, \href{https://doi.org/10.1103/PhysRevA.99.052306}{Phys. Rev. A \textbf{99}, 052306 (2019)}.
-\bibitem{Chang2021} Su Yeon Chang, S. Herbert, S. Vallecorsa, E. F. Combarro, and R. Duncan, \textit{Dual-Parameterized Quantum Circuit GAN Model in High Energy Physics}, \href{https://arxiv.org/abs/2103.15470}{arXiv:2103.15470 [quant-ph] (2021)}.
-\bibitem{dqgm} O.~Kyriienko, A.~E.~Paine, and V.~E.~Elfving, \emph{Protocols for
-trainable and differentiable quantum generative modeling}, Phys.\ Rev.\
-Research \textbf{6}, 033291 (2024).
-\bibitem{tuysuz} C.~T\"uys\"uz, O.~Kyriienko, and M.~Grossi, \emph{Quantum
-Fourier generative models trainable at large scale}, arXiv:2606.28483
-(2026), \url{https://arxiv.org/abs/2606.28483}.
-\bibitem{herrero} M.~Herrero-Gonzalez, B.~Coyle, K.~McDowall, R.~Grassie,
-S.~Beentjes, A.~Khamseh, and E.~Kashefi, \emph{The Born ultimatum: conditions
-for classical surrogation of quantum generative models with correlators},
-arXiv:2511.01845 (2025), \url{https://arxiv.org/abs/2511.01845}.
-\bibitem{le} D.~C.~Le, O.~Kyriienko, \emph{Interpretable Quantum Photonic Generative Models}, arXiv:2611.05354 (2026).
-\bibitem{kasture} S.~Kasture, O.~Kyriienko, and V.~E.~Elfving,
-\emph{Protocols for classically training quantum generative models on
-probability distributions}, Phys.\ Rev.\ A \textbf{108}, 042406 (2023),
-\url{https://arxiv.org/abs/2210.13442}.
-\bibitem{vandennest} M.~Van~den~Nest, \emph{Simulating quantum computers with
-probabilistic methods}, Quantum Inf.\ Comput.\ \textbf{11}, 784 (2011),
-\url{https://arxiv.org/abs/0911.1624}.
-\bibitem{recio} E.~Recio-Armengol, S.~Ahmed, and J.~Bowles,
-\emph{Train on classical, deploy on quantum: scaling generative quantum machine
-learning to a thousand qubits}, arXiv:2503.02934 (2025),
-\url{https://arxiv.org/abs/2503.02934}.
-\bibitem{kurkin} A.~Kurkin, K.~Shen, S.~Pielawa, H.~Wang, and V.~Dunjko,
-\emph{Universality and kernel-adaptive training for classically trained,
-quantum-deployed generative models}, arXiv:2510.08476 (2025),
-\url{https://arxiv.org/abs/2510.08476}.
-\bibitem{bako} B.~Bak\'o, Z.~Kolarovszki, and Z.~Zimbor\'as, \emph{Fermionic
-Born machines: classical training of quantum generative models based on
-fermion sampling}, arXiv:2511.13844 (2025),
-\url{https://arxiv.org/abs/2511.13844}.
-\bibitem{kolarovszki} Z.~Kolarovszki, B.~Bak\'o, M.~Oszmaniec, C.~Oh, and
-Z.~Zimbor\'as, \emph{Generative modeling with Gaussian boson sampling:
-classically trainable bosonic Born machines}, arXiv:2603.11195 (2026),
-\url{https://arxiv.org/abs/2603.11195}.
-\bibitem{kurkinboson} A.~Kurkin, U.~Chabaud, Z.~Kolarovszki, B.~Bak\'o,
-Z.~Zimbor\'as, and V.~Dunjko, \emph{Universality of classically trainable,
-quantum-deployed boson-sampling generative models}, arXiv:2603.11014 (2026),
-\url{https://arxiv.org/abs/2603.11014}.
-\bibitem{gottlieb} F.~Gottlieb, R.~Mezher, B.~Ventura, S.~Mansfield, and
-A.~Salavrakos, \emph{Efficient training of photonic quantum generative
-models}, arXiv:2603.08793 (2026), \url{https://arxiv.org/abs/2603.08793}.
-\bibitem{tuysuzqbm} C.~T\"uys\"uz, M.~Demidik, L.~Coopmans, E.~Rinaldi,
-V.~Croft, Y.~Haddad, M.~Rosenkranz, and K.~Jansen, \emph{Learning to generate
-high-dimensional distributions with low-dimensional quantum Boltzmann
-machines}, arXiv:2410.16363 (2024), \url{https://arxiv.org/abs/2410.16363}.
-\bibitem{demidik} M.~Demidik, C.~T\"uys\"uz, N.~Piatkowski, M.~Grossi, and
-K.~Jansen, \emph{Expressive equivalence of classical and quantum restricted
-Boltzmann machines}, Commun.\ Phys.\ \textbf{8}, 413 (2025).
-\bibitem{amin} M.~H.~Amin, E.~Andriyash, J.~Rolfe, B.~Kulchytskyy, and
-R.~Melko, \emph{Quantum Boltzmann machine}, Phys.\ Rev.\ X \textbf{8}, 021050
-(2018).
-\bibitem{coopmans} L.~Coopmans and M.~Benedetti, \emph{On the sample complexity
-of quantum Boltzmann machine learning}, Commun.\ Phys.\ \textbf{7}, 274 (2024),
-\url{https://doi.org/10.1038/s42005-024-01763-x}.
-\bibitem{Larocca2025} M.~Larocca, S.~Thanasilp, S.~Wang, K.~Sharma, J.~Biamonte, P.~J.~Coles, L.~Cincio, J.~R.~McClean, Z.~Holmes, M.~Cerezo, \emph{Barren plateaus in variational quantum computing}, Nature Reviews Physics 7, 174-189 (2025).
-\bibitem{dunjko} K.~Shen, S.~Pielawa, V.~Dunjko, and H.~Wang,
-\emph{Characterizing trainability of instantaneous quantum polynomial circuit
-Born machines}, arXiv:2602.11042 (2026),
-\url{https://arxiv.org/abs/2602.11042}.
-\bibitem{crognaletti} G.~Crognaletti, J.~Favre, M.~Robbiano, C.~T\"uys\"uz,
-M.~Herrero-Gonzalez, M.~S.~Rudolph, R.~Puig, Z.~Zimbor\'as, and Z.~Holmes,
-\emph{Train classically, deploy classically: spoofing quantum generative
-modeling?}, arXiv:2612.00529 (2026), \url{https://arxiv.org/abs/2612.00529}.
-\bibitem{herbst} S.~Herbst, I.~Brandi\'c, and A.~P\'erez-Salinas, \emph{Limits
-of quantum generative models with classical sampling hardness},
-arXiv:2512.24801 (2025), \url{https://arxiv.org/abs/2512.24801}.
-\bibitem{napp} J.~C.~Napp, R.~L.~La~Placa, A.~M.~Dalzell, F.~G.~S.~L.~Brand\~ao, and
-A.~W.~Harrow, \emph{Efficient classical simulation of random shallow 2D quantum
-circuits}, Phys.\ Rev.\ X \textbf{12}, 021021 (2022),
-\url{https://doi.org/10.1103/PhysRevX.12.021021}.
-\bibitem{graykourtis} J.~Gray and S.~Kourtis, \emph{Hyper-optimized tensor network
-contraction}, Quantum \textbf{5}, 410 (2021),
-\url{https://doi.org/10.22331/q-2021-03-15-410}.
-\bibitem{paulipropagation} M.~S.~Rudolph, T.~Jones, Y.~Teng, A.~Angrisani, and
-Z.~Holmes, \emph{Pauli propagation: a computational framework for simulating
-quantum systems}, arXiv:2505.21606 (2025),
-\url{https://arxiv.org/abs/2505.21606}.
-\bibitem{rw} J.~Rajakumar and J.~D.~Watson,
-\emph{Gibbs sampling gives quantum advantage at constant temperatures with
-$O(1)$-local Hamiltonians}, Quantum \textbf{10}, 1981 (2026),
-\url{https://doi.org/10.22331/q-2026-01-22-1981}.
-\bibitem{fujiitamate} K.~Fujii and S.~Tamate,
-\emph{Computational quantum-classical boundary of noisy commuting quantum
-circuits}, Sci.\ Rep.\ \textbf{6}, 25598 (2016),
-\url{https://arxiv.org/abs/1406.6932}.
-\bibitem{bermejovega} J.~Bermejo-Vega, D.~Hangleiter, M.~Schwarz, R.~Sweke, and
-J.~Eisert, \emph{Architectures for quantum simulation showing a quantum speedup},
-Phys.\ Rev.\ X \textbf{8}, 021010 (2018),
-\url{https://arxiv.org/abs/1703.00466}.
-\bibitem{hangleiterac} D.~Hangleiter, J.~Bermejo-Vega, M.~Schwarz, and J.~Eisert,
-\emph{Anticoncentration theorems for schemes showing a quantum speedup},
-Quantum \textbf{2}, 65 (2018), \url{https://arxiv.org/abs/1706.03786}.
-\bibitem{decross} M.~DeCross \emph{et al.}, \emph{The computational power of random
-quantum circuits in arbitrary geometries}, arXiv:2406.02501 (2024),
-\url{https://arxiv.org/abs/2406.02501}.
-\bibitem{bluvstein} D.~Bluvstein \emph{et al.}, \emph{Logical quantum processor based
-on reconfigurable atom arrays}, Nature \textbf{626}, 58 (2024),
-\url{https://doi.org/10.1038/s41586-023-06927-3}.
-\bibitem{bravyi} S.~Bravyi, A.~W.~Cross, J.~M.~Gambetta, D.~Maslov, P.~Rall, and
-T.~J.~Yoder, \emph{High-threshold and low-overhead fault-tolerant quantum memory},
-Nature \textbf{627}, 778 (2024), \url{https://doi.org/10.1038/s41586-024-07107-7}.
-\bibitem{bms} M.~J.~Bremner, A.~Montanaro, and D.~J.~Shepherd,
-\emph{Achieving quantum supremacy with sparse and noisy commuting quantum
-computations}, Quantum \textbf{1}, 8 (2017),
-\url{https://doi.org/10.22331/q-2017-04-25-8}.
-\bibitem{robledo} L.~Robledo, L.~Childress, H.~Bernien, B.~Hensen, P.~F.~A.~Alkemade,
-and R.~Hanson, \emph{High-fidelity projective read-out of a solid-state spin
-quantum register}, Nature \textbf{477}, 574 (2011),
-\url{https://doi.org/10.1038/nature10401}.
-\bibitem{bradley} C.~E.~Bradley, J.~Randall, M.~H.~Abobeih, R.~C.~Berrevoets,
-M.~J.~Degen, M.~A.~Bakker, M.~Markham, D.~J.~Twitchen, and T.~H.~Taminiau,
-\emph{A ten-qubit solid-state spin register with quantum memory up to one
-minute}, Phys.\ Rev.\ X \textbf{9}, 031045 (2019),
-\url{https://doi.org/10.1103/PhysRevX.9.031045}.
-\bibitem{zeiher} J.~Zeiher, R.~van~Bijnen, P.~Schau\ss, S.~Hild, J.-y.~Choi, T.~Pohl,
-I.~Bloch, and C.~Gross, \emph{Many-body interferometry of a Rydberg-dressed spin
-lattice}, Nat.\ Phys.\ \textbf{12}, 1095 (2016).
-\bibitem{bohnet} J.~G.~Bohnet, B.~C.~Sawyer, J.~W.~Britton, M.~L.~Wall, A.~M.~Rey,
-M.~Foss-Feig, and J.~J.~Bollinger, \emph{Quantum spin dynamics and entanglement
-generation with hundreds of trapped ions}, Science \textbf{352}, 1297 (2016).
-\bibitem{huang} J.~Y.~Huang \emph{et al.}, \emph{High-fidelity spin qubit operation and
-algorithmic initialization above 1~K}, Nature \textbf{627}, 772 (2024).
-\bibitem{rwl} J.~Rajakumar, J.~D.~Watson, and Y.-K.~Liu,
-\emph{Polynomial-time classical simulation of noisy IQP circuits with constant
-depth}, arXiv:2403.14607, \url{https://arxiv.org/abs/2403.14607}.
-\bibitem{bgl} S.~Bravyi, D.~Gosset, and Y.~Liu, \emph{How to simulate quantum
-measurement without computing marginals}, Phys.\ Rev.\ Lett.\ \textbf{128}, 220503
-(2022), \url{https://doi.org/10.1103/PhysRevLett.128.220503}.
-\bibitem{geerlings} K.~Geerlings, Z.~Leghtas, I.~M.~Pop, S.~Shankar, L.~Frunzio,
-R.~J.~Schoelkopf, M.~Mirrahimi, and M.~H.~Devoret, \emph{Demonstrating a driven reset
-protocol for a superconducting qubit}, Phys.\ Rev.\ Lett.\ \textbf{110}, 120501 (2013).
-\bibitem{jin} X.~Y.~Jin \emph{et al.}, \emph{Thermal and residual excited-state
-population in a 3D transmon qubit}, Phys.\ Rev.\ Lett.\ \textbf{114}, 240501 (2015).
-\bibitem{mundada} P.~Mundada, G.~Zhang, T.~Hazard, and A.~Houck, \emph{Suppression of
-qubit crosstalk in a tunable coupling superconducting circuit}, Phys.\ Rev.\ Applied
-\textbf{12}, 054023 (2019).
-\bibitem{lisenfeld} J.~Lisenfeld, G.~J.~Grabovskij, C.~M\"uller, J.~H.~Cole, G.~Weiss,
-and A.~V.~Ustinov, \emph{Observation of directly interacting coherent two-level systems
-in an amorphous material}, Nat.\ Commun.\ \textbf{6}, 6182 (2015).
-\bibitem{muller} C.~M\"uller, J.~H.~Cole, and J.~Lisenfeld, \emph{Towards understanding
-two-level-systems in amorphous solids: insights from quantum circuits}, Rep.\ Prog.\
-Phys.\ \textbf{82}, 124501 (2019).
-\bibitem{abobeih} M.~H.~Abobeih \emph{et al.}, \emph{Atomic-scale imaging of a
-27-nuclear-spin cluster using a quantum sensor}, Nature \textbf{576}, 411 (2019).
-\bibitem{randall} J.~Randall \emph{et al.}, \emph{Many-body-localized discrete time
-crystal with a programmable spin-based quantum simulator}, Science \textbf{374}, 1474
-(2021).
-\bibitem{philips} S.~G.~J.~Philips \emph{et al.}, \emph{Universal control of a six-qubit
-quantum processor in silicon}, Nature \textbf{609}, 919 (2022).
-\bibitem{mehboudi} M.~Mehboudi, A.~Sanpera, and L.~A.~Correa, \emph{Thermometry in the
-quantum regime: recent theoretical progress}, J.\ Phys.\ A \textbf{52}, 303001 (2019).
-\end{thebibliography}
+\bibliography{references}
 \endgroup
+\makeatletter\let\auto@bib\@empty\makeatother% the group above hides the list from REVTeX; do not print it again at the end
 
 % ============================================================================
 %  Appendices
@@ -680,37 +469,36 @@ quantum regime: recent theoretical progress}, J.\ Phys.\ A \textbf{52}, 303001 (
 \setcounter{secnumdepth}{2}
 
 \section*{Guide to the appendices}
-The appendices contain what the statements of the main text rest on.
-Material that a reader needs only for a specific check or extension is in
-the Supplemental Material (SM), which starts on a new page after the
-appendices and has its own contents. Its sections, equations, figures and
-tables carry the prefix S.
+In the appendices we give the derivations, the numerical tests and the
+details of the processor runs behind the results of the main text. We
+collect extensions of the method and further records of the runs in the
+Supplemental Material (SM), which follows the appendices on a new page and
+has its own contents. Its sections, equations, figures and tables carry
+the prefix S.
 
-\emph{Derivations.} \Cref{app:training} derives the equations of the model
-and of its training step by step: the propagation of bit flips, the
-properties of the total variation distance, the visibility, the two-sided
-bound, the loss, the finite-sample guarantees, and a relative guarantee
-for rare events. It ends with the circuit coefficients of any set of
-qubits and with the pair ratio from which the couplings are learned.
+In \cref{app:training} we derive the equations of the model and of its
+training step by step. We follow the bit flips through the circuit, recall
+the properties of the total variation distance, and obtain the visibility,
+the two-sided bound, the loss, the finite-sample guarantees and a relative
+guarantee for rare events. We close with the circuit coefficients of any
+set of qubits and with the pair ratio from which we learn the couplings.
 
-\emph{Evidence.} \Cref{app:guarantees} describes the consistency tests,
-the prediction of correlations that the fit never used, the comparison
-with five other generative models, and the exact methods that serve as the
-reference. \Cref{sec:deploy} documents the runs on quantum processors
-behind Figs.~\ref{fig:processor} and~\ref{fig:dynamics}.
+In \cref{app:guarantees} we define the consistency tests, predict
+correlations that the fit never used, compare the model with five other
+generative models, and describe the exact methods that we use as the
+reference. In \cref{sec:deploy} we document the runs on quantum
+processors behind Figs.~\ref{fig:processor} and~\ref{fig:dynamics}.
 
-\emph{Classical competition.} \Cref{sec:whichcircuits} explains why
-Clifford circuits hide the spectrum and why visibility trades against
-anticoncentration. \Cref{sec:sampling} gives the cost of exact and
-approximate classical sampling on lattices and on graphs with long-range
-edges, and explains how the operation counts of the main text are
-obtained. \Cref{sec:spoofing} tests classical samplers fitted to low-order
-correlations and identifies the range of occupations in which they fall
-short.
+In \cref{sec:whichcircuits} we show why Clifford circuits hide the
+spectrum and why a large visibility excludes anticoncentration. In
+\cref{sec:sampling} we count the operations of exact and approximate
+classical sampling on lattices and on graphs with long-range edges, which
+gives the numbers quoted in the main text. In \cref{sec:spoofing} we fit
+classical samplers to the low-order correlations of the model and find the
+range of occupations in which they fall short.
 
-\emph{Applications.} \Cref{sec:applications} states the conditions under
-which the method applies to a physical system and discusses the candidate
-platforms.
+In \cref{sec:applications} we state the conditions under which the method
+applies to a physical system and discuss the candidate platforms.
 
 \tableofcontents
 
@@ -721,14 +509,16 @@ platforms.
 
 Here we derive \cref{eq:xorconv,eq:cj,eq:inversion,eq:tv,eq:hoeffding} of
 the main text, in the order in which they appear there. We start from the
-thermal state and the propagation of bit flips through the circuit of
-\cref{fig:circuit}, collect the properties of the total variation distance
-that we use, and derive the two bounds on the distance between two models.
+thermal state and the propagation of bit flips through the IQP circuit shown in \cref{fig:circuit}, collect the properties of the total variation distance
+that we use, and derive the two bounds on the distance between the models.
 We then show that the training formula is the minimum of a convex loss,
 derive its finite-sample guarantees, and extend them to the relative error
 of rare events. The last two subsections give the circuit coefficients of
 any set of qubits and the pair ratio, on which the consistency tests and
-the learning of the couplings rest.
+the learning of the couplings rest. We repeat every step, symbolically and
+with numerical examples, in a Wolfram Language notebook that follows the
+order of this appendix (\texttt{verification/verification.nb} in the
+repository~\cite{repo}).
 %
 \begin{figure}[b]
   \centering
@@ -751,7 +541,7 @@ The Hamiltonian $\hat H_0=\sum_jE_j\hat n_j$ is diagonal in the
 computational basis, $\hat H_0\ket y=\big(\sum_jE_jy_j\big)\ket y$, and its
 Gibbs state is a classical mixture of basis states. The Boltzmann weight is
 a product over the qubits, and so is the partition function,
-$Z=\prod_j(1+e^{-\beta E_j})$. The probability of the string $y$ thus
+$\mathcal{Z}=\prod_j(1+e^{-\beta E_j})$. The probability of the string $y$ thus
 factorizes, with the factor $q_j=e^{-\beta E_j}/(1+e^{-\beta E_j})$ for
 $y_j=1$ and $1-q_j$ for $y_j=0$,
 %
@@ -1170,9 +960,9 @@ gaps. Together,
 with $c_{\min}=\min_j|c_j|$. For the three-qubit example of
 \cref{app:twosided} the three numbers are $0.049\le0.101\le0.415$. A model
 that the loss rejects is rejected by the distance, and a small loss implies
-a small distance. This rests on the structure of the model, in which
-parameter $q_j$ alone sets the marginal of bit $j$ and all correlations
-then follow from the known circuit.
+a small distance. The second statement holds because the occupation
+$q_j$ alone sets the marginal of bit $j$, and the known circuit then fixes
+all correlations.
 
 \paragraph{Statistical efficiency.} The loss gives up a part of the
 statistical efficiency. At a finite number of samples the correlations in
@@ -1211,8 +1001,8 @@ mean $m_j=c_j(1-2q^\star_j)$ and the variance $1-m_j^2$. As
 $\qt_j-q^\star_j=-(\mt_j-m_j)/(2c_j)$, and
 %
 \begin{equation}
-  \E\,\qt_j=q^\star_j,\qquad
-  \operatorname{Var}\qt_j=\frac{1-m_j^2}{4c_j^2M}\le\frac{1}{4c_j^2M} .
+  \E[\qt_j]=q^\star_j,\qquad
+  \operatorname{Var}[\qt_j]=\frac{1-m_j^2}{4c_j^2M}\le\frac{1}{4c_j^2M} .
 \end{equation}
 %
 The estimate is unbiased and consistent, and its error grows as the
@@ -1330,7 +1120,7 @@ $p_q(A)-p_{q^\star}(A)=\sum_{x\in A}[p_q(x)-p_{q^\star}(x)]$, we get
 The error of a rare event is thus bounded in proportion to the square root
 of its probability, where \cref{eq:tvsandwich} gives a constant. For the
 trained model the variance of $\qt_j$ gives
-$\E\,\Xi\lesssim\sum_j[4c_j^2Mq^\star_j(1-q^\star_j)]^{-1}$, which grows
+$\E[\Xi]\lesssim\sum_j[4c_j^2Mq^\star_j(1-q^\star_j)]^{-1}$, which grows
 linearly with $n$. An event of probability $p$ is therefore predicted to a relative accuracy $\eta$, on average over the data, once $M$ exceeds
 $\sum_j[4c_j^2q^\star_j(1-q^\star_j)]^{-1}/(\eta^2p)$.
 
@@ -1516,9 +1306,9 @@ A departure that leaves all single and pair averages intact is caught at
 the next order. For a connected set $S$ we define
 $D_S=\big|m_S/c_S-\prod_{j\in S}m_j/c_j\big|$, which costs
 $2^{O(|S\cup\partial S|)}$ operations through \cref{eq:cutterm}, and we call
-$D_3$ its maximum over connected triples. We planted a three-qubit
+$D_3$ its maximum over connected triples. We plant a three-qubit
 correlation of strength $\eps$ on three disjoint triples of a $4\times4$
-lattice, such that every single and pair average is unchanged, and took
+lattice, such that every single and pair average is unchanged, and take
 $4\times10^6$ samples. In units of its sampling resolution, $D_2$ stays
 below $0.7$ for every $\eps$, while $D_3$ reaches $5$, $10$ and $16$ at
 $\eps=0.1$, $0.2$ and $0.3$. At $\eps=0.3$ the true TVD of $0.017$ exceeds
@@ -1531,7 +1321,7 @@ and a 16-qubit heavy-hexagon lattice with $\theta=\varphi=\pi/8$, occupations
 drawn from $[0.005,0.13]$ and $M=10^6$ samples (\cref{fig:heldout}). From the
 $16$ fitted occupations the learned model predicts all $120$ pair parities,
 random connected sets of three, six and eight qubits, and the nine
-plaquettes of the square lattice. Every prediction lies within the Hoeffding interval $\sqrt{2\ln(2/\delta)/M}$ of a direct measurement of that parity
+plaquettes of the square lattice. Predictions lie within the Hoeffding interval $\sqrt{2\ln(2/\delta)/M}$ of a direct measurement of that parity
 [\cref{fig:heldout}(a,b)]. The root-mean-square errors lie between
 $7\times10^{-5}$ and $6\times10^{-4}$, for parity averages of
 root-mean-square size $0.006$ to $0.14$ [\cref{fig:heldout}(c)].
@@ -1547,7 +1337,7 @@ heavy-hexagon lattice, against $0.002$ for the learned model. The
 degree-four truncation errs by $0.004$ to $0.014$ on pairs and triples, and
 on sets of six and eight qubits its error equals the size of the parity
 itself. The pairwise model has more parameters and uses more of the data
-than ours, but it lacks the circuit.
+than ours, and we attribute its larger error to the missing circuit.
 %
 \begin{figure*}[t]
   \centering
@@ -1569,14 +1359,21 @@ than ours, but it lacks the circuit.
 
 \subsection{Comparison with other generative models}\label{sec:baselines}
 We ask how much the closed form loses against iterative training, and how
-much the known circuit gains. \Cref{fig:baselines} compares five
-alternatives trained on the same samples of a $4\times5$ lattice. Two are
-quantum models trained on the squared maximum mean discrepancy
-(MMD$^2$)~\cite{recio}: our model with the occupations as the only
-parameters, and an IQP circuit with trainable gates on the same graph.
-Three are classical models trained on the likelihood: a pairwise
-maximum-entropy model, an autoregressive network, and a discrete flow. Two
-further classical samplers are fitted to the trained closed-form model.
+much the known circuit gains. \Cref{fig:baselines} compares our model with five
+generative models trained on the same samples of a $4\times5$ lattice. Two
+are quantum models trained by gradient descent on the squared maximum mean
+discrepancy (MMD$^2$)~\cite{gretton,liuwang,recio}: our model with the
+occupations as the only parameters, and an IQP circuit Born
+machine~\cite{coyle,recio} with trainable gates on the same graph. Three
+are classical models trained on the likelihood: a pairwise maximum-entropy
+model~\cite{ackley,schneidman}, a masked autoregressive
+network~\cite{made}, and a discrete flow~\cite{discreteflows}. Two further
+classical samplers, a Bayesian network~\cite{pearl} and a mixture of
+product distributions, are fitted to the trained closed-form model as in
+Ref.~\cite{crognaletti}. We first give the results and then define every
+model, with its equations and training settings, such that the comparison
+can be repeated. The code of all models is in the
+repository~\cite{repo}.
 
 \paragraph{Results.}
 The relative entropy of the closed form falls as $1/M$, from
@@ -1584,8 +1381,10 @@ $6\times10^{-3}$ bits per qubit at $M=10^2$ to $3\times10^{-6}$ at $M=10^6$
 [\cref{fig:baselines}(a)], and its TVD falls to $0.004$
 [\cref{fig:baselines}(b)]. Gradient training of the same model reaches a
 relative entropy that is lower by a quarter to a third for $M\ge10^3$,
-because its loss also uses the higher correlations in the data, and it
-takes $7\times10^4$ times longer [\cref{fig:baselines}(e)].
+because its loss also uses the higher correlations in the data. It takes
+$7\times10^4$ times longer, $32$~s against $0.44$~ms on the same laptop
+processor [\cref{fig:baselines}(e)]. We specify the processor and what
+each time includes under \emph{Training times} below.
 
 The IQP circuit with trainable gates contains the target, yet its training
 outcome is set by the random starting point. At $M=10^4$ and $16$ or $20$
@@ -1593,15 +1392,16 @@ qubits a start ends either within a factor of three of the closed form,
 between $5.6\times10^{-4}$ and $7.8\times10^{-4}$ bits per qubit, or ten
 times higher, between $4.5\times10^{-3}$ and $1.1\times10^{-2}$, where the
 pairwise model also saturates. Training succeeds from $12$ of $20$ starts
-at $16$ qubits and from $2$ of $10$ at $20$ qubits. These counts are too small to fix the
-dependence on size, and we make no statement beyond $20$ qubits.
+at $16$ qubits and from $2$ of $10$ at $20$ qubits. With so few starts we
+cannot determine how the success rate depends on the size, and we restrict
+our statements to $20$ qubits.
 
 At $M=10^6$ the autoregressive network and the flow reach
 $2\times10^{-3}$ and $10^{-2}$ bits per qubit, and the three classical
 models level off at a TVD between $0.08$ and $0.23$. At $M=10^4$ the closed
-form stays between $2\times10^{-4}$ and $5\times10^{-4}$ bits per qubit from
-$16$ to $64$ qubits, while the two networks are $13$ to $80$ times less
-accurate [\cref{fig:baselines}(c)]. The learned model also predicts
+form stays between $2\times10^{-4}$ and $3\times10^{-4}$ bits per qubit from
+$16$ to $64$ qubits, averaged over independent training sets, while the two
+networks are $20$ to $70$ times less accurate [\cref{fig:baselines}(c)]. The learned model also predicts
 correlations of order two and higher more accurately than a direct estimate
 from the same data [\cref{fig:baselines}(d)]. Our model is given the circuit
 and the classical models are not, so the comparison measures the value of
@@ -1624,7 +1424,10 @@ model they were fitted to, with a TVD of $0.09$ and $0.07$. These samplers are g
   lattice. For the IQP circuit with trainable gates, filled triangles
   average the random starts whose training succeeds and open triangles
   those whose training fails. (b) Exact TVD on the same lattice. (c) The
-  relative entropy of (a) at $M=10^4$ against the number of qubits. Labels
+  relative entropy of (a) at $M=10^4$ against the number of qubits. For our
+  model the points are means over $20$ independent training sets ($5$ at
+  $64$ qubits) and the bars their standard deviation. The other models are
+  trained on one set. Labels
   give the number of successful IQP starts out of all starts. Models that
   need the full distribution stop at $20$ qubits. (d) Relative
   root-mean-square error of predicted correlations of order $|S|$ at $n=20$
@@ -1647,21 +1450,64 @@ model, the pairwise model and the autoregressive network give relative
 entropies within a factor of $3.5$ of those in \cref{fig:baselines}(a) at
 every $M$, in the same order.
 
-\paragraph{Quantum models.}
-With a Gaussian kernel of bandwidth $\sigma$ the MMD$^2$ loss is
-$\sum_Sw(S)(m_S-\mh_S)^2$, where $w(S)=p^{|S|}(1-p)^{n-|S|}$ and
-$p=(1-e^{-1/2\sigma^2})/2$. We average three bandwidths,
-$\sigma=\sqrt n\times\{1,\tfrac12,\tfrac14\}$, and evaluate the sum over all
-$2^n$ subsets exactly, without estimator noise. In the first model the
-circuit is known and the occupations are trained by $2000$ Adam steps. The
-second is an IQP circuit with trainable $ZZ$ angles on the edges of the
-same graph and trainable vertex phases. A further $ZZ$ gate of trainable
-angle $\alpha_j$ couples each qubit to its own unmeasured ancilla and acts
-as a bit flip with probability $\sin^2\alpha_j$, so the family contains the
-target exactly. We train it by $3000$ Adam steps with a learning rate that
-decays from $0.02$ to $10^{-3}$, starting from random gate angles and
-phases of standard deviation $0.2$. We use $20$ independent starts at
-$n=16$, $10$ at $n=20$ and $M=10^4$, and $3$ at the other values of $M$.
+\paragraph{MMD$^2$ loss.}
+The maximum mean discrepancy~\cite{gretton} compares a model $p$ with the
+data distribution $\tilde p$ through a kernel $k$,
+%
+\begin{equation}
+  \begin{aligned}
+  \mathrm{MMD}^2={}&\E_{x,x'\sim p}[k(x,x')]-2\,\E_{x\sim p,\,x'\sim\tilde p}[k(x,x')]\\
+  &+\E_{x,x'\sim\tilde p}[k(x,x')] .
+  \end{aligned}
+\end{equation}
+%
+It was introduced as a loss for circuit Born machines in
+Ref.~\cite{liuwang}, and for IQP circuits every term is computed
+classically~\cite{recio}. For the Gaussian kernel
+$k(x,x')=\exp(-|x-x'|^2/2\sigma^2)$ on bitstrings the loss is a weighted
+sum over parities,
+%
+\begin{equation}
+  \begin{aligned}
+  \mathrm{MMD}^2&=\sum_{S\neq\emptyset}w(S)\,(m_S-\mt_S)^2,\\
+  w(S)&=p_\sigma^{|S|}(1-p_\sigma)^{n-|S|},
+  \end{aligned}
+  \label{eq:mmdparity}
+\end{equation}
+%
+where $m_S$ and $\mt_S$ are the parity averages of the model and of the
+data and $p_\sigma=(1-e^{-1/2\sigma^2})/2$. We average
+\cref{eq:mmdparity} over three bandwidths,
+$\sigma=\sqrt n\times\{1,\tfrac12,\tfrac14\}$, and evaluate the sum over
+all $2^n$ subsets exactly, with $\mt_S$ from the Walsh--Hadamard transform
+of the empirical distribution. The loss therefore has no estimator noise.
+All gradient trainings use the Adam optimizer~\cite{adam}.
+
+\paragraph{Same model trained on MMD$^2$.}
+The first quantum model is the model of this work with the circuit known.
+Its parities are $m_S=c_S\prod_{j\in S}(1-2q_j)$ by \cref{eq:factor}, with
+the exact coefficients $c_S$, and the $n$ occupations are the only
+parameters. We write $q_j=1/(1+e^{-u_j})$, start from $q_j=0.25$, and
+minimize \cref{eq:mmdparity} over $u$ by $2000$ Adam steps with a learning
+rate of $0.05$.
+
+\paragraph{IQP circuit trained on MMD$^2$.}
+The second quantum model is an IQP circuit Born
+machine~\cite{coyle,recio}, $p(x)=|\bra x H^{\otimes n}\hat D
+H^{\otimes n}\ket{\mathbf 0}|^2$, with a trainable angle $\theta_{jk}$ of
+the gate $e^{\ii\theta_{jk}Z_jZ_k}$ on every edge of the same graph and a
+trainable vertex phase $\varphi_j$. A further $ZZ$ gate of trainable angle
+$\alpha_j$ couples each qubit to its own unmeasured ancilla. Tracing out
+the ancilla is a bit flip of the qubit with probability $\sin^2\alpha_j$,
+so the parities are
+$m_S=c_S(\theta,\varphi)\prod_{j\in S}\cos2\alpha_j$ and the family
+contains the target exactly. On the $4\times5$ lattice it has $31$ edge
+angles, $20$ phases and $20$ ancilla angles. We train it by $3000$ Adam
+steps with a learning rate that decays from $0.02$ to $10^{-3}$ on a
+cosine schedule, and keep the parameters of the lowest loss. The gate
+angles and phases start from random values of standard deviation $0.2$,
+and the ancilla angles from $0.30\pm0.05$. We use $20$ independent starts
+at $n=16$, $10$ at $n=20$ and $M=10^4$, and $3$ at the other values of $M$.
 
 The outcomes fall into two groups, which we separate at the largest gap in
 the final training loss, so a user can recognize a failed start without
@@ -1678,21 +1524,79 @@ classical sampler matches the MMD$^2$ to any fixed accuracy in polynomial
 time~\cite{crognaletti}. Our comparison does not rely on the loss, because
 every model is scored by its exact distance to the target.
 
-\paragraph{Classical models.}
-The pairwise maximum-entropy model has all $\binom n2$ couplings, an exact
-partition function and a ridge penalty of strength $1/M$. The
-autoregressive network has masked dense layers. The discrete flow has
-autoregressive layers $x_d\mapsto x_d\oplus\mu_d(x_{<d})$, trained with a
-straight-through gradient of temperature $\tau$, and a product base
-distribution. Both networks are stopped early on a tenth of the data. For
-each size we select their hyperparameters at $M=10^4$ by the validation
-likelihood, from $\{64,256,1024\}$ hidden units times $\{1,2,3\}$ hidden
-layers for the network and from $\{1,2,4\}$ flow layers times
-$\tau\in\{0.1,0.5\}$ for the flow. The smallest networks are selected, and the relative
-entropy varies by less than a factor of two across each grid. The two
-classical samplers are a Bayesian network with at most eight parents per
-qubit and a mixture of $1000$ product distributions fitted to correlations
-up to order ten.
+\paragraph{Pairwise maximum-entropy model.}
+The distribution of maximal entropy with prescribed single and pair
+averages is the Ising model, or fully visible Boltzmann
+machine~\cite{ackley,schneidman},
+%
+\begin{equation}
+  p(x)=\frac{1}{\mathcal Z}\exp\Big[\sum_jh_j\sigma_j+\sum_{j<k}J_{jk}\sigma_j\sigma_k\Big],
+  \qquad\sigma_j=(-1)^{x_j},
+\end{equation}
+%
+with $n$ fields and all $\binom n2$ couplings. We fit it to the averages
+$\mt_j$ and $\mt_{jk}$ of the data by maximizing the likelihood, which is a
+convex problem. The partition function $\mathcal Z$ is summed exactly over
+the $2^n$ strings, a ridge penalty $(\lambda/2)(\sum_jh_j^2+\sum_{j<k}J_{jk}^2)$
+with $\lambda=1/M$ keeps the parameters finite, and a quasi-Newton
+optimizer (L-BFGS) runs to convergence.
+
+\paragraph{Autoregressive network.}
+An autoregressive model factorizes the distribution by the chain rule,
+$p(x)=\prod_{d=1}^np(x_d|x_1,\dots,x_{d-1})$, and a neural network returns
+the logit of each conditional probability. We use the masked autoencoder
+for distribution estimation (MADE)~\cite{made}: a single network of dense
+layers with rectified-linear activations whose weights are masked such
+that output $d$ depends on the inputs $1$ to $d-1$ only, with a masked
+linear connection from the input to the output added. One pass gives all
+$n$ conditionals and thus the exact likelihood of a string. We maximize
+the likelihood of the training strings with Adam at a learning rate of
+$10^{-3}$ and a weight decay of $10^{-5}$, in batches of $256$ strings
+($512$ for $M\ge10^5$) and for at most $2\times10^4$ steps.
+
+\paragraph{Discrete flow.}
+A discrete flow~\cite{discreteflows} maps a string $x$ by an invertible
+transformation to a latent string $z$ with independent bits. Each layer is
+autoregressive, $z_d=x_d\oplus\mu_d(x_1,\dots,x_{d-1})$, where
+$\mu_d\in\{0,1\}$ is the thresholded output of a masked network of the
+type above ($256$ units, two hidden layers), and consecutive layers run
+through the bits in opposite order. A bijection of bitstrings needs no
+Jacobian, so $p(x)=\prod_db_d(z_d)$ with trainable probabilities $b_d$ of
+the latent bits. The threshold has no gradient, and we train with the
+straight-through estimator~\cite{bengiost}, which uses the hard decision in
+the forward pass and the gradient of a sigmoid of temperature $\tau$ in
+the backward pass. The optimizer settings are those of the autoregressive
+network.
+
+\paragraph{Selection of the networks.}
+Both networks hold out a tenth of the training strings and stop when the
+likelihood of this part has not improved in twelve consecutive
+evaluations. For each size we select their hyperparameters at $M=10^4$ by
+the validation likelihood, from $\{64,256,1024\}$ hidden units times
+$\{1,2,3\}$ hidden layers for the autoregressive network and from
+$\{1,2,4\}$ flow layers times $\tau\in\{0.1,0.5\}$ for the flow. The
+smallest networks are selected, and the relative entropy varies by less
+than a factor of two across each grid.
+
+\paragraph{Classical samplers fitted to the trained model.}
+The two samplers of Ref.~\cite{crognaletti} receive the circuit and the
+learned occupations $\qt$. They are fitted to the exact parities
+$m_S=c_S\prod_{j\in S}(1-2\qt_j)$ of the trained model and see no samples.
+The first is a Bayesian network~\cite{pearl},
+$p(x)=\prod_jp(x_j|x_{P_j})$, in which bit $j$ depends on a set $P_j$ of
+at most eight earlier bits, its parents. The conditional tables are the
+exact marginals of the model on a bit and its parents. We add the parents
+of each bit one at a time, each time the one that lowers the conditional
+entropy most, for three orderings of the bits (breadth-first through the
+Chow--Liu tree~\cite{chowliu} of the pair mutual information,
+breadth-first through the interaction graph, and the order of the labels),
+and we keep the ordering with the lowest cross-entropy. The second sampler
+is a mixture of $R=1000$ product distributions with equal weights,
+$p(x)=R^{-1}\sum_{a=1}^R\prod_jb_{aj}(x_j)$. Its parities are
+$R^{-1}\sum_a\prod_{j\in S}(1-2b_{aj})$ with $b_{aj}$ the probability that
+bit $j$ of component $a$ reads one, and $32{,}000$ Adam steps fit them to
+the parities of the model up to order ten. We test both samplers on
+further circuits in \cref{sec:spoofing}.
 
 \paragraph{Scoring.}
 For $n\le20$ every model provides its full distribution, and all relative
@@ -1765,9 +1669,17 @@ blocks lie within their confidence intervals.
 
 \subsection{Exact reference methods}\label{app:transfer}
 The samples, likelihoods and collision ratios on square lattices
-(\cref{fig:training,fig:circuits}) come from exact classical methods, which
-we describe here. The lattices treated in this way are easy to simulate.
-They serve as an exact reference and carry no hardness claim.
+(\cref{fig:training,fig:circuits}) come from exact classical simulations,
+which we describe here. We chose these lattices because they are easy to
+simulate exactly, and we make no hardness claim for them. The methods
+combine known elements. An amplitude of an IQP circuit is a partition
+function of Ising spins with imaginary couplings~\cite{bms16,fujiimorimae}.
+Bit-flip noise is included by summing over a second copy of the spins, as
+in the contraction of the doubled tensor network of a noisy
+circuit~\cite{noh}. The sum is contracted along the narrow
+direction of the lattice at a cost that is exponential in its width
+only~\cite{markovshi}, and samples are drawn by sweeping through the
+lattice~\cite{napp}.
 
 \paragraph{Two-replica transfer matrix.}
 We write the amplitude $\bra x\hat U\ket{\mathbf 0}$ as a sum over strings $z$ with
@@ -1779,32 +1691,43 @@ the phase $\Phi(z)$ of $D$, square it, and average over the hidden flips,
   \label{eq:tworeplica}
 \end{equation}
 %
-Each qubit carries a pair $(z_j,z'_j)$ with four values, and summing over
-an output bit forces the two replicas to agree. On a strip of width $w$ we
-contract \cref{eq:tworeplica} column by column. The state of a column has
-$4^w$ entries. The phases within a column multiply it entrywise, and the
-gates between neighboring columns factorize into one $4\times4$ matrix per
-row, so a step costs $O(w4^w)$ operations. Contracting with all bits
-observed gives the exact likelihood, and summing over a part of the bits
-gives marginals. For sampling, a backward pass with all later bits summed
-is combined with a forward pass that draws one column at a time from its
-exact conditional distribution.
+The two strings $z$ and $z'$ are the two replicas, one from the amplitude
+and one from its complex conjugate. Each qubit carries a pair $(z_j,z'_j)$
+with four values, and summing over an output bit forces the two replicas
+to agree. On a strip of width $w$ we contract \cref{eq:tworeplica} column
+by column. The state of a column has $4^w$ entries. The phases within a
+column multiply it entrywise, and the gates between neighboring columns
+factorize into one $4\times4$ matrix per row, so a step costs $O(w4^w)$
+operations. Contracting with all bits observed gives the exact likelihood,
+and summing over a part of the bits gives marginals. For sampling, a
+backward pass with all later bits summed is combined with a forward pass
+that draws one column at a time from its exact conditional distribution.
 
-\paragraph{Qubit-by-qubit sweep.} For wider lattices we add the qubits one at a time, row by row, and keep only the last $w$ qubits. Adding a qubit applies its vertex phase and its
-couplings to the left and upper neighbors, after which the upper neighbor
-has no pending coupling. To sample $p_0$, we store $2^{w+1}$ amplitudes and
-measure the upper neighbor in the $X$ basis, and samples of $p_q$ follow by
-flipping each bit with probability $q_j$. For the likelihood, the
-two-replica state has $4^{w+1}$ entries, and we contract the upper
-neighbor with its observed bit. This gives exact samples for
-lattices of width up to $20$ (\cref{sec:sampling}) and exact likelihoods up
-to $8\times8$ qubits.
+\paragraph{Qubit-by-qubit sweep.}
+On wider lattices we sweep one qubit at a time instead of one column. We
+add the qubits in reading order, row by row, on a lattice with $w$ qubits
+per row. When qubit $j$ is added, we apply its vertex phase and its gates
+to the left and to the upper neighbor. The upper neighbor has then
+received all of its gates and can be removed, so the stored state always
+covers the last $w+1$ qubits. How a qubit is removed depends on the task.
+To sample the bare circuit, we store the $2^{w+1}$ amplitudes of these
+qubits and measure the finished qubit in the $X$ basis, which is the
+final Hadamard gate followed by the readout. A sample of
+$p_q$ follows by flipping each bit with probability $q_j$
+[\cref{eq:xorconv}]. To compute the likelihood of a given string $x$, we
+store the two-replica state of \cref{eq:tworeplica} with $4^{w+1}$ entries
+and sum the pair $(z_j,z'_j)$ of the finished qubit with the weight of its
+observed bit $x_j$. In this way we obtain exact samples on lattices of
+width up to $20$ (\cref{sec:sampling}) and exact likelihoods up to
+$8\times8$ qubits.
 
 \paragraph{Collision ratio.}
-The sum $\sum_zp_0(z)^2$ is a sum over four copies of the phase string
-whose bitwise sum vanishes. Three free copies per qubit remain, and the
-same sweep with $8^{w+1}$ entries gives $Z_0$ exactly. We used it for
-$w\le6$ in \cref{fig:circuits}(b).
+The collision ratio $Z_0=2^n\sum_zp_0(z)^2$ of \cref{eq:z0} contains the
+fourth power of the amplitude and therefore four copies of the phase
+string. Summing over the output forces the bitwise sum of the four copies
+to vanish, which leaves three free copies and eight values per qubit. We
+run the qubit-by-qubit sweep on this state of $8^{w+1}$ entries and obtain
+$Z_0$ exactly for $w\le6$ [\cref{fig:circuits}(b)].
 
 \paragraph{Estimating the relative entropy.}
 On lattices too large for enumeration we estimate
@@ -1817,17 +1740,20 @@ expectation but non-negative terms of second order in the error of the
 model. Its relative error is a few percent for $K\sim10^3$. We quote
 relative entropies in bits.
 
-The independent checks of these methods and of the formulas against exact
-enumeration are listed in \cref{app:checks}.
+We checked these methods against each other and against exact
+enumeration up to $20$ qubits, where they agree to twelve digits or
+better. The repository~\cite{repo} contains the code of the methods and
+the tests that repeat these checks (\cref{app:checks}).
 
 % ============================================================================
 % Appendix C: Deployment on a noisy processor
 % ============================================================================
 \section{Deployment on a noisy processor}\label{sec:deploy}
-This appendix documents how the learned model is generated on hardware. It
-supports the statements of the main text that a processor generates the
-model to within a few percent on $102$ qubits (\cref{fig:processor}) and
-that the same identity reads the occupations and couplings of $100$ qubits.
+In this appendix we describe how we generate the learned model on quantum
+processors. We support two statements of the main text: a processor
+generates the model to within a few percent on $102$ qubits
+(\cref{fig:processor}), and the same identity reads the occupations and
+couplings of $100$ qubits.
 We describe the two ways of generating the learned distribution and the
 reading and compensation of the device occupations. We then report the run
 on a lattice of $102$ qubits, the thermometry and dynamics on $100$ qubits,
@@ -1840,14 +1766,10 @@ the further thermometry data and the routed runs in full are in
 systems of the Nighthawk~r2 type, \texttt{ibm\_phoenix} (P) and
 \texttt{ibm\_chicago} (C). Each has $120$ transmon qubits on a square lattice
 with rows of ten, $218$ tunable couplers, and a native controlled-$Z$ gate.
-We reached them through the Haiqu software development kit, which compiles
-a circuit once and returns expectation values of chosen Pauli-$Z$ products
-for every setting of a job. A job holds up to $64$ settings of typically
-$2048$ to $8192$ shots and completed within $2$ to $6$~s of cloud runtime,
-which includes the latency of the cloud service. The quoted repetition rate of processor P is $109.7$~kHz, so
-the largest jobs, with $5\times10^5$ shots, take about $5$~s on the
-processor itself, and $10^6$ samples take about ten seconds.
-\Cref{tab:runs} in \cref{sm:hardware} lists the main runs with their dates.
+We reached them through the Haiqu SDK~\cite{haiqusdk}, which compiles a circuit once and returns expectation values of chosen Pauli-$Z$ products for every job setting. A job holds up to $64$ settings of typically $2048$ to $8192$ shots. The quoted repetition rate of processor P is $109.7$~kHz, so the largest jobs, with $5\times10^5$ shots, take about $5$~s on the processor itself, and $10^6$ samples take about ten seconds.
+The runs took place between 24 November and 5 December 2026. We identify
+a run by its processor and graph, and \cref{tab:runs} in \cref{sm:hardware}
+names the folder of the repository~\cite{repo} that holds its data.
 %
 
 \subsection{Two routes of generation}
@@ -1862,11 +1784,10 @@ bits as parameters of one compiled circuit.
 
 \subsection{Device thermometry and compensation}
 Preparation and readout errors of a device are bit flips and combine with
-the intended input flips into one effective occupation per qubit. One run
-of the base circuit on $\ket{\mathbf 0}$, which we call the bare circuit, therefore
-measures the occupations $q^{\mathrm{dev}}_j$ of the device through
-\cref{eq:inversion} (\cref{sec:applications} places this thermometry among
-other spin systems). A target occupation
+the intended input flips into one effective occupation per qubit. We therefore
+run the base circuit on $\ket{\mathbf 0}$, which we call the bare circuit, once and
+obtain the occupations $q^{\mathrm{dev}}_j$ of the device from
+\cref{eq:inversion} (\cref{sec:applications} places this \emph{thermometry} among other spin systems). A target occupation
 $q^\star_j\ge q^{\mathrm{dev}}_j$ is reached by adding only the
 missing flips, at the rate
 %
@@ -1888,10 +1809,11 @@ generation reaches the sampling floor, and the statistic $D_2$ of
 (\cref{sm:hardware}).
 
 \subsection{Lattice run on $102$ qubits}\label{sec:device}
-This subsection documents the data of \cref{fig:processor}, taken on processor P on 25 November 2026. The state of a processor changes
-with time, so the run cannot be repeated exactly, and we record what was
-run. The software versions of the session and the calibration data of the
-processor at that time were not stored.
+This subsection documents the data of \cref{fig:processor}, taken on
+processor P. The state of a processor changes with time, so the run cannot
+be repeated exactly, and we record here what was run. \Cref{sm:hardware}
+summarizes all processor runs of this work, and the repository~\cite{repo}
+stores their measured data.
 
 \emph{Circuit.} Each qubit carries an input rotation $R_X(\pi y_j)$ that
 prepares the input bit $y_j$, followed by a Hadamard gate, the gates
@@ -1906,9 +1828,8 @@ $1735$ single-qubit gates.
 \emph{Choice of the qubits.} A first pass used all $120$ qubits
 [\cref{fig:device_all}(a)]. We excluded a qubit if the magnitude of its
 flip rate exceeded $0.05$ with or without mitigation, in the bare circuit or
-in a run with $\theta=0$. Eighteen qubits meet this rule, and three of them
-return no usable signal, with flip rates near $0.5$. The rule uses only runs
-without a target and was applied before the run with a target. The remaining
+in a run with $\theta=0$. This rule removes eighteen qubits. It uses only runs
+without a target, and we applied it before the run with a target. The remaining
 $102$ qubits are connected. The model graph is the device graph restricted
 to them: $159$ couplers, with $4$, $12$, $54$ and $32$ qubits of degree one
 to four. In the second pass the rule flags one further qubit, at $0.063$
@@ -1924,33 +1845,54 @@ $\theta=\pi/16$ (the bare circuit and three copies with one input bit
 flipped). A flipped input bit changes known signs only, which the analysis
 undoes, so the four runs give $q^{\mathrm{dev}}_j$ by \cref{eq:inversion}.
 The target occupations $q^\star_j$ are drawn once, uniformly from
-$[0.06,0.16]$. The input flip rates follow from \cref{eq:compensate}, with
-negative device occupations set to zero. The second job runs $32$ input
-strings at $4096$ shots each, with bit $j$ set in $32\,q^{\mathrm{add}}_j$
-of them, rounded at random. Each arm uses its own device occupations and its
+$[0.06,0.16]$. The input flip rates $q^{\mathrm{add}}_j$ follow from
+\cref{eq:compensate}, with negative device occupations set to zero.
+
+On the processor an input string is one setting of the compiled circuit,
+so the input flips cannot be drawn anew in every shot. We instead prepare
+$K=32$ fixed input strings in the second job and run each for $4096$
+shots. Bit $j$ is set to one in $k_j$ of the $32$ strings, chosen at
+random, and the fraction $k_j/32$ realizes the rate $q^{\mathrm{add}}_j$.
+The product $32\,q^{\mathrm{add}}_j$ is in general not an integer, and we
+take for $k_j$ one of its two neighboring integers at random, with the
+probabilities that give $32\,q^{\mathrm{add}}_j$ on average. We choose
+$K$, which fixes the step $1/32$ of the realized rates and,
+with $4096$ shots per string, the $1.3\times10^5$ shots of the job.
+Each arm uses its own device occupations and its
 own strings and requests $1.9\times10^5$ shots in total. The measured
 observables are $Z_j$ for all qubits and $40$ random connected sets of each
 size from two to five. The mitigated arm uses the mitigation of the Haiqu
-kit with dynamical decoupling, readout mitigation and its further
-post-processing switched on and randomized compiling switched off. We do
-not know its internal steps.
+SDK with dynamical decoupling, readout mitigation and its further
+post-processing switched on and randomized compiling switched
+off~\cite{haiqusdk}.
 
-\emph{Analysis.} The learned occupations are \cref{eq:inversion} applied to
-the average of $\langle Z_j\rangle$ over the input strings. We compare them
-with the target realized by the $32$ strings, which is the device occupation
-composed with the fraction of strings in which bit $j$ is set. The intervals
-are those of \cref{eq:hoeffding} with $\delta=0.05$ jointly over the qubits,
-summed for the calibration and for the input runs, and have half-widths of
-$0.018$ to $0.023$. For a held-out set $S$ we undo the signs of the prepared
-strings, average over the strings, and compare with
-$c_S\prod_{j\in S}(1-2q_j)$, where the $q_j$ are the single-qubit values of
-the same runs. The coefficient $c_S$ follows from the couplers that leave
-$S$: it is $\cos^{m}2\theta$ for $m$ such couplers when they contain no
-cycle, and a sum over their even subgraphs otherwise.
+\emph{Analysis.} A set input bit flips the output bit of its qubit and
+changes nothing else. In a run with the input string $y$ the average of
+qubit $j$ is therefore $(-1)^{y_j}c_j(1-2q^{\mathrm{dev}}_j)$, and its mean
+over the $32$ strings is $c_j(1-2q^{\mathrm{dev}}_j)(1-2k_j/32)$. We apply
+\cref{eq:inversion} to this mean and obtain the learned occupation. We
+compare it with the target that the strings realize, which is the device
+occupation composed with the prepared rate,
+$q^{\mathrm{dev}}_j+(1-2q^{\mathrm{dev}}_j)k_j/32$. This realized target
+differs from $q^\star_j$ by the rounding of $k_j$, by at most $1/32$. The
+intervals are those of \cref{eq:hoeffding} with $\delta=0.05$ jointly over
+the qubits, summed for the calibration and for the input runs, and have
+half-widths of $0.018$ to $0.023$.
+
+For a held-out set $S$ the input string changes the sign of the
+correlator by $\prod_{j\in S}(-1)^{y_j}$. We multiply each run by this
+known sign, average over the strings, and compare the result with
+$c_S\prod_{j\in S}(1-2q_j)$, where the $q_j$ are the single-qubit values
+obtained from the same runs in the same way. The coefficient $c_S$ follows
+from the couplers that leave $S$: it is $\cos^{m}2\theta$ for $m$ such
+couplers when they contain no cycle, and a sum over their even subgraphs
+otherwise [\cref{eq:even}].
 %
 \begin{table}[t]
-\caption{Processor run on $102$ qubits at $\theta=\pi/16$ (25 November 2026).
-Raw: without error mitigation. Spectrum error: learned minus realized target
+\caption{Processor run on $102$ qubits at $\theta=\pi/16$ on processor P.
+Raw: without error mitigation. Polarization of the bare circuit: measured
+$\langle Z_j\rangle$ divided by its ideal value $c_j$, which equals
+$1-2q^{\mathrm{dev}}_j$. Spectrum error: learned minus realized target
 occupation. Correlator excess: measured over predicted held-out correlator,
 minus one, for the $156$ sets without the flagged qubit. Input-bit effect:
 flip rate of a qubit in the runs where its own input bit is set, minus the
@@ -1964,7 +1906,7 @@ Flip rate at $\theta=0$, mean & $0.0117$ & $-0.0005$ \\
 $q^{\mathrm{dev}}_j$, mean & $0.0167$ & $0.0025$ \\
 $q^{\mathrm{dev}}_j$, smallest & $-0.004$ & $-0.016$ \\
 $q^{\mathrm{dev}}_j$, largest & $0.063$ & $0.021$ \\
-$\langle Z_j\rangle$ over ideal, mean & $0.967$ & $0.995$ \\
+Polarization of the bare circuit, mean & $0.967$ & $0.995$ \\
 Spectrum error, rms & $0.004$ & $0.006$ \\
 Spectrum error, largest & $0.017$ & $0.027$ \\
 Qubits inside the interval & $102$ & $101$ \\
@@ -1980,8 +1922,10 @@ Input-bit effect & $0.010(1)$ & $0.008(2)$ \\
 
 \emph{Results.} \Cref{tab:device} and \cref{fig:device_all} give the results
 for all qubits. Without mitigation the single-qubit averages of the bare
-circuit are $97\%$ of their ideal values and its correlators of five qubits
-$88\%$. With mitigation both agree with the ideal circuit to within $1\%$
+circuit are $97\%$ of their ideal values $c_j$. This ratio is the
+polarization $1-2q^{\mathrm{dev}}_j$ of the device, and it is close to one
+because the device occupations are small, $0.017$ on average. The
+correlators of five qubits are at $88\%$ of their ideal values. With mitigation both agree with the ideal circuit to within $1\%$
 on average. The learned spectrum lies inside the interval of the realized
 target for every qubit without mitigation and for all but one with it
 [\cref{fig:device_all}(d)].
@@ -2023,8 +1967,7 @@ it. We report medians for this reason.
 
 \subsection{Thermometry and dynamics on $100$ qubits}\label{sec:thermoruns}
 This subsection documents \cref{fig:dynamics} and the thermometry runs that
-the main text cites. All runs are on processor C on 4 and 5 December 2026
-(\cref{tab:thermoruns}).
+the main text cites. All runs are on processor C.
 
 \emph{Protocol.} The following holds for every run on processor C in this
 and the next subsection and in the routed runs of \cref{sec:routed}. A common scale multiplies all angles of a
@@ -2032,16 +1975,15 @@ compiled circuit. We write it as $t/t_0$, the evolution time under fixed
 couplings, $\theta_{jk}=g_{jk}t$. At scale zero the compiled circuit still
 executes every two-qubit gate, so this setting measures the flip rate of
 the whole gate sequence. Every setting is measured twice, without and with
-a flip of all qubits before readout, which we undo in the analysis. The
-average of the two readings removes errors that favor one outcome, and
-their half difference measures them. Every job returns all single-qubit
-averages and held-out sets of two to five qubits. The error mitigation of the kit was unusable in the $100$-qubit runs on processor C: it returned occupations far outside
-the physical range for single qubits, and the mitigated input runs of
-\cref{sec:designed} did not complete. All results on processor C at $100$ qubits are therefore without mitigation.
+a flip of all qubits before readout, which we undo in the analysis.
+Averaging the two readings cancels readout errors that favor one outcome,
+and half of their difference measures these errors. Every job returns the
+averages of all single qubits and of held-out sets of two to five qubits.
+We use no error mitigation in the runs on $100$ qubits.
 
 \emph{Choice of the graph.} A time sweep on all $120$ qubits
 shows $21$ qubits with flip rates above $0.08$ [\cref{fig:thermoruns}(c)].
-We discarded qubits with high flip rates and the couplers with a calibrated error above $1\%$. The largest connected piece, graph T, has $100$ qubits and $153$ couplers and compiles to $306$
+We left out $20$ qubits by their most recent flip rate ($0.08$ or more), readout error and relaxation time, and the couplers with a calibrated error above $1\%$. The largest connected piece, graph T, has $100$ qubits and $153$ couplers and compiles to $306$
 controlled-$Z$ gates in eight layers [\cref{fig:thermo}(a)]. We write T$_{\mathrm h}$
 when the couplings differ from edge to edge and T$_{\mathrm u}$ when all
 couplers carry the same angle.
@@ -2075,10 +2017,11 @@ occupation per qubit to the single-qubit averages of the same times. The
 mean occupation is $0.020$, against a flip rate of $0.0195$ at $t=0$. At
 the withheld times the root-mean-square deviation between measured and
 predicted averages is $0.018$ for the median qubit and below $0.05$ for
-$95$ qubits. The shot noise is $0.009$. The deviation at the fitted times
-is the same, so the excess is not an effect of withholding. The three
-qubits of \cref{fig:dynamics}(a) are those of degree one, three and four
-with the strongest programmed coupling of their degree.
+$95$ qubits. The shot noise is $0.009$. We find the same deviation at the
+fitted times, so the excess over the shot noise does not come from
+withholding. In \cref{fig:dynamics}(a) we show three qubits, of degree
+one, three and four, each with the strongest programmed coupling among the
+qubits of its degree.
 
 \emph{Uniform angle.} On graph T$_{\mathrm u}$ all couplers carry the same
 angle $\theta$ and the vertex phases are $\theta/2$, which gives
@@ -2091,15 +2034,14 @@ $\pi/8$ (\cref{sm:thermo}).
   \centering
   \includegraphics[width=\columnwidth]{figures/fig7_thermometry.pdf}
   \caption{\textbf{Thermometry of interacting qubits} (processor C, no
-  error mitigation, 5 December 2026). (a) Graph T of $100$ qubits and $153$
+  error mitigation). (a) Graph T of $100$ qubits and $153$
   couplers. Colors: occupation $q^{\mathrm{dev}}_j$ that the bare circuit
   returns at $\theta=\pi/8$. Numbered rings mark twelve qubits spread over
   the graph. (b) Occupations prepared as a gradient across the processor
   and read with the gates on at $\theta=\pi/8$, for these twelve qubits.
   Each bar stacks the occupation of the device, colored as in (a), and the
   prepared part (light tint). Black lines: their sum. Markers: reading with
-  one standard error. Boxes: interval of \cref{eq:hoeffding}. (c) Reading
-  against the expected occupation for all $100$ qubits. Dashed lines:
+  one standard error. Boxes: interval of \cref{eq:hoeffding}. (c) Occupation reading against the expected occupation for all $100$ qubits. Dashed lines:
   median half-width of the intervals.}
   \label{fig:thermo}
 \end{figure}
@@ -2133,7 +2075,7 @@ over a group of qubits resolves $1/64$.
 \emph{Reference without gates.} On the designed graph G of
 \cref{sec:designed} we prepared the same four patterns and read them once
 with the gates on and once with no gate between preparation and readout,
-which is a reading of uncoupled qubits. Its floor from preparation and
+which is a reading of uncoupled qubits. The floor of this reading from preparation and
 readout is $0.011$ on average. With the floor removed, the interacting and
 the uncoupled readings differ by $0.000$ on average and by $0.014$ in the
 root mean square, with a correlation of $0.986$
@@ -2142,23 +2084,26 @@ median qubit. The time sweep on this graph and the further data of these
 runs are in \cref{sm:thermo}.
 
 \subsection{Designed graph on $100$ qubits}\label{sec:designed}
-This run encodes a target spectrum on a designed graph of $100$ qubits with
-native gates and learns it back (28 November 2026, processor C). What one
-exact classical sample of this graph costs, as run and with long-range
-edges added, is counted in \cref{sec:contraction} [\cref{fig:rungraph}(c)].
+In this run we encode a target spectrum on a designed graph of $100$
+qubits of processor C with native gates and learn it back. In
+\cref{sec:contraction} we count the operations of one exact classical
+sample of this graph, first with the native couplers of the run and then
+with long-range edges added [\cref{fig:rungraph}(c)].
 
-\emph{Graph.} A run of the identity circuit on all $120$ qubits gave the
-flip rate of every qubit on that day. We left out $20$ qubits, most of them
-in one block of failed qubits. On the other $100$ we designed graph G of
-$143$ couplers with degrees one to four [\cref{fig:rungraph}(a)]. It
+\emph{Graph.} We selected $100$ of the $120$ qubits from the flip rates of
+an identity circuit run on all qubits. On them we designed graph G of $143$ couplers with degrees one to four [\cref{fig:rungraph}(a)]. It
 combines square patches, a ladder and loops of six to ten qubits, and one
-loop of $20$ qubits surrounds the failed block. The angles are disordered
+loop of $20$ qubits. The angles are disordered
 with random signs, the vertex phases are $\pm\pi/16$, and the least visible
 qubit has $|c_j|=0.3$ (median $0.47$). The circuit has $286$ controlled-$Z$
 gates in eight layers and needs no routing.
 
-\emph{Results.} A calibration job at scale zero and one gives the device
-occupations, and $64$ prepared input strings add the flips that
+\emph{Results.} We first run a calibration job with two settings of the
+common scale of the angles. At scale zero every gate is executed with
+zero angle, which gives the flip rate of the gate sequence. At scale one
+the circuit is the bare circuit with the designed angles, which gives the
+device occupations $q^{\mathrm{dev}}_j$ through \cref{eq:inversion}. We
+then run $64$ prepared input strings, which add the flips that
 \cref{eq:compensate} prescribes for targets between $0.08$ and $0.15$. The
 flip rate at scale zero is $0.021$ on average and $0.072$ at most. The
 learned occupations deviate from the realized targets by $0.006$ in the
@@ -2181,19 +2126,23 @@ within $1.3\%$ at every order.
   graphs.} (a) Graph G of $143$ native couplers. Colors: device occupation
   $q^{\mathrm{dev}}_j$ from the calibration. (b) Learned against realized
   target occupations of all $100$ qubits. Dashed lines: median half-width
-  of the intervals of \cref{eq:hoeffding}. (c) Operations for one exact
-  classical sample (\cref{sec:contraction}). Diamond: the graph as run.
-  Circles: the same graph with random long-range edges added until every
+  of the intervals of \cref{eq:hoeffding}. (c) Number of operations that
+  a classical computer needs for one exact sample (\cref{sec:contraction}),
+  against the degree of the graph. Diamond: graph G with the $143$ native
+  couplers that were run on the processor (mean degree $2.9$), about
+  $6\times10^4$ operations. Circles: graph G with random long-range edges
+  added until every
   qubit has degree $d$, mean and spread over ten completions. Squares:
-  random regular graphs of $100$ qubits. Dashed lines: $10^4$ samples in a
-  day and in a year at $10^{18}$ operations per second.}
+  random regular graphs of $100$ qubits. Dashed lines: the number of
+  operations per sample at which $10^4$ samples take one day and one year
+  on a computer that performs $10^{18}$ operations per second.}
   \label{fig:rungraph}
 \end{figure*}
 %
 
 \subsection{Routed graphs}
 On a lattice processor a long-range edge needs SWAP gates. To find the size at which routing fails, we ran random regular graphs of degree three to five
-on $16$, $24$ and $36$ qubits on both processors (26 and 27 November 2026).
+on $16$, $24$ and $36$ qubits on both processors.
 The runs are documented in \cref{sec:routed}, and we summarize them here.
 The closed form holds on every circuit that keeps $|c_j|\ge0.2$: the mean
 occupation from \cref{eq:inversion} and the mean flip rate at zero angle
@@ -2285,18 +2234,7 @@ collapse seen in \cref{fig:window}(a). In $\Fpi$ the coefficients sit on
 small sets [\cref{fig:evencut}(b)], and the distance to uniform is bounded
 from below by the single-qubit averages.
 
-\begin{figure}[t]
-  \centering
-  \includegraphics{figures/figA_evencut.pdf}
-  \caption{\textbf{Closed sets and visibility.} (a) Clifford circuit. The
-  coefficient of a set $S$ (filled) is nonzero only if every outside vertex
-  has an even number of neighbors in $S$. A bounded bulk set always has an
-  outside vertex (circled) with exactly one. (b) $\pi/8$ circuit. The
-  coefficient $c_j=\cos(\pi/4)^{d_j+1}$ is a product over the vertex and its
-  $d_j$ edges and is never zero.}
-  \label{fig:evencut}
-\end{figure}
-%
+
 
 \subsection{Visibility against anticoncentration}\label{app:budget}
 A circuit \emph{anticoncentrates} when no small set of outcomes carries most
@@ -2307,8 +2245,14 @@ of the probability. The standard measure is the collision ratio
   \label{eq:z0}
 \end{equation}
 %
-the probability that two samples of $p_0$ coincide, relative to its value
-for the uniform distribution. The second form is Parseval's identity.
+Two independent samples of $p_0$ coincide with the probability
+$\sum_zp_0(z)^2$, which is $2^{-n}$ for the uniform distribution. The
+collision ratio is this probability in units of its uniform value: it is
+one for the uniform distribution and $2^n$ when a single string carries
+all the probability. The second form of \cref{eq:z0} is Parseval's
+identity. The coefficients $c_S=\sum_zp_0(z)\chi_S(z)$ are the
+Walsh--Hadamard transform of $p_0$, and the sum of their squares is $2^n$
+times the sum of the squared probabilities.
 Anticoncentration in the sense of~\cite{bms} means $Z_0\le\alpha$ for a
 constant $\alpha$, and a Haar-random state has $Z_0\approx2$.
 
@@ -2325,8 +2269,8 @@ angle: a random graph of $16$ qubits with maximum degree $12$ at $\pi/8$
 has $c_{\min}=0.011$ and $Z_0=4.2$. In these examples the collision ratio grows exponentially with the size at angles where the visibility is of order one, and it stops growing only where the visibility has become small.
 
 \paragraph{Lower bound on the collision ratio.}
-This trade-off holds on every graph of bounded degree. In the sum of \cref{eq:z0} each qubit contributes the term $c_j^2$ of its own set, and the contributions of well-separated qubits multiply. Let $I$ be a set of qubits at pairwise
-distances of at least three in the graph, and let $d$ be the maximum
+This trade-off holds on every graph of bounded degree. In the sum of \cref{eq:z0} each qubit contributes the term $c_j^2$ of its own set, and the contributions of well-separated qubits multiply. We measure the distance of two qubits by the number of edges on the shortest path between them in the graph. Let $I$ be a set of qubits at pairwise
+distances of at least three, and let $d$ be the maximum
 degree. Then
 %
 \begin{equation}
@@ -2336,7 +2280,8 @@ degree. Then
 %
 where the second inequality holds for a suitable $I$. The reason is that
 the coefficients factorize over separated sets,
-$c_{S_1\cup S_2}=c_{S_1}c_{S_2}$ if $\mathrm{dist}_G(S_1,S_2)\ge3$. No edge
+$c_{S_1\cup S_2}=c_{S_1}c_{S_2}$ if every qubit of $S_1$ is at a distance
+of at least three from every qubit of $S_2$. No edge
 joins $S_1$ to $S_2$, so a term of the circuit is cut by $S_1\cup S_2$ if
 and only if it is cut by exactly one of them. In \cref{eq:cutterm} the cut
 terms of $S_a$ involve only the bits on $S_a$ and its neighbors. These two
@@ -2346,6 +2291,19 @@ factorization gives $c_T=\prod_{j\in T}c_j$, and the squares sum to
 $\prod_{j\in I}(1+c_j^2)$. A greedy choice of $I$ excludes with each chosen
 vertex the at most $d+d(d-1)=d^2$ vertices within distance two, so
 $|I|\ge\lceil n/(d^2+1)\rceil$.
+%
+\begin{figure}[t]
+  \centering
+  \includegraphics{figures/figA_evencut.pdf}
+  \caption{\textbf{Closed sets and visibility.} (a) Clifford circuit. The
+  coefficient of a set $S$ (filled) is nonzero only if every outside vertex
+  has an even number of neighbors in $S$. A bounded bulk set always has an
+  outside vertex (circled) with exactly one. (b) $\pi/8$ circuit. The
+  coefficient $c_j=\cos(\pi/4)^{d_j+1}$ is a product over the vertex and its
+  $d_j$ edges and is never zero.}
+  \label{fig:evencut}
+\end{figure}
+%
 
 A bounded-degree circuit with $c_{\min}=\Theta(1)$ thus has
 $Z_0\ge e^{\Omega(n)}$ and does not anticoncentrate. Equivalently, $Z_0\le\alpha$ requires $c_{\min}\le\sqrt{\alpha^{(d^2+1)/n}-1}=O(\sqrt{d^2\ln\alpha/n})$. Anticoncentration thus limits the visibility to order $n^{-1/2}$ and does not exclude learning. The bound \cref{eq:hoeffding} needs only $c_{\min}\ge1/\mathrm{poly}(n)$, so
@@ -2354,11 +2312,15 @@ compatible, and \cref{app:sparse} exhibits a family that has both. A
 learnable family is also far from uniform, since
 $\TV(p_q,\Unif)\ge\tfrac12\max_j|c_jr_j|$.
 
-The bound holds on all nine circuits we tested (\cref{app:checks}) and is
-loose, because it keeps $2^{|I|}$ of the $2^n$ coefficients. In $\Fpi$ the
-$4\times4$ and $4\times5$ square lattices and a 20-qubit heavy-hexagon
+\Cref{eq:budget2app} is rigorous, and the numerics show how much room it
+leaves. The bound keeps only the $2^{|I|}$ coefficients of the subsets of
+$I$ out of all $2^n$, so the true collision ratio is far larger. In $\Fpi$
+the $4\times4$ and $4\times5$ square lattices and a 20-qubit heavy-hexagon
 lattice have $Z_0=20.1$, $37.4$ and $102$, against products
-$\prod_{j\in I}(1+c_j^2)$ of $1.60$, $1.65$ and $3.86$ over greedy sets $I$.
+$\prod_{j\in I}(1+c_j^2)$ of $1.60$, $1.65$ and $3.86$ over greedy sets
+$I$. The exponential growth of $Z_0$ thus sets in at much smaller sizes
+than the bound guarantees, with the rates given above. We also confirmed
+the inequality by exact enumeration on nine circuits (\cref{app:checks}).
 
 \paragraph{Relation to known results.}
 Bremner, Montanaro and Shepherd~\cite{bms} showed that if $Z_0\le\alpha$ and
@@ -2376,41 +2338,6 @@ known results on noisy commuting circuits are compared with the model in
 % ============================================================================
 % Appendix E: Cost of classical sampling
 % ============================================================================
-\section{Cost of classical sampling}\label{sec:sampling}
-This appendix gives the cost of drawing the samples of the model on a
-classical computer that knows the circuit and the occupations. It supports
-two statements of the main text. On the square lattice a column-by-column
-sampler is efficient at learnable angles. On graphs with long-range edges one
-exact sample of $100$ qubits costs $10^{19}$ to $10^{23}$ operations, and the
-cost grows by a factor of about $1.5$ per added qubit. We also test
-surrogate distributions and truncated Fourier expansions. Samplers fitted to
-the low-order correlations of the model~\cite{crognaletti} are the subject of
-\cref{sec:spoofing}.
-
-A classical sampler can draw the thermal input string first and then simulate the pure circuit with the all-zero input, since by \cref{eq:xorconv} the input string only flips the corresponding output bits. Thermal input therefore never raises the
-cost of a method that simulates the circuit. It lowers the cost of methods
-that approximate the distribution, since it damps the correlations of high
-order.
-
-\subsection{Square lattice}
-On a lattice the strongest method we know sweeps the lattice column by
-column~\cite{napp}. It stores the state of one column, couples the next
-column, and measures the old one. The sweep samples the circuit exactly, and
-a matrix-product representation of the stored column needs a bond dimension
-that grows exponentially with its entanglement entropy. We ran the sweep with
-the full column state on lattices of width $4$ to $20$ and length $24$, up to
-$480$ qubits per sample, and recorded the entropy across the middle of the
-column [\cref{fig:cost}(a)]. For entangling angles up to $\pi/8$ the entropy
-does not grow with the width. It is $0.2$ bits at $\pi/16$ and between $0.7$
-and $0.9$ bits at $\pi/8$ for every width from $8$ to $20$, and a bond
-dimension of about three keeps $99\%$ of the weight. From $3\pi/16$ upward
-the entropy grows in proportion to the width, by $0.19$ bits per qubit at
-$3\pi/16$ and by $0.51$ at the Clifford angle $\pi/4$, and there the bulk
-visibility is $0.015$ or less. The angle $5\pi/32$ lies between the two
-behaviors. Disordered angles with random signs give the same behavior. A
-classical sweep therefore samples the lattice efficiently at the angles where
-its visibility is $0.18$ or more, and the lattice serves as the test bed of
-\cref{sec:device}.
 %
 \begin{figure*}[t]
   \centering
@@ -2428,6 +2355,40 @@ its visibility is $0.18$ or more, and the lattice serves as the test bed of
   \label{fig:cost}
 \end{figure*}
 %
+\section{Cost of classical sampling}\label{sec:sampling}
+This appendix gives the cost of drawing the samples of the model on a
+classical computer that knows the circuit and the occupations. It supports
+two statements of the main text. On the square lattice a column-by-column
+sampler is efficient at learnable angles. On graphs with long-range edges one
+exact sample of $100$ qubits costs $10^{19}$ to $10^{23}$ operations, and the
+cost grows by a factor of about $1.5$ per added qubit. We also test
+surrogate distributions and truncated Fourier expansions. Samplers fitted to
+the low-order correlations of the model~\cite{crognaletti} are the subject of
+\cref{sec:spoofing}.
+
+A classical sampler can draw the thermal input string first and then simulate the pure circuit with the all-zero input, since by \cref{eq:xorconv} the input string only flips the corresponding output bits. Thermal input therefore never raises the cost of a method that simulates the circuit. It lowers the cost of methods that approximate the distribution, since it damps the correlations of high order.
+
+\subsection{Square lattice}
+On a lattice the strongest method we know sweeps the lattice column by
+column~\cite{napp}. It stores the state of one column, couples the next
+column, and measures the old one. The sweep samples the circuit exactly, and
+a matrix-product representation of the stored column needs a bond dimension
+that grows exponentially with its entanglement entropy. We ran the sweep with
+the full column state on lattices of length $24$ and width $4$ to $20$,
+the largest with $20\times24=480$ qubits, and recorded the entropy across the middle of the column [\cref{fig:cost}(a)]. For entangling angles up to $\pi/8$ the entropy
+does not grow with the width. It is $0.2$ bits at $\pi/16$ and between $0.7$
+and $0.9$ bits at $\pi/8$ for every width from $8$ to $20$, and a bond
+dimension of about three keeps $99\%$ of the weight. From $3\pi/16$ upward
+the entropy grows in proportion to the width, by $0.19$ bits per qubit at
+$3\pi/16$ and by $0.51$ at the Clifford angle $\pi/4$, and there the bulk
+visibility is $0.015$ or less. The angle $5\pi/32$ lies between the two
+behaviors. Disordered angles with random signs give the same behavior. A
+classical sweep therefore samples the lattice efficiently at the angles where
+its visibility is $0.18$ or more, and we use the lattice as the test bed of
+\cref{sec:device}.
+%
+
+%
 \subsection{Long-range connectivity}
 Tensor-network methods are limited by the cuts of the graph. For one layer of
 commuting gates the entanglement across a cut depends only on the gates that
@@ -2442,7 +2403,7 @@ weight at the worst cut.
 \Cref{fig:cost}(b) shows the entropy at the worst cut of the best qubit
 ordering we found. On the lattice it stays small. On every graph with
 long-range edges it grows linearly with the number of qubits, by $0.09$ bits
-per qubit for random regular graphs of degree three and by $0.18$ for degree
+per qubit for random regular graphs of degree three (not shown in the panel) and by $0.18$ for degree
 five at a median visibility of $0.2$, and by $0.12$ and $0.24$ at $0.05$. For
 degree five at visibility $0.05$ the bond dimension is about $2^{13}$ at $40$
 qubits and $2^{30}$ at $100$.
@@ -2472,39 +2433,56 @@ the cheapest.
   graphs.} (a) Operations per sample against the number of qubits, for six
   degrees. Markers: mean of the logarithm over ten graphs. Bars: standard
   deviation. Lines: linear fits. Dashed: the cost at which $10^4$ samples
-  take one day and one year at $10^{18}$ operations per second. (b) Growth of
-  the cost per added qubit against the degree. The curve is $1-1.5/\sqrt d$.
-  Dashed: the cost of storing the full state. (c) Number of qubits at which
+  take one day and one year at $10^{18}$ operations per second. (b) Base-2
+  logarithm of the factor by which one added qubit multiplies the cost,
+  from the fits in (a), against the degree. Curve: $1-1.5/\sqrt d$. Dashed:
+  the value one of a method that stores the full state vector. (c) Number of qubits at which
   $10^4$ samples take one day and one year.}
   \label{fig:contraction}
 \end{figure*}
 %
-Sampling does not require marginal distributions. In the gate-by-gate
-method~\cite{bgl} the Hadamard gates of the last layer are applied to one
-qubit at a time, and each step draws one output bit from the two amplitudes
-that differ in it. For commuting gates these amplitudes are cheap, because
-the spins of the qubits that have not yet received their Hadamard gate are
-fixed. The sum runs over the remaining spins only, and its cost is that of
-the subgraph they induce. One exact sample thus means $2n$ amplitudes on a
+Sampling does not require marginal distributions. The gate-by-gate
+method~\cite{bgl} follows one bitstring through the circuit and updates it
+after every gate with the help of two amplitudes. In our circuit all gates
+between the two Hadamard layers are diagonal and leave the string
+unchanged, so only the Hadamard gates of the last layer require
+amplitudes. We apply them to one qubit at a time, and each step draws one
+output bit from the two amplitudes that differ in this bit. These
+amplitudes are cheap for commuting gates. A qubit that has not yet
+received its last Hadamard gate is still in the basis of the diagonal
+gates, where its spin has a definite value given by the current string.
+The sum over spins in the amplitude therefore runs only over the qubits
+that have already received the gate, and its cost is that of the subgraph
+which these qubits induce.
+One exact sample thus requires $2n$ amplitudes on a
 nested sequence of subgraphs that ends with the full graph, and its cost is
-the sum of their contraction costs. The order of the qubits is free. With the
-orders we found the steps form a geometric series, and one sample costs
+the sum of their contraction costs. The order of the qubits is free, and with the
+orders we found, the steps form a geometric series, and one sample costs
 $4.2$ amplitudes of the full circuit on average, between $2.8$ and $6.7$ on
 single graphs, for every degree from $4$ to $24$ and every size from $40$ to
 $150$ qubits. We verified the sampler against the exact distribution at $10$
 qubits.
 
-Four assumptions enter. First, the orders are the best we found, so every
+We convert operations into time at a rate of $10^{18}$ operations per
+second. This is the nominal rate of floating-point operations of an
+exascale supercomputer, and all times below refer to such a machine and
+not to the laptop on which we tested the method. One counted operation is
+a complex multiplication and addition, which is several floating-point
+operations, so the conversion favors the classical computer. Four further
+assumptions enter the counts. First, the orders are the best we found, so every
 number below is an upper bound on the cost of exact contraction, and a better
 search lowers it. We compared our cost with a general search over
 contraction trees~\cite{graykourtis}, the method used for random circuits,
 on eight random regular graphs of $100$ qubits. At degree $5$, on three graphs, the two agree
 within a factor of three. On three graphs of degree $12$, one of degree $16$
 and one of degree $20$ our cost is the lower of the two, by a factor of $5$
-to $15$. Second, we count operations along the contraction path. We executed
-the contraction of single amplitudes up to $70$ qubits at degree $5$ and
-$40$ qubits at degree $12$, the largest with $2^{28}$ operations in $12$
-seconds on a laptop. There our count and the count of the general search
+to $15$. Second, we count operations along the contraction path and execute
+only small instances. We contracted single amplitudes up to $70$ qubits at
+degree $5$ and $40$ qubits at degree $12$. The largest took $2^{28}$
+counted operations and $12$ seconds on a laptop in an unoptimized Python
+implementation, which is $2\times10^7$ operations per second. These runs
+validate the count and do not set the rate. On them our count and the
+count of the general search
 agree within a factor of two, and at $20$ qubits the contracted amplitude
 equals the one from the state vector. We did not execute the contractions at
 $100$ qubits. The largest intermediate object at $100$ qubits and degree $12$ has $2^{59}$
@@ -2516,19 +2494,19 @@ samples. Fourth, the numbers are for exact sampling. Approximate methods
 depend on the angles and occupations, and we test them below and in
 \cref{sec:spoofing}.
 %
-%
 \Cref{fig:contraction} shows the result for $500$ random regular graphs of
 degree $d=3$ to $24$ with $40$ to $150$ qubits, ten graphs per point. The
 logarithm of the cost grows linearly with the number of qubits at every
 degree [\cref{fig:contraction}(a)], and the cost varies between graphs of one
 kind by a factor of about $1.5$. Each added qubit multiplies the cost by
 $1.26$ at degree $5$, by $1.49$ at degree $12$ and by $1.64$ at degree $24$.
-The growth rate in bits per qubit follows $1-1.5/\sqrt d$ to within $0.02$
-[\cref{fig:contraction}(b)].
+The base-2 logarithm of this factor follows $1-1.5/\sqrt d$ to within
+$0.02$ [\cref{fig:contraction}(b)]. It would be one for a method that
+stores the full state vector, whose cost doubles with every qubit.
 
 At $100$ qubits one sample costs $1.4\times10^{19}$ operations at degree
 $12$, $1.8\times10^{21}$ at degree $16$ and $5.6\times10^{22}$ at degree
-$20$, as geometric means over ten graphs. A computer that performs $10^{18}$
+$20$, as geometric means over ten graphs. An exascale computer at $10^{18}$
 of these operations per second then needs $1.7$ days, $6.8$ months and $18$
 years for $10^4$ samples. The main text quotes the $100$-qubit graph of
 \cref{sec:designed} completed to the same degrees, for which the counts are
@@ -2555,10 +2533,7 @@ long-range gates. On this processor they need the routing of
 \cref{sec:routed}.
 
 A quantum processor with native long-range gates runs these circuits in at
-most $d+1$ layers. At a repetition rate of $10$~kHz it returns $10^4$ samples
-in one second, and a slower rate lengthens this time in proportion. Learning
-is unaffected, since the visibility of a qubit depends only on the angles of
-the gates that touch it (\cref{eq:cj}). At $20$ qubits and a median
+most $d+1$ layers. At a repetition rate of $100$~kHz it returns $10^5$ samples in one second, and a slower rate lengthens this time in proportion. Learning is unaffected, since the visibility of a qubit depends only on the angles of the gates that touch it (\cref{eq:cj}). At $20$ qubits and a median
 visibility of $0.2$ the learned model is within a TVD of $0.003$ to $0.005$
 of the target from $10^6$ samples on every graph family.
 
@@ -2604,7 +2579,7 @@ $q=0.05$, and this distance grows with $n$.
 
 Nonzero occupations lower the cost of these methods. At $q=0.1$ and visibility $0.05$
 the required $K$ does not grow with $n$, because the model is then within
-$0.1$ to $0.2$ of the uniform distribution, the noise mechanism of Ref.~\cite{bms}. The statements above therefore hold for $q\lesssim0.05$ at a
+$0.1$ to $0.2$ of the uniform distribution, which is the noise mechanism of Ref.~\cite{bms}. The statements above therefore hold for $q\lesssim0.05$ at a
 visibility near $0.2$.
 
 \paragraph{Vertex phases.}
@@ -2632,7 +2607,7 @@ set the temperature.
 % Appendix F: Classical samplers fitted to low-order correlations
 % ============================================================================
 \section{Classical samplers fitted to low-order correlations}\label{sec:spoofing}
-Ref.~\cite{crognaletti} proves that IQP models trained on a kernel loss can
+Ref.~\cite{crognaletti} shows that IQP models trained on a kernel loss can
 be spoofed: a classical sampler fitted to the low-order correlations of the
 trained circuit reaches the same loss. In this appendix we build the two
 practical samplers of that work for our model and score them by the exact
@@ -2655,7 +2630,7 @@ $10^4$ product distributions fitted by gradient descent and a Bayesian
 network with at most twelve parents per bit.
 
 Our model is not trained on this loss, and its guarantees are stated in the
-TVD, \cref{eq:tv}. The question raised for us concerns generation only. We
+TVD, \cref{eq:tv}. The result therefore bears on generation only. We
 give both samplers the exact correlations $m_S=c_S\prod_{j\in S}r_j$ of the
 model and no samples.
 
@@ -2675,9 +2650,12 @@ and its TVD is still falling slowly at the last step.
 
 Two numbers show how little the kernel loss constrains the TVD. The short
 fit of the mixture to our $24$-qubit models at $q=0$ reaches a squared MMD
-below $4\times10^{-8}$ at $\sigma^2=n$ at a TVD of $0.36$. The greedy list
-with $1600$ strings, built for one degree-five circuit of $20$ qubits, is
-at a TVD above $0.99$.
+below $4\times10^{-8}$ at $\sigma^2=n$ at a TVD of $0.36$.
+The greedy algorithm returns a list of bitstrings, and its sampler draws
+uniformly from this list. For $\epsilon=0.1$ the list has
+$16/\epsilon^2=1600$ strings. We built it for one degree-five circuit of
+$20$ qubits, and its distribution is at a TVD above $0.99$ from the model,
+because $1600$ strings cover a negligible part of the $2^{20}$ outputs.
 
 \subsection{Samplers fitted to a trained lattice model}
 On the $4\times5$ lattice of \cref{fig:baselines} we train the closed form
@@ -2697,7 +2675,7 @@ qubits: square patches, patches with $n/4$ random chords, random regular
 graphs of degree three, five, eight and twelve (the last two at $16$, $20$
 and $24$ qubits only), and the sparse family of \cref{app:sparse}, with
 three circuits per family and size. The angles are disordered and scaled to
-a median visibility of $0.2$, and the occupations are uniform, $q=0$,
+a median visibility of $0.2$, except in the sparse family, which keeps its own angles, and the occupations are uniform, $q=0$,
 $0.02$, $0.05$ and $0.1$. \Cref{fig:spoofers} shows the results, and \cref{tab:spoofers} in
 \cref{sm:spoofers} lists the TVD of the samplers at $24$ qubits for each graph family at $q=0$, $0.05$ and $0.1$. The patches with chords behave as the graphs
 of degree three and are omitted.
@@ -2713,7 +2691,9 @@ of degree three and are omitted.
   network, per qubit, against the number of parents at $24$ qubits, for the
   same two occupations. (c) TVD of the best sampler at $24$ qubits, the
   smallest value among the network with twelve parents and the two fits of
-  the mixture, against the occupation. Dotted: independent bits.}
+  the mixture, against the occupation. Dotted: independent bits. The
+  graphs of degree eight and twelve were studied at $16$, $20$ and $24$
+  qubits only, so their curves in (a) start at $16$ qubits.}
   \label{fig:spoofers}
 \end{figure*}
 %
@@ -2727,11 +2707,14 @@ $q=0.05$ and $0.0015$ at $q=0.1$. For twelve parents it rises up to $20$
 qubits and is level from there to $24$. The total relative entropy is thus
 proportional to the number of qubits over the sizes we can reach.
 
-More parents lower the rate by an amount that depends on the connectivity
-[\cref{fig:spoofers}(b)]. At $q=0$ and $24$ qubits the relative entropy per
-qubit falls by a factor $e$ for every $9$ added parents on the lattice, and
-for every $13$, $22$, $29$ and $40$ on graphs of degree $3$, $5$, $8$ and
-$12$. The TVD at a fixed number of parents changes little between degree
+A network with more parents is closer to the model, and we measure how
+fast it improves. The relative entropy per qubit falls roughly
+exponentially with the number of parents $k$, as $e^{-k/k_0}$
+[\cref{fig:spoofers}(b)]. The scale $k_0$ is the number of added parents
+that lowers the relative entropy by a factor $e$, and it grows with the
+connectivity. At $q=0$ and $24$ qubits we find $k_0=9$ on the lattice and
+$k_0=13$, $22$, $29$ and $40$ on graphs of degree $3$, $5$, $8$ and $12$.
+The TVD at a fixed number of parents changes little between degree
 five and twelve, and what grows with the degree is the cost of improving on
 it. A table with $k$ parents has $2^k$ entries, so if this decay continues
 beyond twelve parents the table size for a fixed relative entropy grows as
@@ -2747,7 +2730,7 @@ $0.15$ to $0.13$ on degree twelve, where the network is at $0.14$. At $q=0$
 it reaches $0.34$ on both, against $0.32$ and $0.35$ for the network. The
 three circuits of a family differ by at most $0.01$. On the lattice the
 mixture stays behind the network, at $0.15$ against $0.09$ for $q=0.05$ and
-at $0.33$ against $0.21$ for $q=0$. Ten times more components do not help. At $20$ qubits and $q=0.05$ the long
+at $0.33$ against $0.21$ for $q=0$. Ten times more components do not help, since at $20$ qubits and $q=0.05$ the long
 fit with $10^4$ components reaches $0.118$ on degree five and $0.127$ on
 degree twelve, against $0.119$ and $0.126$ with $10^3$.
 
@@ -2802,7 +2785,7 @@ and $0.11$.
   \includegraphics[width=\textwidth]{figures/figA_lowq.pdf}
   \caption{\textbf{Classical samplers at low occupation.} Bayesian network
   with twelve parents per qubit, median visibility $0.2$, median of three
-  circuits. (a) Exact TVD to the model against the occupation at $24$
+  circuits (one circuit at $26$ qubits). (a) Exact TVD to the model against the occupation at $24$
   qubits. Dotted: independent bits. Stars: mixture of product distributions
   with the long fit, one circuit each of degree five and twelve. (b) TVD
   divided by its value at $q=0$, on graphs of degree twelve with $16$ to
@@ -2862,8 +2845,8 @@ resolve it. A sampler that fits these orders better removes this test, and
 the long fit of the mixture already has a largest error of $0.001$ to
 $0.005$ at order four. The held-out correlations of order two to five in
 \cref{fig:processor}(c) therefore confirm that the device follows the model
-and are not a test against samplers of this kind. We know of no efficient
-test that separates the model from a well-fitted sampler at scale.
+and are not a test against samplers of this kind. Finding an efficient
+test that separates the model from a well-fitted sampler at scale is an open question.
 
 On the sparse family at $q=0$ no sampler improves on independent bits by
 more than $0.01$ (\cref{tab:spoofers} in \cref{sm:spoofers}), since $90\%$ of its correlation
@@ -2873,14 +2856,12 @@ $0.18$, $0.15$ and $0.13$ at $16$, $20$ and $24$ qubits for $q=0.05$. The
 separation of \cref{app:sparse} therefore needs its condition
 $\sum_jq_j\le\delta$.
 
-The samplers are our implementations of the constructions in
-Ref.~\cite{crognaletti}, which uses $10^4$ components and selects the
-parents of the network by pairwise mutual information, and they are given
-exact correlations. Exact distributions limit the tests to $24$ qubits with
-three circuits per point and $26$ qubits with one, where twelve parents are
-half the register. We tested a median visibility of $0.2$, and $0.1$ and
-$0.4$ at $20$ qubits only, networks with at most twelve parents, and long fits of the mixture on selected circuits. The numbers are distances reached
-by the methods we tested and not lower bounds for classical sampling.
+Our samplers differ from those of Ref.~\cite{crognaletti} in two details.
+That work uses $10^4$ components, which gave no gain in our test at $20$
+qubits (\cref{sec:spoofscale}), and it selects the parents of the network
+by pairwise mutual information. The numbers of this appendix are distances
+reached by the samplers we tested, on circuits of at most $26$ qubits, and
+not lower bounds for classical sampling.
 
 % ============================================================================
 % Appendix G: Applications of thermometry of interacting spins
@@ -2924,7 +2905,7 @@ temperature, which may differ from spin to spin.
 
 \emph{(ii) Ising evolution between two pulses.} A $\pi/2$ pulse on every
 spin, evolution for a time $t$ under $\sum_{(j,k)}g_{jk}Z_jZ_k$, and a
-second $\pi/2$ pulse implement \cref{eq:U} with $\theta_{jk}=g_{jk}t$. The
+second $\pi/2$ pulse implement \cref{eq:U} with $\theta_{jk}=g_{jk}t$, up to the sign of all angles, which does not change the output probabilities. The
 pulses must be short against the inverse couplings. Offsets $\omega_j$ of
 the level splittings enter as vertex phases $\varphi_j=\omega_jt$, unless a
 refocusing pulse removes them. Couplings of the form $X_jX_k$ need no
@@ -2933,8 +2914,8 @@ advance when data are taken at several evolution times.
 
 \emph{(iii) Readout of every spin.} Occupations and couplings follow from
 the average of each spin, so reading one spin at a time, or an ensemble
-average for each resolved site, suffices for learning. Pair averages, the
-consistency test and every statement about samples need all spins read in
+average for each resolved site, suffices for learning. Pair averages and the consistency test need the two
+spins of a pair read in the same shot, and every statement about samples needs all spins read in
 the same shot.
 
 \subsection{Learned quantities}
@@ -3046,7 +3027,7 @@ same thermal state at any evolution time, including times that were never
 measured. Classically the model predicts every correlation as
 $m_S=c_S\prod_{j\in S}r_j$. For a spin register, a pair average at a
 withheld time is predicted with an error $8$ to $36$ times below that of a direct measurement (\cref{sec:molecular}). Generated bitstrings carry no
-new information about the system. They are the reference with which new
+new information about the system, and we use them as the reference with which new
 shots are compared.
 
 \emph{Joint statistics without joint records.} Training uses the average of
@@ -3116,14 +3097,15 @@ averaged over the phases. The visibility falls by a factor that has to be
 calibrated or fitted.
 
 \emph{Dense graphs.} We tested the fit of the
-couplings from single-spin curves on trees and on one lattice
-(\cref{sec:loops}).
+couplings from single-spin curves on trees and on one lattice. We give the details in \cref{sec:loops}.
 
 \emph{Binary data that are not spins.} \Cref{eq:xorconv} can be read as a
 statistical model of any set of binary variables, in which a fixed
 reference distribution carries the correlations and independent flips adapt
-it to the data. Nothing in the training requires the source to be quantum.
-The model class is restrictive, however. By \cref{eq:marginal} the
+it to the data.
+The training does not require a quantum source, but the model class
+restricts the data.
+By \cref{eq:marginal} the
 probability that bit $j$ reads one lies within $|c_j|/2$ of one half. Sparse
 data, in which each bit is rarely one, as for the hits of a detector array
 or the firing of neurons, require visibilities close to one and thus small
@@ -3154,9 +3136,10 @@ where $l$ runs over the pulsed neighbors [\cref{fig:thermometry}(c)].
 Unpolarized spectators, $\rho_k=0$, act like pulsed neighbors and lower
 the visibility by a factor $\cos(2\chi_{jk}t)$. Polarized spectators add a
 term that is odd in the time and proportional to $\rho_k\sin(2\varphi_j)$.
-With a known, nonzero vertex phase the probe then reads the polarization
-of a spin that is never measured, and through \cref{eq:temperature} its
-temperature. This is the frequency shift of a Ramsey measurement.
+If the vertex phase is known and nonzero, the probe reads the polarization
+of a spin that we never measure, and \cref{eq:temperature} converts it
+into a temperature. The effect is the frequency shift of a Ramsey
+measurement.
 
 \begin{table*}[t]
 \centering\footnotesize
@@ -3228,7 +3211,12 @@ shots~\cite{robledo}. The couplings among $27$ such spins have been
 measured pair by pair~\cite{abobeih}. The sequence here returns them
 together from the single-spin curves (\cref{fig:register}). In a
 liquid or a solid the same sequence acts on many copies and returns
-$m_j(t)$ without sampling noise. Hyperpolarization to $r=0.3$ at $30$~MHz
+$m_j(t)$ without sampling noise.
+In thermal equilibrium at room temperature, nuclear spins at $30$~MHz have
+a polarization of only $r\approx2\times10^{-6}$. Hyperpolarization
+methods, such as dynamic nuclear polarization, transfer the much larger
+polarization of electron spins to the nuclei and raise $r$ by orders of
+magnitude. A polarization of $r=0.3$ at $30$~MHz
 is a spin temperature of $2$~mK [\cref{fig:thermometry}(a)], and a solid
 at $10$~mK and $300$~MHz reaches $r=0.6$ in equilibrium. In this ensemble
 setting the learning step coincides with established spectroscopy of
@@ -3287,8 +3275,8 @@ controlled-phase gate.
 \begin{center}
   {\large\textbf{Supplemental Material}}\\[6pt]
   \textbf{Trained classically, deployed on 100-qubit processors: quantum
-  generative models for spin-ensemble thermometry}\\[4pt]
-  Oleksandr Kyriienko
+  generative models for spin-ensemble thermometry}%\\[4pt]
+  %Oleksandr Kyriienko
 \end{center}
 \vspace{6pt}
 \twocolumngrid
@@ -3314,8 +3302,8 @@ register.
 simulations on processor noise models, the further thermometry data and the
 routed runs.
 \Cref{sm:spoofers} tabulates the distances between the model and the
-fitted classical samplers. \Cref{app:checks} lists the independent
-numerical checks and describes the code.
+fitted classical samplers. \Cref{app:checks} describes the repository with the code, the data and the independent
+numerical checks.
 
 \vspace{8pt}
 \noindent\textbf{Contents}\par\smallskip
@@ -3327,7 +3315,7 @@ numerical checks and describes the code.
 \smentry{sec:molecular}{Molecular register}
 \smentry{sm:hardware}{Processor runs: simulations and further data}
 \smentry{sm:spoofers}{Fitted classical samplers: distances at $24$ qubits}
-\smentry{app:checks}{Numerical checks and code}
+\smentry{app:checks}{Code, data and checks}
 \vspace{8pt}
 
 % ============================================================================
@@ -3454,10 +3442,10 @@ fixed relative entropy.
 
 The two distances are related by Pinsker's inequality,
 $\TV(P,Q)\le\sqrt{\KL(P\|Q)/2}$, with the relative entropy in natural
-units. A small relative entropy implies a small TVD. As long as the learned occupations stay away from $0$ and $1$, \cref{eq:klchi} combined with Pinsker's inequality lowers the sample count that follows from \cref{eq:tvsamples} by a factor of the order $n$. For the three-qubit chain trained on $M=10^5$
+units, such that a small relative entropy implies a small TVD. As long as the learned occupations stay away from $0$ and $1$, \cref{eq:klchi} combined with Pinsker's inequality lowers the sample count that follows from \cref{eq:tvsamples} by a factor of the order $n$. For the three-qubit chain trained on $M=10^5$
 samples (\cref{app:samples}), $\TV=0.0034$ and $\sqrt{\KL/2}=0.0039$, which
 corresponds to a relative entropy of about $4\times10^{-5}$ bits. The
-converse does not hold. The relative entropy is unbounded, and the upper
+converse does not hold, since the relative entropy is unbounded and the upper
 bound of \cref{eq:klbound} diverges when a learned occupation is clipped to
 $0$ or $1$, while the bounds on the TVD remain finite. The choice of the
 distance thus decides only in which quantity the guarantee is stated.
@@ -3489,7 +3477,7 @@ multiple of four, every sign in \cref{eq:tangents} is positive, and
   \label{eq:pairratio}
 \end{equation}
 %
-where the exponent is one if $j$ and $k$ are joined by an edge and zero
+where the bracket $[jk\in E]$ is one if $j$ and $k$ are joined by an edge and zero
 otherwise. The three cases of \cref{app:ratio} are $C_{jk}=\emptyset$ with
 and without an edge, and a single common neighbor without an edge. On an
 edge that lies on a triangle the pair average contains the couplings of
@@ -3536,7 +3524,7 @@ with
   \label{eq:smin}
 \end{equation}
 %
-The upper bound is the diagonal $\{(i,i)\}$. For the lower bound we walk
+The upper bound follows from the diagonal $\{(i,i)\}$. For the lower bound we walk
 across the lattice inside $S$. Let $S$ be closed and non-empty, and let
 $(x,y)\in S$ have the smallest first coordinate (any vertex of $S$ on the
 periodic lattice). On the open lattice $x=0$, since otherwise $(x-1,y)$
@@ -3587,66 +3575,83 @@ relation to $p_q$.} The input flips commute with the circuit, $[\hat U,X_j]=0$, 
 This section supports the conditional separation quoted in the main text
 and supplements \cref{sec:whichcircuits,sec:sampling}.
 We define a sparse random ensemble in which every qubit is visible and prove
-that it anticoncentrates above a mean degree of $2\ln n$. At low temperature
-its occupations are then learned from polynomially many samples, which we
-prove, while classical sampling is hard under one average-case conjecture.
+that it anticoncentrates above a mean degree of $2\ln n$. We then prove that
+at low temperature its occupations are learned from polynomially many samples,
+while classical sampling is hard under one average-case conjecture.
 
 \paragraph{The sparse family \texorpdfstring{$\Fsp(n,p)$}{F\_sp(n,p)}.}
-We draw the edges of an Erd\H{o}s--R\'enyi graph $G(n,p)$, set $\theta_{jk}=\pm\pi/8$ on each edge with an independent uniform sign, and draw each $\varphi_j$ uniformly from $\{\pi/8,3\pi/8,5\pi/8,7\pi/8\}$. By
-\cref{eq:cj} a qubit of degree $d_j$ has $|c_j|=2^{-(d_j+1)/2}$, so every
+We draw the edges of an Erd\H{o}s--R\'enyi graph $G(n,p)$, set $\theta_{jk}=\pm\pi/8$ on each edge with an independent uniform sign, and draw each $\varphi_j$ uniformly from $\{\pi/8,3\pi/8,5\pi/8,7\pi/8\}$.
+By \cref{eq:cj} a qubit of degree $d_j$ has $|c_j|=2^{-(d_j+1)/2}$, so every
 qubit is visible. For $p=\gamma\ln n/n$ the maximum degree is $O(\ln n)$
-with high probability and $c_{\min}\ge n^{-O(\gamma)}$. Sampled graphs with
-$10^2$ to $10^5$ vertices give $c_{\min}\approx n^{-2.0}$ at $\gamma=3$.
+with high probability and $c_{\min}\ge n^{-O(\gamma)}$. The exponent
+follows from the largest degree of the graph, which concentrates at
+$\kappa\ln n$ with $\kappa$ the solution of
+$\kappa\ln(\kappa/\gamma)-\kappa+\gamma=1$, so that
+$c_{\min}\approx n^{-\kappa\ln2/2}$. At $\gamma=3$ this gives $\kappa=5.8$
+and $c_{\min}\approx n^{-2.0}$, which we confirmed on sampled graphs with
+$10^2$ to $10^5$ vertices (not shown in a figure).
 
 The ensemble is also \emph{hiding}. Since $X^xH^{\otimes n}=H^{\otimes n}Z^x$
 and $Z=-\ii e^{\ii\pi Z/2}$, the amplitude $\bra x\hat U\ket{\mathbf 0}$ equals
 $\bra{\mathbf 0}\hat U'\ket{\mathbf 0}$ up to a phase, where $\hat U'$ is $\hat U$ with
 $\varphi_j$ shifted by $\pi/2$ on the qubits with $x_j=1$. The set of
 vertex phases is invariant under this shift modulo $\pi$. Hence $\hat U'$
-has the law of $\hat U$, and the moments $\E_U|\bra x\hat U\ket{\mathbf 0}|^{2k}$ do
+has the law of $\hat U$, and the moments $\E_U\big[|\bra x\hat U\ket{\mathbf 0}|^{2k}\big]$ do
 not depend on $x$.
 
 \paragraph{Anticoncentration.}
-The random vertex phases make the fourth moment exactly computable. The
-ensemble mean $\alpha(n,p)=\E_U[Z_0]$ of the collision ratio is
+The random vertex phases make the fourth moment exactly computable. We
+write $\bar Z_0(n,p)=\E_U[Z_0]$ for the mean of the collision ratio over the
+ensemble, to distinguish it from the collision ratio $Z_0$ of a single
+circuit and from the constant $\alpha$ that bounds $Z_0$ in
+\cref{app:budget}. It is
 %
 \begin{equation}
   \begin{aligned}
-  \alpha(n,p)&=\E_{m\sim\mathrm{Bin}(n,1/2)}\,g_p(m),\\
+  \bar Z_0(n,p)&=\E_{m\sim\mathrm{Bin}(n,1/2)}\big[g_p(m)\big],\\
   g_p(m)&=\sum_{k=0}^m\binom mk(1-p)^{k(m-k)}.
   \end{aligned}
   \label{eq:fourth}
 \end{equation}
 %
-It is the average over the random graph of the expression that
-Ref.~\cite{crognaletti} derives for random two-local commuting circuits.
+Here $\mathrm{Bin}(n,1/2)$ is the binomial distribution, the number of
+heads in $n$ tosses of a fair coin. \Cref{eq:fourth} is the average over the
+random graph of the expression that Ref.~\cite{crognaletti} derives for random two-local commuting circuits.
 The formula reproduces exhaustive ensemble averages at $n=3,4$ to ten digits
 and averages over sampled circuits up to $n=24$ [\cref{fig:sparse}(b)]. The
-curves of \cref{fig:sparse}(a) are the formula itself. For every $p$ it gives $\alpha\ge2-2^{-n}$, and for $p=\gamma\ln n/n$
+curves of \cref{fig:sparse}(a) are the formula itself. For every $p$ it gives $\bar Z_0\ge2-2^{-n}$, and for $p=\gamma\ln n/n$
 %
 \begin{equation}
-  \alpha(n,p)\to\begin{cases}2,&\gamma>2,\\2\sqrt e,&\gamma=2,\\\infty,&\gamma<2.\end{cases}
+  \bar Z_0(n,p)\to\begin{cases}2,&\gamma>2,\\2\sqrt e,&\gamma=2,\\\infty,&\gamma<2.\end{cases}
   \label{eq:threshold}
 \end{equation}
 %
-Above mean degree $2\ln n$ the ensemble thus anticoncentrates with the
-Porter--Thomas constant, and the Paley--Zygmund inequality gives
-$\Prob_{U,x}[p_0(x)\ge\lambda2^{-n}]\ge(1-\lambda)^2/(2+o(1))$ for $0<\lambda<1$, with $x$ uniform and $p_0$ the output distribution of the drawn circuit.
+Above mean degree $2\ln n$ the ensemble thus anticoncentrates on average,
+with the Porter--Thomas value $2$. The hardness argument below needs this
+in a second form, namely that a constant fraction of the output probabilities
+is of the order $2^{-n}$. This follows from the Paley--Zygmund inequality,
+which states that a non-negative random variable $X$ exceeds a fraction
+$\lambda$ of its mean with a probability of at least
+$(1-\lambda)^2\,\E[X]^2/\E[X^2]$. For $X=2^np_0(x)$, with $x$ uniform and
+$p_0$ the output distribution of the drawn circuit, the mean is one and the
+second moment is $\bar Z_0$, so that
+$\Prob_{U,x}[p_0(x)\ge\lambda2^{-n}]\ge(1-\lambda)^2/(2+o(1))$ for
+$0<\lambda<1$.
 
 We derive the limits for $\gamma\ne2$ below. The value at $\gamma=2$ rests on
 the leading term of $g_p(m)$. Only $k=O(1)$ and $m-k=O(1)$ contribute, with
 $\binom mk(1-p)^{k(m-k)}\approx(m(1-p)^m)^k/k!$, so that
-$\alpha\approx2e^{w}$ with $w=\tfrac n2(1-\tfrac p2)^{n-1}$, the ensemble
+$\bar Z_0\approx2e^{w}$ with $w=\tfrac n2(1-\tfrac p2)^{n-1}$, the ensemble
 mean of $\sum_jc_j^2$. The excess over the Porter--Thomas value is thus set
 by the visibilities, and $\gamma=2$ is where $w\to\tfrac12$. At $n=8192$
-the formula gives $\alpha=3.296$ for $\gamma=2$ against $2\sqrt e=3.297$,
+the formula gives $\bar Z_0=3.296$ for $\gamma=2$ against $2\sqrt e=3.297$,
 and $2.107$ for $\gamma=2.5$ equal to $2e^{w}$ to the digits shown.
 %
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/figA_sparse.pdf}
   \caption{\textbf{The sparse family anticoncentrates while every qubit stays
-  visible.} (a) Ensemble mean $\alpha(n,p)$ of the collision ratio of
+  visible.} (a) Ensemble mean $\bar Z_0(n,p)$ of the collision ratio of
   $\Fsp(n,\gamma\ln n/n)$ from \cref{eq:fourth}, for four values of
   $\gamma$. Dotted line: Porter--Thomas value $2$. The shaded band marks the
   sizes of panel (b). (b) The same curves on a linear scale with circuits
@@ -3696,7 +3701,7 @@ once
   \label{eq:sepsamples}
 \end{equation}
 %
-Since $\E_U\sum_j1/|c_j|\approx\sqrt2\,n^{1+0.414\gamma}$, this is
+Since $\E_U\big[\sum_j1/|c_j|\big]\approx\sqrt2\,n^{1+0.414\gamma}$, this is
 $M=\tilde O(n^{2+0.83\gamma}\tau^{-2})$ with high probability over $\hat U$.
 
 (2) \emph{Transfer.} $\TV(p_q,p_0)\le\sum_jq_j\le\delta$, so a classical
@@ -3729,60 +3734,124 @@ the certificate of \cref{eq:hoeffding,eq:tv}.
 \subsection{Derivations}
 
 \paragraph{Derivation of \cref{eq:fourth}.}
-Write $\bra{\mathbf 0}\hat U\ket{\mathbf 0}=2^{-n}\sum_{s\in\{\pm1\}^n}e^{\ii\Phi(s)}$ with
-$\Phi(s)=\sum_e\theta_es_as_b+\sum_j\varphi_js_j$, so that
-$|\bra{\mathbf 0}\hat U\ket{\mathbf 0}|^4=2^{-4n}\sum_{s^1,\dots,s^4}e^{\ii[\Phi(s^1)-\Phi(s^2)+\Phi(s^3)-\Phi(s^4)]}$,
-and average over the independent angles. Vertex $j$ contributes
-$\E_\varphi e^{\ii\varphi\tau_j}$ with $\tau_j=s^1_j-s^2_j+s^3_j-s^4_j$,
-which is $1$ if $\tau_j=0$ and $0$ otherwise. Six configurations per
-vertex survive, the two \emph{aligned} ones $s^1_j=s^2_j=s^3_j=s^4_j$ and
-the four \emph{mixed} ones $s^3_j=-s^1_j=:-u_j$, $s^4_j=-s^2_j=:-v_j$. After
-the average over the sign of its angle, a pair $(a,b)$ contributes
-$1-p+p\cos(\pi\sigma_{ab}/8)$ with
-$\sigma_{ab}=\sum_r(-1)^{r+1}s^r_as^r_b$. If $a$ or $b$ is aligned then
-$\sigma_{ab}=0$ and the factor is $1$. If both are mixed,
-$\sigma_{ab}=2(u_au_b-v_av_b)$, which is $0$ when $w_a=w_b$ and $\pm4$ when
-$w_a\ne w_b$, where $w_j:=u_jv_j$. The factor is then $1$ or $1-p$. The
-aligned vertices give $2^{n-m}$, and a mixed set of size $m$ gives $2^m$
-(the free $u$) times
-$\sum_{w\in\{\pm1\}^m}(1-p)^{\#\{a<b:\,w_a\ne w_b\}}=g_p(m)$. Hence
-$\E|\bra{\mathbf 0}\hat U\ket{\mathbf 0}|^4=2^{-3n}\sum_m\binom nmg_p(m)$, and by hiding
-$\E_U[Z_0]=2^{2n}\E|\bra{\mathbf 0}\hat U\ket{\mathbf 0}|^4$.
+We write the amplitude as a sum over the configurations of $n$ classical
+spins $s_j=\pm1$,
+%
+\begin{equation}
+  \begin{aligned}
+  \bra{\mathbf 0}\hat U\ket{\mathbf 0}&=2^{-n}\sum_{s}e^{\ii\Phi(s)},\\
+  \Phi(s)&=\sum_{(a,b)\in E}\theta_{ab}s_as_b+\sum_j\varphi_js_j .
+  \end{aligned}
+\end{equation}
+%
+Its fourth power contains four copies $s^1,\dots,s^4$ of the spins, two
+from the amplitude and two from its complex conjugate,
+%
+\begin{equation}
+  |\bra{\mathbf 0}\hat U\ket{\mathbf 0}|^4=2^{-4n}\sum_{s^1,\dots,s^4}
+  e^{\ii[\Phi(s^1)-\Phi(s^2)+\Phi(s^3)-\Phi(s^4)]} .
+\end{equation}
+%
+The angles are independent, so we average this expression vertex by vertex
+and pair by pair.
+
+\emph{Vertices.} The phase of vertex $j$ enters as
+$e^{\ii\varphi_j\tau_j}$ with $\tau_j=s^1_j-s^2_j+s^3_j-s^4_j$. The average
+over the four values of $\varphi_j$ is one if $\tau_j=0$ and zero
+otherwise. Six of the sixteen configurations of a vertex have $\tau_j=0$.
+In two of them the four copies agree, $s^1_j=s^2_j=s^3_j=s^4_j$, and we
+call the vertex \emph{aligned}. In the other four, $s^3_j=-s^1_j$ and
+$s^4_j=-s^2_j$, and we call the vertex \emph{mixed}, with the two free
+signs $u_j=s^1_j$ and $v_j=s^2_j$.
+
+\emph{Pairs.} A pair $(a,b)$ is an edge with probability $p$, and its
+angle is then $\pm\pi/8$ with equal probability. It enters as
+$e^{\ii\theta_{ab}\sigma_{ab}}$ with
+$\sigma_{ab}=s^1_as^1_b-s^2_as^2_b+s^3_as^3_b-s^4_as^4_b$, and its average is
+%
+\begin{equation}
+  1-p+p\cos(\pi\sigma_{ab}/8) .
+\end{equation}
+%
+If $a$ or $b$ is aligned, then $\sigma_{ab}=0$ and the factor is one. If
+both are mixed, $\sigma_{ab}=2(u_au_b-v_av_b)$. With $w_j=u_jv_j$ this is
+zero for $w_a=w_b$ and $\pm4$ for $w_a\ne w_b$, and the factor is one in
+the first case and $1-p$ in the second.
+
+\emph{Counting.} Let $m$ of the $n$ vertices be mixed, which happens for
+$\binom nm$ choices. The aligned vertices contribute $2^{n-m}$
+configurations. The mixed vertices contribute $2^m$ choices of the signs
+$u_j$ and a sum over the signs $w_j$, in which every pair with
+$w_a\ne w_b$ gives a factor $1-p$. A configuration with $k$ negative signs
+$w_j$ has $k(m-k)$ such pairs, so the sum is $g_p(m)$ of \cref{eq:fourth}.
+Together,
+%
+\begin{equation}
+  \E_U\big[|\bra{\mathbf 0}\hat U\ket{\mathbf 0}|^4\big]
+  =2^{-3n}\sum_{m=0}^n\binom nm\,g_p(m) .
+\end{equation}
+%
+By hiding, every output string has the same fourth moment, so
+$\E_U[Z_0]=2^{2n}\,\E_U[|\bra{\mathbf 0}\hat U\ket{\mathbf 0}|^4]
+=2^{-n}\sum_m\binom nmg_p(m)$, which is \cref{eq:fourth}.
 
 \paragraph{Derivation of \cref{eq:threshold} for $\gamma\ne2$.}
-The terms $k=0$ and $k=m$ of $g_p(m)$ are $1$, so $g_p(m)\ge2$ for $m\ge1$
-and $\alpha\ge2-2^{-n}$. For $\gamma<2$ keep only $k=1$:
-$\alpha\ge\E_m\,m(1-p)^{m-1}=\tfrac n2(1-\tfrac p2)^{n-1}\approx\tfrac12n^{1-\gamma/2}\to\infty$.
-For $\gamma>2$ fix $\eps\in(0,1-2/\gamma)$. By the symmetry
-$k\leftrightarrow m-k$,
-$g_p(m)\le2\sum_{k\le m/2}\binom mk(1-p)^{k(m-k)}$. For $k\le\eps m$ we have
-$m-k\ge(1-\eps)m$ and $\binom mk\le m^k/k!$, so that part of the sum is at
-most $\exp(a_m)$ with $a_m=m(1-p)^{(1-\eps)m}$. For $\eps m<k\le m/2$ (an empty range if $\eps>\tfrac12$) we have $k(m-k)\ge\eps m^2/2$, and the binomial coefficients sum to at most $2^m$, so that part is at most $b_m=2^me^{-p\eps m^2/2}$. Taking $\eps=\tfrac12$ in the first bound alone
-gives $g_p(m)\le2\exp(m(1-p)^{m/2})$ for every $m$, whose exponent is at
-most $\max_xx\,n^{-\gamma x/(2n)}=2n/(e\gamma\ln n)=o(n)$. Now average
-$g_p(m)-2\le2(e^{a_m}-1)+2b_m$ over $m\sim\mathrm{Bin}(n,\tfrac12)$. For
-$m<n/4$ the last bound against $\Prob[m<n/4]\le2^{-0.189n}$ gives a
-vanishing contribution. For $|m-n/2|\le n^{3/4}$ both $a_m$ and $b_m$ are
-$o(1)$ uniformly, because
-$a_m\le\tfrac n2n^{-(1-\eps)\gamma/2}(1+o(1))$ with $(1-\eps)\gamma>2$, and
-$b_m\le\exp(m(\ln2-\eps\gamma\ln n/8))$. For $n/4\le m<n/2-n^{3/4}$ we have
-$a_m\le\sqrt n/2$ and $b_m=o(1)$, while
+\emph{Lower bounds.} The terms $k=0$ and $k=m$ of $g_p(m)$ equal one, so
+$g_p(m)\ge2$ for $m\ge1$ and $\bar Z_0\ge2-2^{-n}$. For $\gamma<2$ we
+keep the term $k=1$ only,
+%
+\begin{equation}
+  \bar Z_0\ge\E_m\big[m(1-p)^{m-1}\big]=\frac n2\Big(1-\frac p2\Big)^{n-1}
+  \approx\frac12\,n^{1-\gamma/2} ,
+\end{equation}
+%
+which diverges.
+
+\emph{Bound on $g_p(m)$ for $\gamma>2$.} We fix $\eps\in(0,1-2/\gamma)$.
+The terms of $g_p(m)$ are symmetric under $k\leftrightarrow m-k$, so
+$g_p(m)\le2\sum_{k\le m/2}\binom mk(1-p)^{k(m-k)}$, and we split this sum
+at $k=\eps m$. For $k\le\eps m$ we use $m-k\ge(1-\eps)m$ and
+$\binom mk\le m^k/k!$, and this part is at most $e^{a_m}$ with
+$a_m=m(1-p)^{(1-\eps)m}$. For $\eps m<k\le m/2$ we use
+$k(m-k)\ge\eps m^2/2$ and the fact that the binomial coefficients sum to at
+most $2^m$, and this part is at most $b_m=2^me^{-p\eps m^2/2}$. The term
+$k=0$ equals one, so
+%
+\begin{equation}
+  g_p(m)-2\le2\,(e^{a_m}-1)+2\,b_m .
+  \label{eq:gbound}
+\end{equation}
+%
+The first bound with $\eps=\tfrac12$ covers the whole sum and gives the
+cruder estimate $g_p(m)\le2\exp[m(1-p)^{m/2}]$ for every $m$. Its exponent
+is at most $\max_xx\,n^{-\gamma x/(2n)}=2n/(e\gamma\ln n)$, which grows
+more slowly than $n$.
+
+\emph{Average over $m$.} The binomial variable $m$ concentrates at $n/2$,
+and we treat four ranges. (i) For $|m-n/2|\le n^{3/4}$ both terms of
+\cref{eq:gbound} vanish uniformly, because
+$a_m\le\tfrac n2\,n^{-(1-\eps)\gamma/2}(1+o(1))$ with $(1-\eps)\gamma>2$
+and $b_m\le\exp[m(\ln2-\eps\gamma\ln n/8)]$. (ii) For $m<n/4$ we use the
+cruder estimate. Its exponent grows more slowly than $n$, while
+$\Prob[m<n/4]\le2^{-0.189n}$, so the contribution vanishes. (iii) For
+$n/4\le m<n/2-n^{3/4}$ we have $a_m\le\sqrt n/2$ and $b_m=o(1)$, while
 $\Prob[m<n/2-n^{3/4}]\le e^{-2\sqrt n}$, so this range contributes $o(1)$.
-For $m>n/2+n^{3/4}$ both $a_m$ and $b_m$ are smaller than inside the
-window. Hence $\alpha\le2+o(1)$.
+(iv) For $m>n/2+n^{3/4}$ both $a_m$ and $b_m$ are smaller than in range
+(i). Hence $\bar Z_0\le2+o(1)$.
 
 \paragraph{Derivation of the three steps.}
 (1) \Cref{eq:hoeffding} bounds every $|\qt_j-q_j|$ by
 $\sqrt{2\ln(2n/\delta')/M}/(2|c_j|)$, and the upper bound of \cref{eq:tv}
-sums these errors. For $d\sim\mathrm{Bin}(n-1,p)$,
-$\E\,2^{d/2}=(1+p(\sqrt2-1))^{n-1}$, hence
-$\E_U\sum_j2^{(d_j+1)/2}\approx\sqrt2\,n^{1+0.414\gamma}$, and Markov's
+sums these errors. The degree of a vertex is binomial,
+$d\sim\mathrm{Bin}(n-1,p)$, for which
+$\E[2^{d/2}]=(1+p(\sqrt2-1))^{n-1}$. Hence
+$\E_U\big[\sum_j2^{(d_j+1)/2}\big]\approx\sqrt2\,n^{1+0.414\gamma}$, and Markov's
 inequality gives the statement with high probability. (2) is the upper
 bound of \cref{eq:tv} with $q^\star=0$. (3) follows
 Refs.~\cite{bms16,bms}. A sampler with $\ell_1$ error $1/192$, combined
 with approximate counting in $\mathrm{FBPP}^{\mathrm{NP}}$, estimates
 $p_0(x)$ to within $2^{-n}/8$, up to a relative error $o(1)$, for all but a
-fraction $1/24$ of the strings $x$. By the Paley--Zygmund bound with
+fraction $1/24$ of the strings $x$. By the Paley--Zygmund inequality with
 $\lambda=\tfrac12$, $p_0(x)\ge2^{-n}/2$ with probability at least $1/8-o(1)$
 over $\hat U$ and $x$, and the estimate then has relative error
 $1/4+o(1)$. Hiding maps the pair $(\hat U,x)$ to a circuit with the law of
@@ -3802,7 +3871,10 @@ entanglers, for which no single-qubit average depends on the spectrum
 (\cref{app:clifford}). We show that the flag qubits which Ref.~\cite{rw}
 adds to protect the hardness of sampling also carry the spectrum, at
 visibility one, so the occupations of all qubits and flags follow from
-samples in closed form. The scenario is auxiliary: the hardness is that of Ref.~\cite{rw}, whose assumptions we state below.
+samples in closed form.
+We treat this scenario as an extension of the method. The hardness of
+sampling is the result of Ref.~\cite{rw}, and we state its assumptions
+below.
 
 \subsection{Model with flags}
 Let $\hat U_L=H^{\otimes n_L}D_LH^{\otimes n_L}$ be a logical circuit on
@@ -3810,10 +3882,10 @@ $n_L$ qubits. Each logical qubit $a$ receives a block $B_a$ of $b$ physical
 qubits, the qubit itself and $b-1$ flags, such that $n=bn_L$. Let $F$ be
 the layer of CNOT gates from each qubit to its flags. The circuit
 of~\cite{rw} is $C=(\hat U_L\otimes I)F$, and the model is the thermal
-state $\hat\varrho=Ce^{-\beta\hat H_0}C^\dagger/Z$ of the dressed
+state $\hat\varrho=Ce^{-\beta\hat H_0}C^\dagger/\mathcal{Z}$ of the dressed
 Hamiltonian $C\hat H_0C^\dagger$, with $\hat H_0=\sum_jE_j\hat n_j$ on all
 $n$ qubits. Its parameters are the $n$ occupations $q_j$, one for every
-qubit and every flag. Reference~\cite{rw} considers equal energies, and we
+qubit and every flag. Ref.~\cite{rw} considers equal energies, and we
 allow them to differ.
 
 The same state has the form of \cref{eq:U} with phases of higher weight.
@@ -3936,13 +4008,9 @@ add no hardness result of our own.
 Both statements concern the same distribution $p_q$ of all physical bits,
 including the flags, and the decoding appears only in the argument. A quantum
 device that prepares input bits with the learned occupations and runs $C$
-generates new samples of the thermal state, and the sampling statement applies to the
-learned model as well. Without the flags these states cannot be learned
-from local statistics. The circuits of~\cite{hangleiterac} entangle
-neighbors with CZ gates, and by \cref{eq:evencut} every bulk parity of
-bounded size keeps its uniform value for every spectrum. Blocks of four
-also test the assumption of independent flips, which requires
-$m_{ij}m_{kl}=m_{ik}m_{jl}$.
+generates new samples of the thermal state, and the sampling statement applies to the learned model as well. Without the flags these states cannot be learned from local statistics, because the circuits
+of~\cite{hangleiterac} entangle neighbors with CZ gates and
+\cref{eq:evencut} applies.
 
 \subsection{Numerical example}
 We tested the learning on the gate content of the lattice family
@@ -3982,17 +4050,19 @@ $60$ & $0.05$--$0.20$ & $10^5$ & $0.0012$ & $0.004$\\
 \end{table}
 %
 
-With four qubits per block and $10^5$ samples, the statistic
-$\mt_{ij}\mt_{kl}-\mt_{ik}\mt_{jl}$ averages to zero within its error
+Blocks of four qubits also test the assumption of independent flips, which
+requires $m_{ij}m_{kl}=m_{ik}m_{jl}$ within a block. At $10^5$ samples the
+statistic $\mt_{ij}\mt_{kl}-\mt_{ik}\mt_{jl}$ averages to zero within its error
 for independent flips, and to $0.007$, more than ten standard errors, when
 two qubits of each block flip together with probability $0.003$. We
 verified \cref{eq:fanout,eq:checkparity,eq:pairformula} to machine precision
 on $50$ exact circuits of $12$ to $20$ qubits.
 
 \subsection{Error detection and lattice layout}\label{sec:flagbonus}
-The same parities also allow error detection. This is not needed above, and it
-changes what is generated, as the cleaned samples follow the logical
-circuit at a lower temperature. Keeping only the samples that satisfy every
+The same parities also allow error detection, which the learning above
+does not use. Detection changes the generated distribution, since the kept
+samples follow the logical circuit at a lower temperature.
+Keeping only the samples that satisfy every
 check leaves one residual occupation per block,
 %
 \begin{equation}
@@ -4006,7 +4076,7 @@ $1.5\times10^{-4}$. This restores the cost of the classical samplers that
 exploit noise. For $58$ logical circuits of $8$ to $20$ qubits on random
 $4$-regular graphs, the logarithm of the number of Fourier coefficients that a truncation sampler needs (\cref{sec:sampling}) grows by $0.84$ bits per qubit at
 $q=0.05$ and by $0.37$ at $q=0.10$ without flags, and by $0.97$ to $0.98$
-for the kept samples, as for the circuit without noise. Detection discards samples. With two qubits per block on $100$ physical qubits it is
+for the kept samples, as for the circuit without noise. Detection discards samples, and with two qubits per block on $100$ physical qubits the kept fraction is
 $13\%$, $0.7\%$, and $0.005\%$ at $q=0.02$, $0.05$, and $0.10$, so
 detection is a tool for present sizes, while the majority vote of
 \cref{sec:flaglearn} keeps every sample.
@@ -4017,14 +4087,15 @@ $40$ such lattices of $18$ and $20$ physical qubits the occupation of
 every pair is learned to about $0.001$ from $10^4$ samples at every
 logical angle from $\pi/8$ to $\pi/4$.
 
-The flags see flips at the input and at the readout, and not gate errors.
-In a Pauli-error simulation of a logical brick lattice of $50$ pairs on
-$10\times10$ qubits, with depolarizing rates scaled to the flip rate
-measured in \cref{sec:designed}, the checks lower the fraction of samples
-with a readout flip from $38\%$ to $0.5\%$, while the fraction with a flip
-from a two-qubit gate error rises from $24\%$ to $29\%$ because of the
-added gates. On a device the scenario of this section therefore needs
-gate errors well below the thermal occupations~\cite{rwl}.
+The checks detect flips at the input and at the readout but not the
+errors of the gates, and the flags add gates. In a Pauli-error simulation
+of a logical brick lattice of $50$ pairs on $10\times10$ qubits, with
+depolarizing rates scaled to the flip rate measured in \cref{sec:designed},
+the checks lower the fraction of samples with a readout flip from $38\%$
+to $0.5\%$, while the fraction with a flip from a two-qubit gate error
+rises from $24\%$ to $29\%$. On a device, detection therefore pays off
+only if the gate errors are well below the thermal
+occupations~\cite{rwl}.
 
 % ============================================================================
 % SM S6: Molecular register
@@ -4048,12 +4119,12 @@ cancels the offsets $\omega_j$, and a second $\pi/2$ pulse implement
   \label{eq:molseq}
 \end{equation}
 %
-the circuit of \cref{eq:U} with edge angles $\theta_{jk}=g_{jk}t$ and no
-vertex phases. The initial state is the product
+the circuit of \cref{eq:U} with edge angles $\theta_{jk}=-g_{jk}t$ and no
+vertex phases; the sign of the angles does not change the output probabilities. The initial state is the product
 $\bigotimes_j\tfrac12(I+r_jZ_j)$, and \cref{eq:factor} holds at each time,
 %
 \begin{equation}
-  m_j(t)=r_j\prod_{k\sim j}\cos(2g_{jk}t),\qquad
+  m_j(t)=r_j\prod_{k\sim j}\cos(2g_{jk}t),\quad
   \frac{m_{jk}(t)}{m_j(t)m_k(t)}=\frac1{\cos^2(2g_{jk}t)} ,
   \label{eq:molfactor}
 \end{equation}
@@ -4074,19 +4145,22 @@ averages $\mt_j(t_\ell)$ and minimize
 %
 with $c_j(t;g)=\prod_{k\sim j}\cos(2g_{jk}t)$. The polarizations enter
 linearly and are eliminated in closed form, which leaves a problem in the
-$|E|$ couplings. With these weights $\mathcal L$ is a chi-square statistic,
-close to one per data point at the true parameters, so a larger value flags
-a wrong minimum. The landscape in $g$ has many minima, and we refine
+$|E|$ couplings.
+The weight $M_\ell$ is the inverse of the sampling variance of an average,
+so each term of $\mathcal L$ is a squared deviation in units of its
+statistical error. At the true parameters the loss is therefore close to
+one per data point, and a much larger value signals a wrong minimum.
+The loss has many minima in $g$, and we refine
 several starting points with L-BFGS-B. On a tree, one start determines the
 couplings from the leaves inward, each by a one-dimensional grid fit of one
 spin's curve with the known cosine factors divided out. A second start
 reads each edge from the pair ratio of \cref{eq:molfactor}, and random
-starts are added until the chi-square is acceptable. The pair averages do
+starts are added until the loss per data point is close to one. The pair averages do
 not enter the loss. The Jacobian of the predicted averages gives the
 Cram\'er--Rao bounds, and a parametric bootstrap with $50$ refits gives
 intervals.
 
-\Cref{eq:molfactor} fixes what can be learned. At short times $c_j\to1$, so
+From \cref{eq:molfactor} we read off what the data determine. At short times $c_j\to1$, so
 the averages at a short time give the polarizations with a standard error
 of $M_\ell^{-1/2}$, whether or not the couplings are known. The sensitivity
 of $m_j$ to $g_{jk}$ is proportional to $r_j$, so a coupling is learned
@@ -4124,6 +4198,16 @@ three blocks of six spins.
   \label{fig:molecular}
 \end{figure}
 %
+\paragraph{Twelve spins.}
+\Cref{fig:molecular} shows one register at scale $0.3$ and $M=10^6$. All
+twelve polarizations are recovered to within $0.003$
+[\cref{fig:molecular}(b)], including seven between $0.006$ and $0.018$. The
+couplings are within $g_0/24\approx0.04g_0$ except on two edges whose ends
+are both weakly polarized [\cref{fig:molecular}(c)], and these carry
+correspondingly wide intervals. Over the three registers, $91\%$ of the
+couplings are within this tolerance and $97\%$ within three Cram\'er--Rao
+errors. At scale $0.1$ this accuracy needs $10^7$ samples.
+
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/figA_shots.pdf}
@@ -4132,14 +4216,33 @@ three blocks of six spins.
   and the true distribution over the three withheld times, against the
   total number of samples, for three polarization scales. Solid: equal
   split over the times. Dashed, open markers: half of the samples at the
-  shortest time. (b) Root-mean-square coupling error.
-  Dotted: Cram\'er--Rao bound for the equal split. (c) Error of the
+  shortest time. (b) Root-mean-square coupling error. Dotted:
+  Cram\'er--Rao bound for the equal split at each scale, the smallest
+  error that an unbiased fit can reach on average. At $10^5$ samples the
+  errors lie above it because some fits end in a wrong minimum, and from
+  $10^6$ samples they follow it within the scatter of three registers. (c) Error of the
   predicted pair averages at the withheld time $g_0t=0.68$ (equal split).
   Dotted: standard error of a direct measurement with the samples of one
-  time.}
+  time, shown for comparison and not a bound.}
   \label{fig:molecular_shots}
 \end{figure*}
 %
+\Cref{fig:molecular_shots} gives the dependence on the number of samples.
+The error of the polarizations falls as $M^{-1/2}$ and is the same at every
+scale, $0.0015$ in the root mean square at $M=10^6$. The coupling error
+follows the Cram\'er--Rao bound once the budget resolves the slow edges
+[\cref{fig:molecular_shots}(b)]. From $10^6$ samples and at scales $1$ and
+$0.3$ the $95\%$ bootstrap intervals cover the truth in $83$ to $97\%$ of
+the cases. Placing half of the samples at the shortest time improves the
+polarizations slightly and costs accuracy in the couplings. At the withheld times the fitted distribution is within a total
+variation distance (TVD) of $0.001$ to $0.004$ of the truth at scale $0.3$
+and $M=10^6$, where the uniform distribution is at $0.026$ to $0.038$
+[\cref{fig:molecular_shots}(a)]. At scale $0.1$ the truth is only $0.010$
+from uniform, and at $10^5$ samples the fit is no closer than that. At
+scales $1$ and $0.3$ a pair average at a withheld time is predicted $8$ to
+$36$ times more accurately than a direct measurement with the samples of
+one time would give [\cref{fig:molecular_shots}(c)].
+
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/figA_tree60.pdf}
@@ -4153,32 +4256,6 @@ three blocks of six spins.
   \label{fig:molecular_tree60}
 \end{figure*}
 %
-\paragraph{Twelve spins.}
-\Cref{fig:molecular} shows one register at scale $0.3$ and $M=10^6$. All
-twelve polarizations are recovered to within $0.003$
-[\cref{fig:molecular}(b)], including seven between $0.006$ and $0.018$. The
-couplings are within $g_0/24\approx0.04g_0$ except on two edges whose ends
-are both weakly polarized [\cref{fig:molecular}(c)], and these carry
-correspondingly wide intervals. Over the three registers, $91\%$ of the
-couplings are within this tolerance and $97\%$ within three Cram\'er--Rao
-errors. At scale $0.1$ this accuracy needs $10^7$ samples.
-
-\Cref{fig:molecular_shots} gives the dependence on the number of samples.
-The error of the polarizations falls as $M^{-1/2}$ and is the same at every
-scale, $0.0015$ in the root mean square at $M=10^6$. The coupling error
-follows the Cram\'er--Rao bound once the budget resolves the slow edges
-[\cref{fig:molecular_shots}(b)]. From $10^6$ samples and at scales $1$ and
-$0.3$ the $95\%$ bootstrap intervals cover the truth in $83$ to $97\%$ of
-the cases. Half of the samples at the shortest time improve the
-polarizations slightly and cost accuracy in the couplings. At the withheld times the fitted distribution is within a total
-variation distance (TVD) of $0.001$ to $0.004$ of the truth at scale $0.3$
-and $M=10^6$, where the uniform distribution is at $0.026$ to $0.038$
-[\cref{fig:molecular_shots}(a)]. At scale $0.1$ the truth is only $0.010$
-from uniform, and at $10^5$ samples the fit is no closer than that. At
-scales $1$ and $0.3$ a pair average at a withheld time is predicted $8$ to
-$36$ times more accurately than a direct measurement with the samples of
-one time would give [\cref{fig:molecular_shots}(c)].
-
 \paragraph{Sixty spins.}
 At $n=60$ and $M=10^7$ the same fit recovers all polarizations to within
 $0.001$ [\cref{fig:molecular_tree60}(b)] and all $59$ couplings to within
@@ -4198,6 +4275,8 @@ classical computer, and other graphs fall under \cref{sec:sampling}. The
 simulation is ideal, without decoherence, pulse errors or residual offsets.
 
 \subsection{Registers with loops}\label{sec:loops}
+
+%
 The first relation of \cref{eq:molfactor} holds on any graph, but the start
 from the leaves needs a tree. On a graph with loops, the curve of spin $j$
 alone fixes the set of its couplings without their assignment to edges. We
@@ -4206,19 +4285,7 @@ the edges by minimizing the mismatch between the two ends of every edge,
 and start the joint fit from this assignment. On a ring of four spins \cref{eq:molfactor} agrees with the enumerated distribution to $10^{-12}$, and the fit
 recovers the couplings from exact averages to $10^{-4}g_0$.
 %
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\columnwidth]{figures/fig6_register.pdf}
-  \caption{\textbf{Reading a spin register from bitstrings.} (a) A
-  $4\times4$ register of nuclear spins and the pulse sequence. Line width
-  shows the coupling and color the initial polarization of each spin.
-  (b) Couplings between spins $j$ and $j'$. Upper triangle: true values,
-  with the area of each square proportional to the coupling. Lower triangle:
-  recovered values, colored by their error. (c) Single-spin averages
-  $m_j(t)$ for a corner, an edge, and a bulk spin against $g_0t$. Filled
-  markers: times used in the fit. Open markers: times withheld. Curves: fit.}
-  \label{fig:register}
-\end{figure}
+
 %
 
 \Cref{fig:register}(a) shows a $4\times4$ lattice with couplings drawn from
@@ -4226,7 +4293,7 @@ $[0.25,1]\,g_0$ and polarizations from $[0.05,0.30]$. We sample
 $2.5\times10^5$ strings at each of $40$ times between $g_0t=0.11$ and
 $4.5$, fit $30$ of them and withhold ten. The fit recovers all $24$
 couplings to within $0.004g_0$ [\cref{fig:register}(b)] and all
-polarizations to within $0.002$, with a chi-square of $0.9$ per data point,
+polarizations to within $0.002$, with a loss of $0.9$ per data point,
 and follows the single-spin curves through the withheld times
 [\cref{fig:register}(c)]. From random starting points the same fit does not
 converge on this lattice. This is one instance, and the assignment can
@@ -4249,6 +4316,20 @@ under processor noise.
 % SM S7: Processor runs, simulations and further data
 % ============================================================================
 \section{Processor runs: simulations and further data}\label{sm:hardware}
+\begin{figure}[b]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig6_register.pdf}
+  \caption{\textbf{Reading a spin register from bitstrings.} (a) A
+  $4\times4$ register of nuclear spins and the pulse sequence. Line width
+  shows the coupling and color the initial polarization of each spin.
+  (b) Couplings between spins $j$ and $j'$. Upper triangle: true values,
+  with the area of each square proportional to the coupling. Lower triangle:
+  recovered values, colored by their error. (c) Single-spin averages
+  $m_j(t)$ for a corner, an edge, and a bulk spin against $g_0t$. Filled
+  markers: times used in the fit. Open markers: times withheld. Curves: fit.}
+  \label{fig:register}
+\end{figure}
+%
 This section supplements \cref{sec:deploy}, whose notation, processors and
 protocol it uses. It contains the test of compensated generation on a noisy
 simulator, the rehearsal of the workflow on processor noise models, the thermometry data that the appendix cites without showing them, and the
@@ -4256,23 +4337,25 @@ routed runs that the appendix summarizes. \Cref{tab:runs} lists the
 processor runs that enter the paper.
 %
 \begin{table*}[t]
-\caption{Processor runs reported in this work. P: \texttt{ibm\_phoenix}.
+\caption{Processor (proc.) runs reported in this work. P: \texttt{ibm\_phoenix}.
 C: \texttt{ibm\_chicago}. CZ: controlled-$Z$ gates of the compiled circuit.
-The quoted results are without error mitigation.}
+Data: folder in \texttt{hardware\_runs/results/} of the
+repository~\cite{repo}, given by its leading name. The quoted results are
+without error mitigation.}
 \label{tab:runs}
 \centering\footnotesize
-\begin{tabularx}{\textwidth}{@{}llrrXl@{}}
+\begin{tabularx}{\textwidth}{@{}lrrXll@{}}
 \toprule
-Date (2026) & Proc. & Qubits & CZ & Run and result & Section \\
+Proc. & Qubits & CZ & Run and result & Section & Data \\
 \midrule
-25 Nov & P & $102$ & $318$ & Lattice of $159$ couplers, $\theta=\pi/16$. Target spectrum encoded and learned back: all $102$ occupations inside their intervals, rms error $0.004$ & \ref{sec:device} \\
-26--27 Nov & P, C & $16$--$36$ & $46$--$430$ & Random regular graphs of degree three to five, routed with SWAP gates. The closed form holds; the device occupation grows with the compiled circuit, from $0.03$--$0.11$ at $16$ qubits to $0.19$--$0.24$ at $36$ & \ref{sec:routed} \\
-28 Nov & C & $100$ & $286$ & Designed graph of $143$ couplers, disordered angles. Spectrum learned back: $98$ of $100$ inside their intervals & \ref{sec:designed} \\
-4 Dec & C & $100$ & $286$ & Same graph, $19$ evolution times through zeros and revivals: one occupation per qubit fits all times & \ref{sec:thermoruns} \\
-4 Dec & C & $100$ & $286$ & Prepared occupations up to $5/16$ read with gates on and with no gates: correlation $0.986$, no offset & \ref{sec:thermoruns} \\
-5 Dec & C & $100$ & $306$ & Graph T of $153$ couplers, two sweeps of a uniform angle: all qubits visible, $142$ couplings learned within $10\%$ & \ref{sec:thermoruns} \\
-5 Dec & C & $100$ & $306$ & Couplings between $0.024\pi$ and $0.158\pi$: learned values correlate at $0.976$ with the programmed ones & \ref{sec:thermoruns} \\
-5 Dec & C & $100$ & $306$ & Prepared occupations $1/64$ to $3/64$ at $\theta=\pi/8$, $5\times10^5$ shots per qubit: resolved in the mean, $0.010$ per qubit & \ref{sec:thermoruns} \\
+P & $102$ & $318$ & Lattice of $159$ couplers, $\theta=\pi/16$. Target spectrum encoded and learned back: all $102$ occupations inside their intervals, rms error $0.004$ & \ref{sec:device} & \texttt{batch9} \\
+P, C & $16$--$36$ & $46$--$430$ & Random regular graphs of degree three to five, routed with SWAP gates. The closed form holds: the device occupation grows with the compiled circuit, from $0.03$--$0.11$ at $16$ qubits to $0.19$--$0.24$ at $36$ & \ref{sec:routed} & \texttt{batch11}--\texttt{25} \\
+C & $100$ & $286$ & Designed graph of $143$ couplers, disordered angles. Spectrum learned back: $98$ of $100$ inside their intervals & \ref{sec:designed} & \texttt{batch28} \\
+C & $100$ & $286$ & Same graph, $19$ evolution times through zeros and revivals: one occupation per qubit fits all times & \ref{sec:thermoruns} & \texttt{batch29} \\
+C & $100$ & $286$ & Prepared occupations up to $5/16$ read with gates on and with no gates: correlation $0.986$, no offset & \ref{sec:thermoruns} & \texttt{batch29} \\
+C & $100$ & $306$ & Graph T of $153$ couplers, two sweeps of a uniform angle: all qubits visible, $142$ couplings learned within $10\%$ & \ref{sec:thermoruns} & \texttt{batch31}, TU \\
+C & $100$ & $306$ & Couplings between $0.024\pi$ and $0.158\pi$: learned values correlate at $0.976$ with the programmed ones & \ref{sec:thermoruns} & \texttt{batch31}, TH \\
+C & $100$ & $306$ & Prepared occupations $1/64$ to $3/64$ at $\theta=\pi/8$, $5\times10^5$ shots per qubit: resolved in the mean, $0.010$ per qubit & \ref{sec:thermoruns} & \texttt{batch31}, TU \\
 \bottomrule
 \end{tabularx}
 \end{table*}
@@ -4282,8 +4365,8 @@ Date (2026) & Proc. & Qubits & CZ & Run and result & Section \\
 We tested the compensation of \cref{eq:compensate} on a $3\times3$ lattice, trained on $2\times10^5$
 synthetic samples to an exact total variation distance (TVD) of $0.004$ and
 deployed on a noisy simulator with $4\times10^5$ shots
-[\cref{fig:deployment}, left]. The empirical TVD between the device output
-and the learned model is compared with the sampling floor of $0.014$, the
+[\cref{fig:deployment}, left]. We compare the empirical TVD between the device output
+and the learned model with the sampling floor of $0.014$, the
 distance of an exact model from its own samples. With preparation and
 readout flips only, direct deployment gives $0.027$ and compensated
 deployment $0.013$, at the floor [\cref{fig:deployment}(a)], and the
@@ -4325,6 +4408,23 @@ Repeating the selection gives other patches with $D_2$ between $0.03$ and
 $0.06$, and in four of five repetitions the TVD is within $0.003$ of the
 floor. The run of \cref{sec:device} selects its qubits in the same way.
 
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/figA_hardware.pdf}
+  \caption{\textbf{Processor-model study} (12-qubit heavy-hexagon patch, $10^5$ shots
+  per run; dark: Sherbrooke, light: Torino). (a) Largest error of the learned
+  occupations at three angles. Black lines: largest half-width of the
+  intervals of \cref{eq:hoeffding}. (b) Recovered minus encoded couplings of
+  the encoded register, with the edges ordered from the smallest coupling to
+  the largest. Shaded bars span three standard errors of the Cram\'er--Rao
+  bound on either side of zero. (c) Polarization errors on Sherbrooke before
+  (open) and after (filled) the thermometry correction, with the sites
+  ordered by their encoded polarization. (d) Shifts between two preparations
+  on Sherbrooke at $\theta=\pi/12$, with bootstrap intervals. Red lines mark
+  the encoded shift of $0.05$ on sites $1$, $5$ and $9$ (dark bars).}
+  \label{fig:hardware}
+\end{figure*}
+%
 \emph{Spectrum.} We encode a target spectrum with $q^\star_j\in[0.08,0.16]$
 by \cref{eq:compensate} and recover it with \cref{eq:inversion}. On the
 Sherbrooke model the largest error of the twelve occupations is $0.002$ at
@@ -4346,111 +4446,52 @@ them to within $0.004$ of the encoded values [\cref{fig:hardware}(c)]. A
 shift of $0.05$ in the polarization of three qubits between two preparations
 is recovered as $0.039$, $0.041$ and $0.058$ [\cref{fig:hardware}(d)]. The
 bootstrap intervals exclude zero for these three qubits and for one qubit
-that was not shifted. Among $23$ candidate geometries the likelihood of the
-samples selects the encoded tree on both models, by at least $955$ bits.
+that was not shifted.
+Among $23$ candidate geometries the encoded tree has the largest likelihood
+on both models, and the samples are more probable
+under the encoded tree than under the next candidate by a factor of at
+least $2^{955}$.
 
-\emph{Simulation against device.} \Cref{tab:simdevice} sets the simulations
-beside the processor runs. A $4\times4$ block of processor P, run on
-24 November 2026, is the device counterpart of the 16-qubit simulation, and
-the two agree in occupation and accuracy. On $100$ and $102$ qubits the
-device occupations are $0.017$ to $0.021$, inside the range of $0.017$ to
-$0.049$ that the noise models span, and the closed form recovers the
-prescribed spectrum as accurately as in simulation. The noise models contain
-no correlated errors and no drift. The processors add both, and both are
-small: an excess of a few percent in correlators of five qubits, and two
+\emph{Simulation against device.} The three noise models give mean device occupations of
+$0.032$, $0.049$ and $0.017$ and keep every learned occupation inside its
+interval. A $4\times4$ block of processor P is the device counterpart of
+the 16-qubit simulation. Its mean device occupation is $0.016$, and all
+$16$ learned occupations lie inside their intervals. On $100$ and $102$
+qubits the device occupations are $0.017$ to $0.021$, inside the range
+that the noise models span, and the closed form recovers the prescribed
+spectrum as accurately as in simulation, with $98$ of $100$ and $102$ of
+$102$ occupations inside their intervals. The noise models contain
+no correlated errors and no drift. The processors add both at a small level,
+with an excess of a few percent in correlators of five qubits and two
 drifting qubits in $100$. In these runs the noisy simulation of a few tens of qubits predicted the occupations and the accuracy on a hundred.
 %
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=\textwidth]{figures/figA_hardware.pdf}
-  \caption{\textbf{Processor-model study} (12-qubit heavy-hexagon patch, $10^5$ shots
-  per run; dark: Sherbrooke, light: Torino). (a) Largest error of the learned
-  occupations at three angles. Black lines: largest half-width of the
-  intervals of \cref{eq:hoeffding}. (b) Recovered minus encoded couplings of
-  the encoded register, with the edges ordered from the smallest coupling to
-  the largest. Shaded bars span three standard errors of the Cram\'er--Rao
-  bound on either side of zero. (c) Polarization errors on Sherbrooke before
-  (open) and after (filled) the thermometry correction, with the sites
-  ordered by their encoded polarization. (d) Shifts between two preparations
-  on Sherbrooke at $\theta=\pi/12$, with bootstrap intervals. Red lines mark
-  the encoded shift of $0.05$ on sites $1$, $5$ and $9$ (dark bars).}
-  \label{fig:hardware}
-\end{figure*}
+
 %
-\begin{table*}[t]
-\caption{Noisy simulation at small scale against runs on processors
-(\cref{sec:device,sec:designed}), all without error mitigation and at
-$\theta=\pi/16$ (disordered angles for the designed graph). Gates:
-two-qubit gates of the compiled circuit. Occupation: mean of
-$q^{\mathrm{dev}}_j$ from the bare circuit (flip rate at zero angle for the
-designed graph). Inside interval: learned occupations within the interval of
-\cref{eq:hoeffding} around the target. Correlators: held-out sets against
-the prediction from single-qubit training.}
-\label{tab:simdevice}
-\centering\footnotesize
-\begin{tabularx}{\textwidth}{@{}llccccX@{}}
-\toprule
- & Setting & Qubits & Gates & Occupation & Inside interval & Held-out correlators \\
-\midrule
-Simulation & Sherbrooke model & $12$ & $22$ & $0.032$ & $12$ of $12$ & pairs to $0.004$ (sampling error $0.003$) \\
-Simulation & Torino model & $12$ & $22$ & $0.049$ & $12$ of $12$ & pairs to $0.004$ (sampling error $0.003$) \\
-Simulation & Fez model & $16$ & $30$ & $0.017$ & $16$ of $16$ & within $0.7$ to $1.7$ standard errors \\
-\addlinespace[2pt]
-Device & processor P, $4\times4$ block & $16$ & $48$ & $0.016$ & $16$ of $16$ & \\
-Device & processor P, lattice & $102$ & $318$ & $0.017$ & $102$ of $102$ & excess of $1\%$ (pairs) to $4\%$ (five qubits) \\
-Device & processor C, designed graph & $100$ & $286$ & $0.021$ & $98$ of $100$ & within $1.6\%$ on average \\
-\bottomrule
-\end{tabularx}
-\end{table*}
 
 \subsection{Thermometry runs: further data}\label{sm:thermo}
-\Cref{tab:thermoruns} lists the jobs of 4 and 5 December 2026 behind
-\cref{sec:thermoruns}, and \cref{fig:thermoruns} shows the data that the
-appendix cites. The two paragraphs below give the sweeps of a uniform angle
-and the measurements on the designed graph in full.
-%
-\begin{table}[t]
-\caption{Thermometry and dynamics runs on processor C, 4 and 5 December
-2026. T: graph of $153$ couplers chosen on that day, with the same angle on
-all couplers (T$_{\mathrm u}$) or couplings that differ from edge to edge
-(T$_{\mathrm h}$). G: designed graph of \cref{sec:designed}. L: full
-lattice. Shots: per setting.}
-\label{tab:thermoruns}
-\centering\footnotesize
-\begin{tabularx}{\columnwidth}{@{}llXr@{}}
-\toprule
-Graph & Qubits & Settings & Shots \\
-\midrule
-T$_{\mathrm h}$ & $100$ & $19$ evolution times, $t/t_0\le2.7$ & $8192$ \\
-T$_{\mathrm u}$ & $100$ & $19$ angles, $\theta\le0.28\pi$ & $8192$ \\
-T$_{\mathrm u}$ & $100$ & $19$ angles, $\theta\le0.34\pi$ & $8192$ \\
-T$_{\mathrm u}$ & $100$ & $64$ prepared strings, $\theta=\pi/8$ & $4096$ \\
-T$_{\mathrm u}$ & $100$ & $64$ low prepared strings, $\theta=\pi/8$, alternating with the next row & $8192$ \\
-T$_{\mathrm u}$ & $100$ & bare circuit, $64$ repeats, $\theta=\pi/8$ & $8192$ \\
-G & $100$ & $19$ evolution times, $t/t_0\le3.6$ & $8192$ \\
-G & $100$ & $64$ prepared strings, gates on & $4096$ \\
-G & $100$ & the same $64$ strings, no gates & $4096$ \\
-L & $120$ & $19$ evolution times & $8192$ \\
-\bottomrule
-\end{tabularx}
-\end{table}
-%
+\Cref{fig:thermoruns} shows the data of the thermometry runs that
+\cref{sec:thermoruns} cites. The graphs are T [\cref{fig:thermo}(a)] and G
+[\cref{fig:rungraph}(a)]. A sweep has $19$ evolution times or angles with
+$8192$ shots each, and a run with prepared occupations has $64$ input
+strings with $4096$ shots each ($8192$ for the low occupations). The two
+paragraphs below give the sweeps of a uniform angle and the measurements
+on the designed graph in full.
 
 \emph{Uniform angle.} On graph T$_{\mathrm u}$ (\cref{sec:thermoruns}) the occupation read at a single angle has a median of $0.021$ to $0.023$ at every angle from
 $\pi/64$ to $\pi/8$ [\cref{fig:thermoruns}(f)]. One occupation per qubit
-describes each of the two sweeps, with a median $\chi^2$ of $1.5$ and $1.6$ per point. Both sweeps pass the Clifford point $\theta=\pi/4$, where every average vanishes [\cref{fig:thermoruns}(d)]. Held-out sets of two to
+describes each of the two sweeps: the squared deviation per point, in units of the sampling variance, has a median of $1.5$ and $1.6$ over the qubits. Both sweeps pass the Clifford point $\theta=\pi/4$, where every average vanishes [\cref{fig:thermoruns}(d)]. Held-out sets of two to
 five qubits exceed the prediction by $1\%$ to $5\%$.
 
 \emph{Designed graph and reference without gates.} We repeated
-the time sweep and the prepared occupations on graph G, six days after the run of
+the time sweep and the prepared occupations on graph G in a later session than the run of
 \cref{sec:designed}. In the time sweep the largest angles pass
 $\pi/4$ near $t=2t_0$, the single-qubit averages cross zero, and those of
 the qubits of degree one return with opposite sign
 [\cref{fig:thermoruns}(e)]. One occupation per qubit with the programmed
-angles fits all times with a median $\chi^2$ of $1.9$ per point. The
+angles fits all times, with a median squared deviation of $1.9$ per point in the same units. The
 occupations are $0.020$ on average, against a flip rate of $0.0195$ at zero
-angle and of $0.0205$ six days before. The poorest fits belong to qubits at
-the ends of three couplers that the calibration table of the day lists
+angle and of $0.0205$ in the earlier run. The poorest fits belong to qubits at
+the ends of three couplers that the calibration table at the time of the run lists
 with errors above $10\%$ or without an entry. For the four prepared
 patterns [\cref{fig:thermoruns}(a),(b)] the root-mean-square error per
 qubit is $0.013$ to $0.015$, and $90$ to $92$ total occupations lie inside
@@ -4459,31 +4500,37 @@ their intervals. The comparison with the same strings measured without gates is 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/figA_thermo_runs.pdf}
-  \caption{\textbf{Thermometry runs, further data.} (a) Occupations prepared
-  on graph G as a gradient across the processor. (b) The total occupations
-  read in the same run. (c) Flip rate at zero angle of all $120$ qubits
-  with every coupler in use. (d) Average of $\langle Z_j\rangle$ over the
-  qubits of graph T$_{\mathrm u}$ against the common angle. Curve: bare
-  circuit without flips. (e) Single-qubit averages against the evolution
-  time for four qubits of degree one to four on graph G. Curves:
-  $c_j(t)(1-2\qt_j)$ with the programmed couplings. (f) Occupation read at
-  each angle on graph T$_{\mathrm u}$, median and quartiles over the
-  qubits. (g) Prepared occupations read relative to the bare circuit. Blue:
-  levels $1/16$, $1/8$ and $1/4$ on graph G. Orange and inset: levels
-  $1/64$, $2/64$ and $3/64$ on graph T$_{\mathrm u}$. (h) Readings on graph
-  G with the gates on against the same prepared occupations read with no
-  gates.}
+  \caption{\textbf{Thermometry runs, further data.} Upper row: maps on the
+  processor. (a) Occupations prepared on graph G [\cref{fig:rungraph}(a)]
+  as a gradient across the processor. (b) The total occupations read in
+  the same run with the gates on, which reproduce the gradient. (c) Flip
+  rate at zero angle of all $120$ qubits with every coupler in use, from
+  which the qubits of graph T [\cref{fig:thermo}(a)] are selected.
+  (d) Average of $\langle Z_j\rangle$ over the qubits of graph
+  T$_{\mathrm u}$ against the common angle. Curve: bare circuit without
+  flips. (e) Single-qubit averages against the evolution time for four
+  qubits of degree one to four on graph G. Curves: $c_j(t)(1-2\qt_j)$ with
+  the programmed couplings. (f) Occupation read at each angle on graph
+  T$_{\mathrm u}$, median and quartiles over the qubits: the reading does
+  not depend on the angle. (g) Prepared occupation of each qubit as read
+  with the gates on, against the value that was prepared. Points on the
+  diagonal are read correctly. Blue: levels $1/16$, $1/8$ and $1/4$ on
+  graph G. Orange: levels $1/64$, $2/64$ and $3/64$ on graph
+  T$_{\mathrm u}$. Inset: histogram of the readings at these three low
+  levels, with lines at the prepared values. (h) Occupation of each qubit
+  of graph G read with the gates on, against the same prepared occupation
+  read with no gates. Points on the diagonal show that the interactions do
+  not change the reading.}
   \label{fig:thermoruns}
 \end{figure*}
 %
 
 \subsection{Routed graphs on two lattice processors}\label{sec:routed}
 The routed runs summarized in \cref{sec:deploy} use random regular graphs of degree three to five on $16$, $24$ and $36$ qubits, with disordered angles of random sign and
-vertex phases $\pm\pi/16$, in compact regions of processors P and C (26
-and 27 November 2026). The runs are calibration sweeps at scale zero and
+vertex phases $\pm\pi/16$, in compact regions of processors P and C. The runs are calibration sweeps at scale zero and
 one with $8192$ shots per run. They compare the flip rate at scale zero
-with the occupation that \cref{eq:inversion} returns at scale one, which
-agree if errors act as flips of the output. The same comparison applies to
+with the occupation that \cref{eq:inversion} returns at scale one, and the
+two agree if errors act as flips of the output. The same comparison applies to
 the runs at $\theta=0$ in \cref{sec:device}. The flip rate of $0.012$ found
 there contains the gates, since the calibration table of that processor
 gives $0.003$ for reading a zero as a one. Each model qubit is read out on
@@ -4496,6 +4543,9 @@ and $0.17$, because at this visibility an error of $0.02$ in a single-qubit
 average changes the occupation by $0.1$. All later designs keep
 $|c_j|\ge0.2$ and use the symmetrized readout of \cref{sec:thermoruns}.
 %
+
+%
+
 \begin{table*}[t]
 \caption{Calibration sweeps on processor C with symmetrized readout. Each row
 is one graph and one compiled circuit. Lattice: the graph of the processor
@@ -4523,15 +4573,14 @@ Degree 5 & $36$ & $0.3$ & $430$ & $105$ & $0.184$ & $0.187$ & $+1\%$ & $-1\%$ & 
 \end{ruledtabular}
 \end{table*}
 %
-
 \emph{Limits of a routed circuit.} On processor C we varied the degree,
 the visibility, the compiled circuit and the number of qubits in twelve
 circuits, of which \cref{tab:limits} lists seven. The closed form holds on
 all of them: the mean occupation and the mean flip rate differ by $0.025$
 at most, and correlators of two and three qubits follow the product form to
-within $6\%$. The error follows the compiled circuit and not the angles.
-Three sets of angles on one circuit give flip rates within $0.008$ of each
-other. Routing a graph of degree three or four adds no measurable error to
+within $6\%$. The error follows the compiled circuit and not the angles,
+since three sets of angles on one circuit give flip rates within $0.008$ of
+each other. Routing a graph of degree three or four adds no measurable error to
 the lattice circuit, with flip rates of $0.034$ to $0.040$. Degree-five
 circuits have $0.06$ to $0.11$ on $16$ and $24$ qubits and $0.18$ to $0.22$
 on $36$. Two compilations of one graph differ by a factor of $1.8$, yet a
@@ -4555,6 +4604,8 @@ $16$ lie within the interval.
 % ============================================================================
 % SM S8: Fitted classical samplers
 % ============================================================================
+
+%
 \section{Fitted classical samplers: distances at $24$ qubits}\label{sm:spoofers}
 This section supplements \cref{sec:spoofing}. \Cref{tab:spoofers} gives the
 numbers behind the test of \cref{sec:spoofscale}: the exact total variation
@@ -4567,8 +4618,8 @@ The statements of \cref{sec:spoofing} can be read off the table. At $q=0$
 every sampler stays at a TVD of $0.21$ or more on every graph family. At
 $q=0.1$ the network with twelve parents is within $0.04$ to $0.07$ of the
 model. Going from eight to twelve parents at $q=0$ gains $0.07$ on the
-lattice and $0.02$ on the graphs of degree twelve, which is the weaker
-return on added resources at larger degree. On the sparse family at $q=0$
+lattice and $0.02$ on the graphs of degree twelve, such that added
+resources return less at larger degree. On the sparse family at $q=0$
 no sampler improves on independent bits.
 %
 \begin{table}[h!]
@@ -4598,7 +4649,7 @@ $0.1$ & lattice & 0.21 & 0.13 & 0.07 & 0.04 & 0.11\\
 \bottomrule
 \end{tabular}
 \caption{Exact TVD between the model and classical samplers at $24$ qubits
-and a median visibility of $0.2$, median of three circuits. The mixture has
+and a median visibility of $0.2$ (the sparse family keeps its own angles), median of three circuits. The mixture has
 $1000$ components and the short fit. The long fit, run on selected circuits, lowers its entries by $0.01$ to $0.04$.}
 \label{tab:spoofers}
 \end{table}
@@ -4606,39 +4657,42 @@ $1000$ components and the short fit. The long fit, run on selected circuits, low
 % ============================================================================
 % SM S9: Numerical checks and code
 % ============================================================================
-\section{Numerical checks and code}\label{app:checks}
-This section supplements the appendices and \cref{sm:circuits,app:sparse}. It reports the independent checks of the formulas and of the exact reference methods, and describes
-the code that generates the numerical results.
 
-We checked the formulas against exact enumeration and simulation. The
-coefficients $c_S$ of \cref{app:moments} agree with enumeration to
-$3.9\times10^{-16}$ for $|S|\le4$ and $n\le20$, and the single-qubit
-coefficients of $\Fpi$ agree with $2^{-(d+1)/2}$ to $5.6\times10^{-17}$. In
-Clifford circuits the sets with a nonzero coefficient are those that
-\cref{eq:evencut} allows, without exception. \Cref{eq:xorconv} agrees with
-the direct evolution of the mixed state to better than $10^{-12}$, and the
-transfer-matrix likelihood agrees with enumeration to $10^{-14}$ for
-$n\le20$. A simulator with readout noise reproduces the parity averages of
-output flips within five standard errors. The fourth moment
-\cref{eq:fourth} agrees with an exhaustive average at $n=3$ and $4$ to
-better than $10^{-10}$. The smallest closed set on $L\times L$ lattices has
-$s_{\min}=L$ for $L\le6$, and the bound \cref{eq:budget2app} on $Z_0$
-holds on all nine circuits that we tested. In addition, both likelihood methods of \cref{app:transfer} agree with each other,
-and the collision sweep agrees with enumeration to twelve digits for
-$n\le20$. For the learning itself we use nine exact instances of $12$ and
-$16$ qubits, with three geometries and three ranges of occupations. The
-upper bound of \cref{eq:tv} is never violated. The error of the
-occupations scales as $M^{-1/2}$, with fitted exponents between $-0.44$
-and $-0.50$. The intervals of \cref{eq:hoeffding} with $\delta=0.1$ cover
-the true occupations in all of $200$ repetitions at $M=10^5$ on a
-$3\times4$ lattice, as expected for a bound that is not tight.
+%
+\section{Code, data and checks}\label{app:checks}
+The code, the data and the checks behind all results are in a public
+repository~\cite{repo}. This section describes its content.
 
-\paragraph{Code and data.}
-All numerical results are generated with our Python package
-\texttt{iqpgibbs}, which contains the closed-form training, exact
-enumeration, the exact methods of \cref{app:transfer}, the classical samplers of
-\cref{sec:sampling,sec:spoofing}, and backends for noisy simulators and
-processors. It passes a suite of unit and regression tests, which repeats the checks of the coefficients, of the Clifford rule, of \cref{eq:xorconv} and of the transfer-matrix likelihood. Each numerical experiment is
-one script with fixed seeds that writes its results to a file, and the figures are drawn from these files. The package, the scripts, the stored results and the measured data of the processor runs are in the repository named in the main text.
+\emph{Package.} All numerical results are generated with the Python
+package \texttt{iqpgibbs}. It contains the closed-form training, exact
+enumeration, the exact methods of \cref{app:transfer}, the classical
+samplers of \cref{sec:sampling,sec:spoofing}, the fits of
+\cref{sec:molecular}, and backends for noisy simulators and processors.
 
-\end{document}
+\emph{Tests.} The folder \texttt{tests} holds the unit and regression
+tests of the package. They compare the formulas with exact enumeration of
+the full distribution on small circuits: the coefficients $c_S$
+(\cref{app:moments}), the rule for Clifford circuits (\cref{eq:evencut}),
+the reduction to the all-zero input (\cref{eq:xorconv}), the bounds of
+\cref{eq:tv,eq:budget2app}, the fourth moment of \cref{eq:fourth}, the
+likelihoods and the collision ratio of \cref{app:transfer}, and the
+samplers. They also recompute stored data of the figures and of two
+processor runs from their stored inputs.
+
+\emph{Derivations.} The folder \texttt{verification} holds a Wolfram
+Language notebook that repeats the derivations of the appendices and of
+this Supplemental Material step by step, symbolically where possible and
+with numerical examples otherwise.
+
+\emph{Experiments and figures.} Each numerical experiment is one script
+with fixed seeds in \texttt{experiments}, and its output is stored in
+\texttt{results}. Each figure is drawn by one script in
+\texttt{figure\_scripts} from stored arrays, so a figure can be redrawn
+without repeating the calculation.
+
+\emph{Processor data.} The folder \texttt{hardware\_runs} holds the
+measured parity averages of every processor run of \cref{tab:runs},
+together with the input strings and the compiled gate counts. Individual
+bitstrings were not stored.
+
+\end{document}\end{document}
