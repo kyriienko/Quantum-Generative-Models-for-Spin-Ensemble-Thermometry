@@ -1,3 +1,4 @@
+\pdfoutput=1
 \documentclass[aps,prl,twocolumn,floatfix,nofootinbib,longbibliography,amsmath,amssymb]{revtex4-2}
 \makeatletter\let\MakeTextUppercase\MakeUppercase\makeatother
 \usepackage[T1]{fontenc}
@@ -18,7 +19,6 @@
 \crefname{appendix}{Appendix}{Appendices}\Crefname{appendix}{Appendix}{Appendices}
 \crefname{table}{Table}{Tables}\Crefname{table}{Table}{Tables}
 \crefname{supp}{Sec.}{Secs.}\Crefname{supp}{Section}{Sections}
-\crefname{conjecture}{Conjecture}{Conjectures}\Crefname{conjecture}{Conjecture}{Conjectures}
 
 \definecolor{dblue}{HTML}{2F6DB3}
 \definecolor{dred}{HTML}{C9453E}
@@ -63,6 +63,7 @@
 
 \theoremstyle{plain}
 \newtheorem{conjecture}{Conjecture}
+\crefname{conjecture}{Conjecture}{Conjectures}\Crefname{conjecture}{Conjecture}{Conjectures}
 
 \providecommand{\ket}{}\renewcommand{\ket}[1]{\lvert #1\rangle}
 \providecommand{\bra}{}\renewcommand{\bra}[1]{\langle #1\rvert}
@@ -107,7 +108,7 @@ We propose a quantum generative model that is trained efficiently in total varia
 %
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=\textwidth]{figures/Fig1_workflow_final.pdf}
+  \includegraphics[width=\textwidth]{Fig1.pdf}
   \caption{\textbf{Model and workflow.} Left: interacting spins in the thermal state $\hat\varrho$ of a dressed Hamiltonian $\hat H$, with unknown occupations $q_j$ (colors), are measured and return bitstrings. Center: classical training divides one average per qubit by a coefficient $c_j$ set by the couplings in the IQP sequence, and returns the spectrum without running a circuit. Right: a quantum processor prepares input bits drawn with the learned occupations, applies the same circuit $\hat U$, and generates new samples.}
   \label{fig:workflow}
 \end{figure*}
@@ -117,14 +118,10 @@ Other examples include expectation-value samplers~\cite{Romero2021,barthe,shenev
 While learning is typically based on empirical statistics, sampling requires inversion or rejection, and the complexity of training can be separated from that of inference. This was noted for instantaneous quantum polynomial-time (IQP) and forrelation-type circuits~\cite{kasture}, and developed into the train classically, deploy quantumly (TCDQ) approach at scale~\cite{recio,ballo}, where the MMD loss is trained on classical estimates of expectation values~\cite{recio,vandennest,kurkin,kurkinhidden}. Other architectures followed, including quantum spectral models~\cite{tuysuz,huangspectral}, trainable shallow circuits~\cite{huanggen}, and fermionic~\cite{bako} and bosonic~\cite{kolarovszki,kurkinboson,gottlieb,rubioperez} Born machines. Some models become trainable once they have a hidden-visible structure~\cite{tuysuzqbm,demidik} or mimic quantum Boltzmann machines~\cite{amin,coopmans}. Training at scale is often hindered~\cite{Larocca2025,lerch}, however, by a loss that is not faithful, such as an MMD that weights only
 correlations of low order~\cite{rudolph,herrero,dunjko}. Recent work shows that classical spoofers then offer scalable alternatives to a model trained on a part of the correlations~\cite{crognaletti,herbst,kurkinadv}.
 
-Many of these models target simple classical distributions, and practical advantages with QGMs are still out of reach~\cite{liuccm}, despite proofs of sampling hardness~\cite{huanggen,liucert}. It remains open what to learn, what to sample, and where classical surrogates such as tensor networks~\cite{napp,graykourtis}, Bernoulli mixtures and Pauli-propagation samplers~\cite{crognaletti,paulipropagation} struggle. In this work, we point in this direction. Our motivation is the finding of Rajakumar and Watson~\cite{rw} that Gibbs states of local effective Hamiltonians can remain hard to sample at constant temperature. Can such states be trained? We identify a scenario in which they can. For thermal states of spins dressed by an IQP circuit, single-qubit averages of the data give all thermal occupations in closed form (hence, trained classically), with two-sided bounds on the total variation distance (TVD). Training thus requires no joint record of the spins, and the learned model predicts collective statistics that the data resolve poorly, such as correlations of high order and rare configurations. We deploy the learned model quantumly on cloud-based superconducting processors with up to $102$ qubits. We show that classical sampling becomes costly on graphs with long-range gates, and that spoofers fall short at low occupation. The proposed approach can be used for thermometry of spin ensembles and to infer the couplings of $100$-qubit systems from their dynamics.
+Many of these models target simple classical distributions, and practical advantages with QGMs are still out of reach~\cite{liuccm}, despite proofs of sampling hardness~\cite{huanggen,liucert}. It remains open what to learn, what to sample, and where classical surrogates such as tensor networks~\cite{napp,graykourtis}, Bernoulli mixtures and Pauli-propagation samplers~\cite{crognaletti,paulipropagation} struggle. In this work, we point in this direction. We draw inspiration from the hardness of Gibbs sampling at constant temperature established by Rajakumar and Watson~\cite{rw} and from the idea of learning hidden single-particle spectra~\cite{chapman2026}. Can effective Gibbs states be trained efficiently? We identify a setting in which they can. For thermal states of spins dressed by an IQP circuit, single-qubit averages of the data give all thermal occupations in closed form (hence, trained classically), with two-sided bounds on the total variation distance (TVD). Training thus requires no joint record of the spins, and the learned model predicts collective statistics that the data resolve poorly, such as correlations of high order and rare configurations. We deploy the learned model quantumly on cloud-based superconducting processors with up to $102$ qubits. We show that classical sampling becomes costly on graphs with long-range gates, and that spoofers fall short at low occupation. The proposed approach can be used for thermometry of spin ensembles and to infer the couplings of $100$-qubit systems from their dynamics.
 
-\emph{Model.}---We consider $n$ qubits with the single-particle Hamiltonian
-$\hat H_0=\sum_jE_j\hat n_j$, where $\hat n_j=\ket1\bra1_j$. Its Gibbs state
-$\hat\varrho_0=e^{-\beta\hat H_0}/\mathcal{Z}$ at inverse temperature $\beta$ is a
-product state, in which qubit $j$ is found in $\ket1$ with probability
-$q_j=1/(1+e^{\beta E_j})$. We refer to $q_j$ as the occupation and to
-$r_j=1-2q_j=\tanh(\beta E_j/2)$ as the polarization of qubit $j$. The
+\emph{Model.}---We consider $n$ qubits with the single-particle Hamiltonian $\hat H_0=\sum_jE_j\hat n_j$, where $\hat n_j=\ket1\bra1_j$. Its Gibbs state $\hat\varrho_0=e^{-\beta\hat H_0}/\mathcal{Z}$ at inverse temperature $\beta$ is a
+product state, in which qubit $j$ is found in $\ket1$ with probability $q_j=1/(1+e^{\beta E_j})$. We refer to $q_j$ as the occupation and to $r_j=1-2q_j=\tanh(\beta E_j/2)$ as the polarization of qubit $j$. The
 thermal state is dressed by an IQP circuit on a graph $G=(V,E)$,
 %
 \begin{equation}
@@ -214,7 +211,7 @@ $y\sim B_{\qt}$, apply $\hat U$, and measure.
 %
 \begin{figure}[h!]
   \centering
-  \includegraphics[width=\columnwidth]{figures/fig2_training.pdf}
+  \includegraphics[width=\columnwidth]{Fig2.pdf}
   \caption{\textbf{Closed-form training}, simulated on square lattices. (a) True and learned occupations on $8\times8$ qubits at $\theta=\varphi=\pi/8$ and $M=10^6$. (b) Errors of the $64$ occupations at two entangling   angles ($\pi/16$ and $\pi/8$), with one standard error. Dashed lines: simultaneous $95\%$ interval [\cref{eq:hoeffding}] for the least visible qubit. (c) Distance between target and learned model against $M$. Top: relative entropy per qubit for three lattice sizes. Bottom: exact TVD on $4\times4$ qubits (markers), between the lower (dotted) and upper (dashed) bounds.}
   \label{fig:training}
 \end{figure}
@@ -288,7 +285,7 @@ on their probabilities (\cref{app:rare}).
 %%%
 \begin{figure}[b]
   \centering
-  \includegraphics[width=\columnwidth]{figures/fig4_circuits.pdf}
+  \includegraphics[width=\columnwidth]{Fig3.pdf}
   \caption{\textbf{Visibility against anticoncentration.} (a) Visibility
   $c_j$ against the entangling angle for qubits with $d$ neighbors and
   vertex phase $\pi/8$. Curves: \cref{eq:cj}. Markers: $10^5$ samples of the
@@ -354,7 +351,7 @@ qubits reopen it for the thermal states of Ref.~\cite{rw}
 %%%
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\columnwidth]{figures/fig5_device.pdf}
+  \includegraphics[width=\columnwidth]{Fig4.pdf}
   \caption{\textbf{Generation on a quantum processor} ($102$ qubits of
   \texttt{ibm\_phoenix}, $\theta=\pi/16$). (a) Graph of the couplers that
   carry a gate. Colors: occupation $q^{\mathrm{dev}}_j$ returned by the bare
@@ -398,7 +395,7 @@ occupations and a reading of uncoupled qubits (\cref{sec:deploy}).
 %%%
 \begin{figure}[b]
   \centering
-  \includegraphics[width=\columnwidth]{figures/fig6_dynamics.pdf}
+  \includegraphics[width=\columnwidth]{Fig5.pdf}
   \caption{\textbf{Dynamics of $100$ interacting qubits}
   (\texttt{ibm\_chicago}, no error mitigation). (a) Single-qubit averages
   against the evolution time for three qubits of $d=1,3,4$. Filled markers: times used in the fit, with one standard error. Open
@@ -523,7 +520,7 @@ repository~\cite{repo}).
 %
 \begin{figure}[b]
   \centering
-  \includegraphics{figures/figA_circuit.pdf}
+  \includegraphics{Fig6.pdf}
   \caption{\textbf{The circuit.} The model of \cref{eq:U} on four qubits of
   a chain. A red box prepares qubit $j$ in $\ket1$ with probability $q_j$,
   which gives the thermal product state. Between the two layers of Hadamard
@@ -1019,8 +1016,7 @@ $t=\sqrt{2\ln(2n/\delta)/M}$. Dividing by $2|c_j|$ we obtain
 \cref{eq:hoeffding}.
 
 \paragraph{Distance of the trained model.} The upper bound of
-\cref{eq:tvsandwich} at $q=\qt$ then gives, with probability at least
-$1-\delta$,
+\cref{eq:tvsandwich} at $q=\qt$ then gives, with probability at least $1-\delta$,
 %
 \begin{equation}
   \TV(p_{\qt},p_{q^\star})\le\sum_j|\qt_j-q^\star_j|
@@ -1150,10 +1146,7 @@ of the occupations.
 $\theta=\varphi=\pi/8$, occupations drawn from $[0.02,0.15]$, and $200$
 datasets of $M=10^4$ strings. The event that twelve or more of the $16$
 bits read one has the probability $0.014$. The learned model predicts it
-with a relative error of $0.8\%$, against $8.7\%$ for counting. For a
-connected cluster of at least eleven ones ($p=0.024$) the two errors are
-$0.7\%$ and $6.4\%$, and for at least thirteen ones ($p=0.004$) they are
-$1.1\%$ and $14\%$. The ratios are similar at $M=10^3$ and $M=10^5$, and
+with a relative error of $0.8\%$, against $8.7\%$ for counting. For a connected cluster of at least eleven ones ($p=0.024$) the two errors are $0.7\%$ and $6.4\%$, and for at least thirteen ones ($p=0.004$) they are $1.1\%$ and $14\%$. The ratios are similar at $M=10^3$ and $M=10^5$, and
 \cref{eq:sensitivity} reproduces the errors of the model. For the event of
 at most three ones ($p=0.12$) the errors are $2.7\%$ and $2.6\%$, and the
 model has no advantage. At $M=10^4$ the
@@ -1342,7 +1335,7 @@ than ours, and we attribute its larger error to the missing circuit.
 %
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=\textwidth]{figures/figA_heldout.pdf}
+  \includegraphics[width=\textwidth]{Fig7.pdf}
   \caption{\textbf{Prediction beyond the fit} ($M=10^6$,
   $q_j\in[0.005,0.13]$). (a,b) Predicted against true parity averages of
   connected sets of three, six and eight qubits on a $4\times4$ square and a
@@ -1417,7 +1410,7 @@ model they were fitted to, with a TVD of $0.09$ and $0.07$. These samplers are g
 %
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=\textwidth]{figures/fig3_baselines.pdf}
+  \includegraphics[width=\textwidth]{Fig8.pdf}
   \caption{\textbf{Comparison with other generative models} (square
   lattice, $\theta=\varphi=\pi/8$, $q_j\in[0.02,0.13]$, same training samples
   for all models). (a) Exact relative entropy between target and trained
@@ -1532,7 +1525,7 @@ machine~\cite{ackley,schneidman},
 %
 \begin{equation}
   p(x)=\frac{1}{\mathcal Z}\exp\Big[\sum_jh_j\sigma_j+\sum_{j<k}J_{jk}\sigma_j\sigma_k\Big],
-  \qquad\sigma_j=(-1)^{x_j},
+  ~\sigma_j=(-1)^{x_j},
 \end{equation}
 %
 with $n$ fields and all $\binom n2$ couplings. We fit it to the averages
@@ -1653,7 +1646,7 @@ blocks lie within their confidence intervals.
 %
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\columnwidth]{figures/figA_learning.pdf}
+  \includegraphics[width=\columnwidth]{Fig9.pdf}
   \caption{\textbf{Accuracy against data.} (a) Exact TVD between the
   learned model and the target (solid lines, filled markers) and the upper
   bound $\sum_j|\qt_j-q^\star_j|$ of \cref{eq:tv} (dashed lines, open markers)
@@ -1949,7 +1942,7 @@ it. We report medians for this reason.
 %
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=\textwidth]{figures/fig_app_device.pdf}
+  \includegraphics[width=\textwidth]{Fig10.pdf}
   \caption{\textbf{Processor run, all qubits} ($\theta=\pi/16$).
   (a) Occupations $q^{\mathrm{dev}}_j$ from the bare circuit on all $120$
   qubits, without mitigation. Numbers are the qubit labels of the device.
@@ -2033,7 +2026,7 @@ $\pi/8$ (\cref{sm:thermo}).
 %
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\columnwidth]{figures/fig7_thermometry.pdf}
+  \includegraphics[width=\columnwidth]{Fig11.pdf}
   \caption{\textbf{Thermometry of interacting qubits} (processor C, no
   error mitigation). (a) Graph T of $100$ qubits and $153$
   couplers. Colors: occupation $q^{\mathrm{dev}}_j$ that the bare circuit
@@ -2122,7 +2115,7 @@ within $1.3\%$ at every order.
 %
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=\textwidth]{figures/figA_rungraph.pdf}
+  \includegraphics[width=\textwidth]{Fig12.pdf}
   \caption{\textbf{A designed graph on $100$ qubits and the step to hard
   graphs.} (a) Graph G of $143$ native couplers. Colors: device occupation
   $q^{\mathrm{dev}}_j$ from the calibration. (b) Learned against realized
@@ -2295,7 +2288,7 @@ $|I|\ge\lceil n/(d^2+1)\rceil$.
 %
 \begin{figure}[t]
   \centering
-  \includegraphics{figures/figA_evencut.pdf}
+  \includegraphics{Fig13.pdf}
   \caption{\textbf{Closed sets and visibility.} (a) Clifford circuit. The
   coefficient of a set $S$ (filled) is nonzero only if every outside vertex
   has an even number of neighbors in $S$. A bounded bulk set always has an
@@ -2342,7 +2335,7 @@ known results on noisy commuting circuits are compared with the model in
 %
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=\textwidth]{figures/figA_cost.pdf}
+  \includegraphics[width=\textwidth]{Fig14.pdf}
   \caption{\textbf{Entanglement and treewidth faced by tensor-network
   samplers.} (a) Entanglement entropy across the middle of the boundary
   column in a column-by-column sweep of the square lattice, against the
@@ -2429,7 +2422,7 @@ the cheapest.
 %
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=\textwidth]{figures/figA_contraction.pdf}
+  \includegraphics[width=\textwidth]{Fig15.pdf}
   \caption{\textbf{Cost of an exact classical sample on random regular
   graphs.} (a) Operations per sample against the number of qubits, for six
   degrees. Markers: mean of the logarithm over ten graphs. Bars: standard
@@ -2550,7 +2543,7 @@ narrows this range to $q\lesssim0.04$ there.
 %
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\columnwidth]{figures/figA_window.pdf}
+  \includegraphics[width=\columnwidth]{Fig16.pdf}
   \caption{\textbf{Distance to uniform and to simple classical surrogates.} (a) Exact
   total variation distance between $p_q$ and the uniform distribution against
   the mean occupation, for $\Fpi$ (solid) and for a circuit with Clifford (CZ) entanglers and random-sign $\pm\pi/8$ vertex phases on the same graphs
@@ -2683,7 +2676,7 @@ of degree three and are omitted.
 %
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=\textwidth]{figures/figA_spoofers.pdf}
+  \includegraphics[width=\textwidth]{Fig17.pdf}
   \caption{\textbf{Classical samplers fitted to the correlations of the
   model.} Disordered angles, median visibility $0.2$, median of three
   circuits. (a) Exact TVD between the model and a Bayesian network with
@@ -2783,7 +2776,7 @@ and $0.11$.
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=\textwidth]{figures/figA_lowq.pdf}
+  \includegraphics[width=\textwidth]{Fig18.pdf}
   \caption{\textbf{Classical samplers at low occupation.} Bayesian network
   with twelve parents per qubit, median visibility $0.2$, median of three
   circuits (one circuit at $26$ qubits). (a) Exact TVD to the model against the occupation at $24$
@@ -2881,7 +2874,7 @@ spins (\cref{sec:molecular}). The others are proposals.
 %
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=\textwidth]{figures/figA_platforms.pdf}
+  \includegraphics[width=\textwidth]{Fig19.pdf}
   \caption{\textbf{Thermometry of interacting spins.} (a) The protocol. Spins
   with unknown occupations $q_j$ (colors) evolve under Ising couplings
   between two $\pi/2$ pulses, and every spin is read. The bitstrings give
@@ -2989,7 +2982,7 @@ limits the evolution time to about $(\sum_kg_{jk}^2)^{-1/2}$.
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=\textwidth]{figures/figA_thermometry.pdf}
+  \includegraphics[width=\textwidth]{Fig20.pdf}
   \caption{\textbf{Temperatures, sample numbers and spectator response.} (a) Occupation
   $q=1/(1+e^{E/k_{\mathrm B}T})$ in the plane of level splitting $E/h$ and
   temperature. Lines: $q=0.5\%$, $5\%$, $20\%$ and $45\%$. Shaded, here
@@ -3631,7 +3624,7 @@ and $2.107$ for $\gamma=2.5$ equal to $2e^{w}$ to the digits shown.
 %
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=\textwidth]{figures/figA_sparse.pdf}
+  \includegraphics[width=\textwidth]{FigS1.pdf}
   \caption{\textbf{The sparse family anticoncentrates while every qubit stays
   visible.} (a) Ensemble mean $\bar Z_0(n,p)$ of the collision ratio of
   $\Fsp(n,\gamma\ln n/n)$ from \cref{eq:fourth}, for four values of
@@ -3887,7 +3880,7 @@ $n$ bits flipped independently with probability $q_j$.
 %
 \begin{figure*}[t]
   \centering
-  \includegraphics{figures/figA_flagcircuit.pdf}
+  \includegraphics{FigS2.pdf}
   \caption{\textbf{Flag qubits.} Two logical qubits (black wires), each
   with two flags (gray wires). A red box prepares its qubit in $\ket1$ with
   probability $q_j$. (a) The construction of~\cite{rw}: a layer $F$ of CNOT
@@ -4170,7 +4163,7 @@ three blocks of six spins.
 %
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\columnwidth]{figures/figA_molecular.pdf}
+  \includegraphics[width=\columnwidth]{FigS3.pdf}
   \caption{\textbf{A tree of twelve spins} at scale $0.3$ and $10^6$
   samples. (a) The register. Colors: true polarizations. The width of a
   bond grows with its coupling. Red: edges with an end polarized below
@@ -4192,7 +4185,7 @@ errors. At scale $0.1$ this accuracy needs $10^7$ samples.
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=\textwidth]{figures/figA_shots.pdf}
+  \includegraphics[width=\textwidth]{FigS4.pdf}
   \caption{\textbf{Sample budget at twelve spins}, means over three
   registers. (a) Largest exact total variation distance between the fitted
   and the true distribution over the three withheld times, against the
@@ -4227,7 +4220,7 @@ one time would give [\cref{fig:molecular_shots}(c)].
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=\textwidth]{figures/figA_tree60.pdf}
+  \includegraphics[width=\textwidth]{FigS5.pdf}
   \caption{\textbf{Sixty spins} ($10^7$ samples). (a) Predicted against
   true pair averages of the $59$ edges at the three withheld times. (b) Error of the recovered
   polarizations with bootstrap intervals. The spins are ordered by their
@@ -4300,7 +4293,7 @@ under processor noise.
 \section{Processor runs: simulations and further data}\label{sm:hardware}
 \begin{figure}[b]
   \centering
-  \includegraphics[width=\columnwidth]{figures/fig6_register.pdf}
+  \includegraphics[width=\columnwidth]{FigS6.pdf}
   \caption{\textbf{Reading a spin register from bitstrings.} (a) A
   $4\times4$ register of nuclear spins and the pulse sequence. Line width
   shows the coupling and color the initial polarization of each spin.
@@ -4359,7 +4352,7 @@ and $D_2=0.12$ flags the noise as not of bit-flip type.
 %
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\columnwidth]{figures/figA_deployment.pdf}
+  \includegraphics[width=\columnwidth]{FigS7.pdf}
   \caption{\textbf{Generation on a noisy device.} (a) Empirical total
   variation distance between the device output and the learned model for
   direct (hatched) and compensated (blue) generation. Gray: sampling floor
@@ -4392,7 +4385,7 @@ floor. The run of \cref{sec:device} selects its qubits in the same way.
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=\textwidth]{figures/figA_hardware.pdf}
+  \includegraphics[width=\textwidth]{FigS8.pdf}
   \caption{\textbf{Processor-model study} (12-qubit heavy-hexagon patch, $10^5$ shots
   per run; dark: Sherbrooke, light: Torino). (a) Largest error of the learned
   occupations at three angles. Black lines: largest half-width of the
@@ -4428,9 +4421,8 @@ them to within $0.004$ of the encoded values [\cref{fig:hardware}(c)]. A
 shift of $0.05$ in the polarization of three qubits between two preparations
 is recovered as $0.039$, $0.041$ and $0.058$ [\cref{fig:hardware}(d)]. The
 bootstrap intervals exclude zero for these three qubits and for one qubit
-that was not shifted.
-Among $23$ candidate geometries the encoded tree has the largest likelihood
-on both models, by a margin far above the sampling error.
+that was not shifted. 
+Among $23$ candidate geometries the encoded tree has the largest likelihood on both models, by a margin far above the sampling error.
 
 \emph{Simulation against device.} The three noise models give mean device occupations of
 $0.032$, $0.049$ and $0.017$ and keep every learned occupation inside its
@@ -4451,7 +4443,7 @@ drifting qubits in $100$. In these runs the noisy simulation of a few tens of qu
 \subsection{Thermometry runs: further data}\label{sm:thermo}
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=\textwidth]{figures/figA_thermo_runs.pdf}
+  \includegraphics[width=\textwidth]{FigS9.pdf}
   \caption{\textbf{Thermometry runs, further data.} Upper row: maps on the
   processor. (a) Occupations prepared on graph G [\cref{fig:rungraph}(a)]
   as a gradient across the processor. (b) The total occupations read in
