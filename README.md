@@ -1,7 +1,7 @@
 # Quantum generative models for spin-ensemble thermometry
 
 This repo stores the code, data and checks that support the results of the paper "Trained classically, deployed on
-100-qubit processors: quantum generative models for spin-ensemble thermometry" in `paper/`.
+100-qubit processors: quantum generative models for spin-ensemble thermometry", [arXiv:2612.23165](https://arxiv.org/abs/2612.23165), with the source in `paper/`.
 
 The model is the thermal state of a spin Hamiltonian dressed by an IQP circuit. Its
 parameters, one occupation per qubit, follow from single-qubit averages of the data through a closed
