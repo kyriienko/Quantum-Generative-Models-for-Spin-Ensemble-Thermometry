@@ -18,7 +18,7 @@ This repository is meant for checking the results.
 | `results/` | Output of the experiments (JSON, NPZ) with an index in `results/README.md` |
 | `figure_scripts/` | One script per figure. The plotted arrays are in `figure_scripts/data/` and described in its `README.md` |
 | `hardware_runs/` | Measured data of the processor runs and the script that recomputes their summary table |
-| `verification/` | Mathematica notebook that checks the derivations of the appendices and of the Supplemental Material |
+| `verification/` | Mathematica notebook that repeats the derivations of the appendices and of the Supplemental Material step by step, and a second one with pass/fail checks |
 
 ## Install
 
@@ -92,10 +92,20 @@ recomputes the row of the table of angle sweeps for that run.
 
 ## 5. Derivations
 
-Open `verification/verification.nb` in Mathematica (version 13 or later) and choose Evaluation > Evaluate
-Notebook. It runs 48 checks in about a minute and ends with a table in which every line should read PASS.
-Without the front end: `wolframscript -file verification/verification.wls`. Each check is named by the
-appendix or the section of the Supplemental Material that contains the statement: identities are verified symbolically on a graph of four qubits with a triangle and a four-cycle, inequalities at random points, and numbers quoted in the text are recomputed.
+Open `verification/verification.nb` in Mathematica (version 13 or later) and evaluate it cell by cell, or choose
+Evaluation > Evaluate Notebook (about one minute). It follows Appendix A subsection by subsection on a chain of
+three qubits, and then the formulas of Appendices C, D and G and of Secs. S1 and S2 of the Supplemental Material.
+Every input cell holds one step, and the text above it says what the output should be: a formula to compare with
+the paper, numbers quoted in the paper, or a difference that should be 0.
+`verification/verification_output.txt` is the transcript of all cells with their outputs (plots excepted), for
+reading without Mathematica; `wolframscript -file verification/verification.wls` reproduces it.
+
+`verification/checks.nb` holds the same statements, and those of Secs. S4 and S5, as 48 pass/fail checks, and ends
+with a table in which every line should read PASS (`wolframscript -file verification/checks.wls` without the
+front end). Each check is named by the appendix or the section of the Supplemental Material that contains the
+statement: identities are verified symbolically on a graph of four qubits with a triangle and a four-cycle,
+inequalities at random points, and numbers quoted in the text are recomputed.
+`verification/make_notebook.py` writes `verification.nb` and `verification.wls` from one list of cells.
 `verification/check_rare_events.py` (NumPy only) repeats the numerical example of Appendix A 11 on the 4 x 4
 lattice.
 

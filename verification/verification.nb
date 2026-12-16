@@ -7,387 +7,952 @@
 
 Notebook[{
 
-Cell["Verification of the derivations", "Title"],
+Cell["Trained classically, deployed on 100-qubit processors: the derivations step by step", "Title"],
 
-Cell["This notebook checks the statements proved in the appendices of the paper. Each check prints PASS or FAIL, and the last cell collects all of them in one table. A check is named by the appendix (A to G) or the section of the Supplemental Material (S1 to S5) that contains the statement, and a running number. Equation numbers are those of the paper. Evaluate the notebook from the top (Evaluation > Evaluate Notebook). It takes about a minute.", "Text"],
+Cell["This notebook repeats the derivations of the paper on examples small enough to print. It follows Appendix A subsection by subsection, then the formulas of Appendices C, D and G and of Secs. S1 and S2 of the Supplemental Material. Equation numbers are those of the paper.", "Text"],
 
-Cell["How the checks are done. Identities are checked symbolically on a graph of four qubits that contains a triangle and a four-cycle, with every angle and every occupation left as a symbol. Inequalities are checked at many random points. Statements about larger graphs are checked with 30-digit numbers. Numbers quoted in the text are recomputed.", "Text"],
+Cell["How to read it. Evaluate the cells in order, from the top (Evaluation > Evaluate Notebook takes about one minute). The text above each input cell says what the cell computes and what the output should be: a formula to compare with the paper, numbers quoted in the paper, or a difference that should be 0. Change the angles, the occupations or the seeds and evaluate again to see what depends on them. The running example of Appendix A is a chain of three qubits. The file checks.nb holds the list of all statements as pass/fail checks, including those of Secs. S4 and S5, which are not repeated here.", "Text"],
 
-Cell["Setup", "Section"],
+Cell["Appendix A. Derivation of the training formula", "Section"],
 
-Cell["The list of results and the function that records one check.", "Text"],
+Cell["A 1. Thermal state of independent qubits", "Subsection"],
 
-Cell["results = {};
-check[label_String, test_] := (AppendTo[results, {label, TrueQ[test]}]; If[TrueQ[test], \"PASS  \", \"FAIL  \"] <> label)", "Input"],
+Cell["One qubit with energies 0 (state 0) and en (state 1) at inverse temperature beta. The Boltzmann weight of state 1 relative to state 0.", "Text"],
 
-Cell["Bitstrings, the XOR table, and the Hadamard transform over n bits.", "Text"],
+Cell["boltz = Exp[-beta en]", "Input"],
 
-Cell["bits[n_] := Tuples[{0, 1}, n];
-xorTable[n_] := xorTable[n] = Table[FromDigits[BitXor[x, y], 2] + 1, {x, bits[n]}, {y, bits[n]}];
-hadamard[n_] := hadamard[n] = KroneckerProduct @@ Table[{{1, 1}, {1, -1}}, n];
-index[n_, set_] := FromDigits[Table[If[MemberQ[set, j], 1, 0], {j, n}], 2] + 1;", "Input"],
+Cell["The occupation is the probability of state 1.", "Text"],
 
-Cell["The circuit. An angle enters through a = Exp[I theta] on an edge and f = Exp[I phi] on a vertex, so that every quantity is a polynomial in a, 1/a, f, 1/f and identities can be checked exactly. diagonal gives the diagonal of D, amplitudes gives <z|U|0>.", "Text"],
+Cell["qB = boltz/(1 + boltz)", "Input"],
 
-Cell["diagonal[n_, edges_, a_, f_] := Table[Product[a[[e]]^(s[[edges[[e, 1]]]] s[[edges[[e, 2]]]]), {e, Length[edges]}] Product[f[[j]]^s[[j]], {j, n}], {s, 1 - 2 bits[n]}];
-amplitudes[n_, edges_, a_, f_] := hadamard[n] . diagonal[n, edges, a, f]/2^n;", "Input"],
+Cell["The polarization r = 1 - 2 q equals Tanh[beta en/2], Eq. (A2). Should give 0.", "Text"],
 
-Cell["Product distribution of the hidden flips, the model distribution of Eq. (2), and parity averages of a distribution (entry index[n, S] is the average of the parity on the set S).", "Text"],
+Cell["FullSimplify[(1 - 2 qB) - Tanh[beta en/2]]", "Input"],
 
-Cell["coins[q_] := Table[Product[If[y[[j]] == 1, q[[j]], 1 - q[[j]]], {j, Length[q]}], {y, bits[Length[q]]}];
-model[p0_, q_] := With[{n = Length[q], b = coins[q]}, Table[Sum[b[[y]] p0[[xorTable[n][[x, y]]]], {y, 2^n}], {x, 2^n}]];
-parities[p_] := hadamard[Log2[Length[p]]] . p;
-tv[p_, r_] := Total[Abs[p - r]]/2;", "Input"],
+Cell["Three qubits. The eight bitstrings, in the order of the matrix rows. Qubit 1 is the leftmost bit.", "Text"],
 
-Cell["The symbolic test graph: a square 1-2-3-4 with the chord 1-3. Complex conjugation replaces every symbol by its inverse.", "Text"],
+Cell["bits = Tuples[{0, 1}, 3]", "Input"],
 
-Cell["g4 = {{1, 2}, {2, 3}, {3, 4}, {4, 1}, {1, 3}};
-av = {a1, a2, a3, a4, a5}; fv = {f1, f2, f3, f4}; qv = {q1, q2, q3, q4};
-conj[x_] := (x /. Complex[u_, v_] :> Complex[u, -v]) /. Thread[Join[av, fv] -> 1/Join[av, fv]];
-cos2[x_] := (x^2 + x^-2)/2; sin2[x_] := (x^2 - x^-2)/(2 I); tan2[x_] := sin2[x]/cos2[x];
-zeroQ[x_] := AllTrue[Flatten[{Expand[x]}], # === 0 &];", "Input"],
+Cell["The thermal state is a product: bit j is 1 with probability q_j, independently. B_q(y) of Eq. (A1) for the eight strings y.", "Text"],
 
-Cell["Its output distribution p0, the model p_q and all parity averages, as exact expressions.", "Text"],
+Cell["qs = {q1, q2, q3};
+Bq = Table[Product[qs[[j]]^bits[[y, j]] (1 - qs[[j]])^(1 - bits[[y, j]]), {j, 3}], {y, 8}]", "Input"],
 
-Cell["amp4 = amplitudes[4, g4, av, fv];
-p04 = Expand[amp4 conj[amp4]];
-pq4 = model[p04, qv];
-c4 = Expand[parities[p04]];
-m4 = parities[pq4];", "Input"],
+Cell["It is normalized. Should give 1.", "Text"],
 
-Cell["A numerical circuit with random angles at 30 digits, for the larger graphs.", "Text"],
+Cell["Simplify[Total[Bq]]", "Input"],
 
-Cell["numCircuit[n_, edges_, th_, ph_] := Abs[amplitudes[n, edges, Exp[I th], Exp[I ph]]]^2;
-rnd[k_, lo_, hi_] := RandomReal[Rationalize[{lo, hi}], k, WorkingPrecision -> 30];
-SeedRandom[2026];", "Input"],
+Cell["The average of the sign (-1)^y_j over B_q is the polarization 1 - 2 q_j, Eq. (A2). Should give {0, 0, 0}.", "Text"],
 
-Cell["1. Model (Appendix A, Secs. 1 and 2)", "Section"],
+Cell["Simplify[Table[Sum[Bq[[y]] (-1)^bits[[y, j]], {y, 8}], {j, 3}] - (1 - 2 qs)]", "Input"],
 
-Cell["U = H D H is a product of rotations about X. Three qubits on a path, symbolic angles.", "Text"],
+Cell["A 2. Propagation of bit flips", "Subsection"],
 
-Cell["x3[j_] := KroneckerProduct @@ ReplacePart[Table[IdentityMatrix[2], 3], j -> {{0, 1}, {1, 0}}];
-u3 = hadamard[3] . DiagonalMatrix[diagonal[3, {{1, 2}, {2, 3}}, Exp[I {t1, t2}], Exp[I {h1, h2, h3}]]] . hadamard[3]/8;
-u3x = MatrixExp[I t1 x3[1] . x3[2]] . MatrixExp[I t2 x3[2] . x3[3]] . MatrixExp[I h1 x3[1]] . MatrixExp[I h2 x3[2]] . MatrixExp[I h3 x3[3]];
-check[\"A-01  U = H D H equals the product of X rotations, Eq. (A3)\", AllTrue[Flatten[FullSimplify[ExpToTrig[u3 - u3x]]], # === 0 &]]", "Input"],
+Cell["Single-qubit matrices.", "Text"],
 
-Cell["Flipping an input bit equals flipping the output bit. The full matrix of U on the four-qubit graph.", "Text"],
+Cell["had = {{1, 1}, {1, -1}}/Sqrt[2];
+px = {{0, 1}, {1, 0}};
+pz = {{1, 0}, {0, -1}};
+id = IdentityMatrix[2];", "Input"],
 
-Cell["u4 = hadamard[4] . DiagonalMatrix[diagonal[4, g4, av, fv]] . hadamard[4]/16;
-check[\"A-02  <x|U|y> = <x XOR y|U|0>, Eq. (A4)\", zeroQ[Table[u4[[x, y]] - amp4[[xorTable[4][[x, y]]]], {x, 16}, {y, 16}]]]", "Input"],
+Cell["Pauli operators on each of the three qubits.", "Text"],
 
-Cell["The measured distribution of the dressed thermal state is p0 with independent flips.", "Text"],
+Cell["X1 = KroneckerProduct[px, id, id]; X2 = KroneckerProduct[id, px, id]; X3 = KroneckerProduct[id, id, px];
+Z1 = KroneckerProduct[pz, id, id]; Z2 = KroneckerProduct[id, pz, id]; Z3 = KroneckerProduct[id, id, pz];", "Input"],
 
-Cell["rho4 = u4 . DiagonalMatrix[coins[qv]] . Transpose[conj[u4]];
-check[\"A-03  diagonal of U rho0 U^dagger equals Eq. (2)\", zeroQ[Diagonal[rho4] - pq4]]", "Input"],
+Cell["The chain 1 - 2 - 3. The exponent of the diagonal part D of Eq. (1): two gates and three vertex phases. Its eight diagonal entries.", "Text"],
 
-Cell["2. Total variation distance (Appendix A, Secs. 3 and 4)", "Section"],
+Cell["gen = th12 Z1 . Z2 + th23 Z2 . Z3 + ph1 Z1 + ph2 Z2 + ph3 Z3;
+Diagonal[gen]", "Input"],
 
-Cell["Half the sum of absolute differences equals the largest difference over all 256 events of three bits. Random distributions with rational entries, so the comparison is exact.", "Text"],
+Cell["The circuit U = H D H of Eq. (1), with a Hadamard gate on every qubit.", "Text"],
 
-Cell["randDist[k_] := (#/Total[#]) &[RandomInteger[{1, 100}, k]];
-events3 = Tuples[{0, 1}, 8];
-check[\"A-04  TV as a maximum over events, Eq. (A8)\", AllTrue[Table[With[{p = randDist[8], r = randDist[8]}, tv[p, r] == Max[Abs[events3 . (p - r)]]], {20}], TrueQ]]", "Input"],
+Cell["Dmat = DiagonalMatrix[Exp[I Diagonal[gen]]];
+Hwall = KroneckerProduct[had, had, had];
+U = Hwall . Dmat . Hwall;", "Input"],
 
-Cell["A channel does not increase the distance. Random channels from 8 inputs to 8 outputs.", "Text"],
+Cell["The Hadamard gate turns Z into X. Should give a zero matrix.", "Text"],
 
-Cell["randChannel[k_] := Transpose[Table[randDist[k], {k}]];
-check[\"A-05  contraction under a channel, Eq. (A10)\", AllTrue[Table[With[{p = randDist[8], r = randDist[8], w = randChannel[8]}, tv[w . p, w . r] <= tv[p, r]], {500}], TrueQ]]", "Input"],
+Cell["had . pz . had - px", "Input"],
 
-Cell["3. Visibility and factorization (Appendix A, Secs. 6 and 7)", "Section"],
+Cell["So U is the same product with X in place of Z, Eq. (A3). Build it that way.", "Text"],
 
-Cell["The single-qubit coefficient is a product of cosines, one for the vertex phase and one for each gate on the qubit. The graph has a triangle and a four-cycle, and the formula holds for every qubit.", "Text"],
+Cell["Ux = MatrixExp[I th12 X1 . X2] . MatrixExp[I th23 X2 . X3] . MatrixExp[I ph1 X1] . MatrixExp[I ph2 X2] . MatrixExp[I ph3 X3];", "Input"],
 
-Cell["cFormula4 = Table[cos2[fv[[j]]] Product[If[MemberQ[g4[[e]], j], cos2[av[[e]]], 1], {e, 5}], {j, 4}];
-check[\"A-06  c_j = cos(2 phi_j) prod cos(2 theta_jk), Eq. (4)\", zeroQ[Table[c4[[index[4, {j}]]], {j, 4}] - cFormula4]]", "Input"],
+Cell["The two forms agree. Should give True.", "Text"],
 
-Cell["Every parity average factorizes into the circuit coefficient and the polarizations. All 16 sets, symbolic occupations.", "Text"],
+Cell["AllTrue[Flatten[Simplify[ExpToTrig[U - Ux]]], # === 0 &]", "Input"],
 
-Cell["rProd4 = Table[Product[If[s[[j]] == 1, 1 - 2 qv[[j]], 1], {j, 4}], {s, bits[4]}];
-check[\"A-07  m_S = c_S prod r_j for every set S, Eq. (A16)\", zeroQ[Expand[m4 - c4 rProd4]]]", "Input"],
+Cell["U commutes with a bit flip on any qubit. Should give True (qubit 2 shown; try X1 and X3).", "Text"],
 
-Cell["4. Two-sided bound (Appendix A, Sec. 8)", "Section"],
+Cell["AllTrue[Flatten[Simplify[ExpToTrig[U . X2 - X2 . U]]], # === 0 &]", "Input"],
 
-Cell["The four-qubit graph with random angles, and the model as a function of the occupations.", "Text"],
+Cell["A table of the XOR of two strings: entry (a, b) is the position of the string bits[[a]] XOR bits[[b]].", "Text"],
 
-Cell["th4 = rnd[5, 0.1, 0.6]; ph4 = rnd[4, 0.1, 0.6];
-p04n = numCircuit[4, g4, th4, ph4];
-c4n = Table[parities[p04n][[index[4, {j}]]], {j, 4}];
-pair[] := {rnd[4, 0.01, 0.6], rnd[4, 0.01, 0.6]};", "Input"],
+Cell["xorTable = Table[FromDigits[BitXor[bits[[a]], bits[[b]]], 2] + 1, {a, 8}, {b, 8}];
+xorTable // MatrixForm", "Input"],
 
-Cell["The distance between two models lies between the largest single-qubit gap and the sum of the gaps of the occupations.", "Text"],
+Cell["The output distribution p0 of the all-zero input: squared moduli of the first column of U. The angles are real. Shown is the probability of the string 000; the other seven have the same structure.", "Text"],
 
-Cell["check[\"A-08  max |c_j||dq_j| <= TV <= sum |dq_j|, Eq. (6), 2000 random pairs\", AllTrue[Table[With[{u = pair[]}, With[{d = tv[model[p04n, u[[1]]], model[p04n, u[[2]]]]}, Max[Abs[c4n] Abs[u[[1]] - u[[2]]]] <= d + 10^-20 && d <= Total[Abs[u[[1]] - u[[2]]]] + 10^-20]], {2000}], TrueQ]]", "Input"],
+Cell["p0 = Simplify[ComplexExpand[U[[All, 1]] Conjugate[U[[All, 1]]]]];
+p0[[1]]", "Input"],
 
-Cell["The same distance between the bounds built from all parities.", "Text"],
+Cell["It is normalized. Should give 1.", "Text"],
 
-Cell["check[\"A-09  parity bounds on TV, Eq. (A19), 2000 random pairs\", AllTrue[Table[With[{u = pair[]}, With[{d = tv[model[p04n, u[[1]]], model[p04n, u[[2]]]], dm = parities[model[p04n, u[[1]]]] - parities[model[p04n, u[[2]]]]}, Max[Abs[dm]]/2 <= d + 10^-20 && d <= Sqrt[Total[dm^2]]/2 + 10^-20]], {2000}], TrueQ]]", "Input"],
+Cell["Simplify[Total[p0]]", "Input"],
 
-Cell["The worked example of the text: a chain of three qubits with all angles Pi/8.", "Text"],
+Cell["For input string y the probability of output x is p0 at x XOR y, which follows from Eq. (A4). Should give True.", "Text"],
 
-Cell["chain = {{1, 2}, {2, 3}};
-p0c = RootReduce[FullSimplify[Abs[amplitudes[3, chain, Exp[I {Pi/8, Pi/8}], Exp[I {Pi/8, Pi/8, Pi/8}]]]^2]];
-cc = RootReduce[Table[parities[p0c][[index[3, {j}]]], {j, 3}]];
-qStar = {8/100, 15/100, 5/100}; qOff = {20/100, 31/100, 11/100};
-dpc = RootReduce[model[p0c, qStar] - model[p0c, qOff]];
-tvc = Total[Abs[dpc]]/2;
-dmc = RootReduce[parities[dpc]];
-r3[x_] := Round[N[x], 0.001];
-check[\"A-10  three-qubit example: c = (0.5, 0.354, 0.5), 0.060 <= 0.101 <= 0.340, parity bounds 0.072 and 0.156\", r3[cc] == {0.5, 0.354, 0.5} && r3[{Max[cc Abs[qStar - qOff]], tvc, Total[Abs[qStar - qOff]]}] == {0.06, 0.101, 0.34} && r3[{Max[Abs[dmc]]/2, Sqrt[Total[dmc^2]]/2}] == {0.072, 0.156}]", "Input"],
+Cell["AllTrue[Flatten[Table[Simplify[ComplexExpand[U[[a, b]] Conjugate[U[[a, b]]]] - p0[[xorTable[[a, b]]]]], {a, 8}, {b, 8}]], # === 0 &]", "Input"],
 
-Cell["5. Loss and its minimum (Appendix A, Sec. 9)", "Section"],
+Cell["The model distribution, Eq. (2): p0 with independent flips of the output bits.", "Text"],
 
-Cell["The loss is a sum of absolute values of linear functions. Its minimum over the occupations is the closed formula. Data: exact frequencies of the chain at qStar.", "Text"],
+Cell["pq = Table[Sum[Bq[[y]] p0[[xorTable[[x, y]]]], {y, 8}], {x, 8}];", "Input"],
 
-Cell["sData = RootReduce[(1 - cc (1 - 2 qStar))/2];
-loss1 = Sum[Abs[sData[[j]] - (1 - cc[[j]] (1 - 2 {x1, x2, x3}[[j]]))/2], {j, 3}];
-minimum = NMinimize[{N[loss1], 0 <= x1 <= 1, 0 <= x2 <= 1, 0 <= x3 <= 1}, {x1, x2, x3}];
-closedForm = (1 - (1 - 2 sData)/cc)/2;
-check[\"A-11  the minimum of the loss is Eq. (5)\", Max[Abs[({x1, x2, x3} /. minimum[[2]]) - closedForm]] < 10^-5 && RootReduce[closedForm - qStar] == {0, 0, 0}]", "Input"],
+Cell["The same from the density matrix: the diagonal of U rho0 U^dagger with rho0 the thermal product state. Should give True.", "Text"],
 
-Cell["The loss bounds the distance from both sides.", "Text"],
+Cell["rho0 = DiagonalMatrix[Bq];
+AllTrue[Simplify[ComplexExpand[Diagonal[U . rho0 . ConjugateTranspose[U]]] - pq], # === 0 &]", "Input"],
 
-Cell["loss4[u_] := Total[Abs[c4n (u[[1]] - u[[2]])]];
-check[\"A-12  L/n <= TV <= L/c_min, Eq. (A24), 2000 random pairs\", AllTrue[Table[With[{u = pair[]}, With[{d = tv[model[p04n, u[[1]]], model[p04n, u[[2]]]]}, loss4[u]/4 <= d + 10^-20 && d <= loss4[u]/Min[Abs[c4n]] + 10^-20]], {2000}], TrueQ]]", "Input"],
+Cell["Numbers from here on: all angles Pi/8, the target occupations qStar and a second point qOff of the cube, as in the examples of Appendix A 8 to A 10.", "Text"],
 
-Cell["lossC = Total[Abs[cc (qStar - qOff)]];
-check[\"A-13  three-qubit example: 0.049 <= 0.101 <= 0.415\", r3[{lossC/3, tvc, lossC/Min[cc]}] == {0.049, 0.101, 0.415}]", "Input"],
+Cell["num = {th12 -> Pi/8, th23 -> Pi/8, ph1 -> Pi/8, ph2 -> Pi/8, ph3 -> Pi/8};
+star = {q1 -> 0.08, q2 -> 0.15, q3 -> 0.05};
+off = {q1 -> 0.20, q2 -> 0.31, q3 -> 0.11};
+qSt = qs /. star;
+qOff = qs /. off;", "Input"],
 
-Cell["Statistical efficiency. Standard errors of the closed formula and of the full maximum likelihood (inverse Fisher information of the eight outcome probabilities), for M = 2000.", "Text"],
+Cell["The numerical p0, the model as a function of q1, q2, q3, and the target distribution.", "Text"],
 
-Cell["pSym = model[p0c, {y1, y2, y3}];
-fisher = Table[Sum[D[pSym[[x]], u] D[pSym[[x]], v]/pSym[[x]], {x, 8}], {u, {y1, y2, y3}}, {v, {y1, y2, y3}}];
-at = Thread[{y1, y2, y3} -> qStar];
-seClosed = Sqrt[(1 - (cc (1 - 2 qStar))^2)/(4 cc^2 2000)];
-seFull = Sqrt[Diagonal[Inverse[fisher /. at]]/2000];
-check[\"A-14  standard errors (0.020, 0.031, 0.020) against (0.016, 0.025, 0.016)\", r3[seClosed] == {0.02, 0.031, 0.02} && r3[seFull] == {0.016, 0.025, 0.016}]", "Input"],
+Cell["p0n = N[p0 /. num];
+pqn = Expand[pq /. num // N];
+pStar = pqn /. star;", "Input"],
 
-Cell["At high temperature (all occupations one half) the Fisher information is diagonal with entries 4 c_j^2, and the closed formula is efficient.", "Text"],
+Cell["The eight strings with their probabilities: without flips (p0), at the target (pStar) and at qOff. The flips move probability from the likely strings to the others.", "Text"],
 
-Cell["check[\"A-15  Fisher information at q = 1/2 is 4 c_j^2 delta_jk\", FullSimplify[(fisher /. Thread[{y1, y2, y3} -> 1/2]) - DiagonalMatrix[4 cc^2]] == ConstantArray[0, {3, 3}]]", "Input"],
+Cell["TableForm[Transpose[{StringJoin /@ Map[ToString, bits, {2}], p0n, pStar, pqn /. off}], TableHeadings -> {None, {\"x\", \"p0\", \"target\", \"at qOff\"}}]", "Input"],
 
-Cell["6. Finite-sample guarantees (Appendix A, Sec. 10)", "Section"],
+Cell["A sample of the model by the recipe below Eq. (2): draw z from p0, draw the hidden flips y from the coins, output z XOR y. The frequencies of 10^5 such samples, next to pStar.", "Text"],
 
-Cell["Simulated training on the chain: 400 data sets of M = 2000 strings. The simultaneous interval of Eq. (7) at delta = 0.05 must contain all three occupations in at least 95% of the data sets.", "Text"],
+Cell["SeedRandom[10];
+zs = RandomChoice[p0n -> bits, 10^5];
+ys = Transpose[Table[RandomChoice[{1 - qSt[[j]], qSt[[j]]} -> {0, 1}, 10^5], {j, 3}]];
+xs = BitXor[zs, ys];
+TableForm[Transpose[{N[Table[Count[xs, bits[[x]]], {x, 8}]/10^5], pStar}], TableHeadings -> {None, {\"frequency\", \"target\"}}]", "Input"],
 
-Cell["pTarget = N[model[p0c, qStar]]; signs3 = 1 - 2 bits[3]; mm = 2000;
-half = Sqrt[2 Log[2 3/0.05]/mm]/(2 N[cc]);
-trial[] := With[{mt = Mean[signs3[[RandomChoice[pTarget -> Range[8], mm]]]]}, Max[Abs[(1 - mt/N[cc])/2 - qStar]/half] <= 1];
-coverage = Mean[Boole[Table[trial[], {400}]]];
-check[\"A-16  the interval of Eq. (7) covers all occupations (simulated coverage >= 0.95)\", coverage >= 0.95]", "Input"],
+Cell["A 3. Total variation distance", "Subsection"],
 
-Cell["The numbers of the example: bound 0.033 at M = 10^5, and M >= 4.5 x 10^4 for a distance below 0.05.", "Text"],
+Cell["The definition, Eq. (A6): half the sum of the absolute differences of the probabilities.", "Text"],
 
-Cell["check[\"A-17  Eq. (A26) gives 0.033, and the sample count below it gives 4.5 x 10^4\", r3[Sqrt[2 Log[120]/10^5] Total[1/(2 cc)]] == 0.033 && Round[N[Log[120]/(2 0.05^2) Total[1/cc]^2], 1000] == 45000]", "Input"],
+Cell["tv[p_, r_] := Total[Abs[p - r]]/2", "Input"],
 
-Cell["7. Relative guarantee for rare events (Appendix A, Sec. 11)", "Section"],
+Cell["The model at qOff, and the difference d(x) between target and model for the eight strings.", "Text"],
 
-Cell["The ratio of the probabilities of any string under two models is bounded by Exp[kappa]. Then the same holds for any event.", "Text"],
+Cell["pOff = pqn /. off;
+d = pStar - pOff", "Input"],
 
-Cell["kap[u_] := MapThread[Max[Abs[Log[#1/#2]], Abs[Log[(1 - #1)/(1 - #2)]]] &, u];
-check[\"A-18  Exp[-kappa] <= p_q(x)/p_q*(x) <= Exp[kappa], Eq. (A29), 2000 random pairs\", AllTrue[Table[With[{u = pair[]}, Max[Abs[Log[model[p04n, u[[1]]]/model[p04n, u[[2]]]]]] <= Total[kap[u]] + 10^-20], {2000}], TrueQ]]", "Input"],
+Cell["Both distributions sum to 1, so the positive differences and the negative differences have the same total size. Should give two equal numbers.", "Text"],
 
-Cell["For an event on a subset of the bits only the qubits of the subset enter kappa. All subsets, all marginal strings.", "Text"],
+Cell["{Total[Select[d, # > 0 &]], -Total[Select[d, # < 0 &]]}", "Input"],
 
-Cell["marginal[p_, set_] := Map[Total[p[[#]]] &, GatherBy[Range[16], bits[4][[#, set]] &]];
-subsets4 = Rest[Subsets[Range[4]]];
-check[\"A-19  events of a few qubits: kappa summed over those qubits only, 300 random pairs\", AllTrue[Table[With[{u = pair[]}, AllTrue[subsets4, Function[set, Max[Abs[Log[marginal[model[p04n, u[[1]]], set]/marginal[model[p04n, u[[2]]], set]]]] <= Total[kap[u][[set]]] + 10^-20]]], {300}], TrueQ]]", "Input"],
+Cell["Each of them is the distance, Eq. (A7). Compare with the definition. This is the value 0.101 of Appendix A 8.", "Text"],
 
-Cell["The chi-square divergence does not increase under the circuit, and it bounds the error of every event.", "Text"],
+Cell["tv[pStar, pOff]", "Input"],
 
-Cell["chi[p_, r_] := Total[(p - r)^2/r];
-xBound[u_] := Product[1 + (u[[1, j]] - u[[2, j]])^2/(u[[2, j]] (1 - u[[2, j]])), {j, 4}] - 1;
-check[\"A-20  chi-square of the models <= X of the coins, Eq. (A30), 2000 random pairs\", AllTrue[Table[With[{u = pair[]}, chi[model[p04n, u[[1]]], model[p04n, u[[2]]]] <= xBound[u] + 10^-20], {2000}], TrueQ]]", "Input"],
+Cell["Second form, Eq. (A8): the largest difference of the probability of an event. An event is a set of strings; there are 2^8 = 256 of them for three bits. The gap of each event, and the largest gap minus the distance. Should give 0.", "Text"],
 
-Cell["check[\"A-21  |p_q(A) - p_q*(A)| <= Sqrt[X p_q*(A)], Eq. (A31), random pairs and random events\", AllTrue[Table[With[{u = pair[], ev = RandomInteger[1, 16]}, Abs[ev . (model[p04n, u[[1]]] - model[p04n, u[[2]]])] <= Sqrt[xBound[u] ev . model[p04n, u[[2]]]] + 10^-20], {2000}], TrueQ]]", "Input"],
+Cell["events = Subsets[Range[8]];
+gaps = Table[Abs[Total[d[[A]]]], {A, events}];
+Chop[Max[gaps] - tv[pStar, pOff]]", "Input"],
 
-Cell["The derivative of the probability of a string with respect to one occupation is the change of the probability when that bit is flipped, divided by the polarization. Symbolic, for an arbitrary distribution p0 (16 symbols w[1], ..., w[16]), every string and every qubit. By linearity the same holds for every event, which is Eq. (A32).", "Text"],
+Cell["The event that reaches the maximum is the set of strings that are more likely under the target (first list), or its complement. The second list is the event found by the search.", "Text"],
 
-Cell["flipIndex[x_, j_] := FromDigits[ReplacePart[bits[4][[x]], j -> 1 - bits[4][[x, j]]], 2] + 1;
-check[\"A-22  d p_q(x)/d q_j = [p_q(x with bit j flipped) - p_q(x)]/(1 - 2 q_j), Eq. (A32)\", With[{pw = model[Array[w, 16], qv]}, zeroQ[Table[D[pw[[x]], qv[[j]]] (1 - 2 qv[[j]]) - (pw[[flipIndex[x, j]]] - pw[[x]]), {x, 16}, {j, 4}]]]]", "Input"],
+Cell["{Flatten[Position[d, _?Positive]], events[[First[Ordering[gaps, -1]]]]}", "Input"],
 
-Cell["8. Which circuits can be learned (Appendix D)", "Section"],
+Cell["The largest difference for a single string is a different quantity and can be far smaller. A uniform distribution on the first four strings against a uniform one on the last four: a single string differs by 1/4, but the distance is 1.", "Text"],
 
-Cell["Clifford entanglers on a 3 x 3 lattice with random vertex phases. A parity average can be nonzero only on a closed set: every vertex outside the set has an even number of neighbors inside.", "Text"],
+Cell["pa = {1, 1, 1, 1, 0, 0, 0, 0}/4;
+pb = {0, 0, 0, 0, 1, 1, 1, 1}/4;
+{Max[Abs[pa - pb]], tv[pa, pb]}", "Input"],
 
-Cell["lattice[l_] := Join[Flatten[Table[{l (i - 1) + j, l (i - 1) + j + 1}, {i, l}, {j, l - 1}], 1], Flatten[Table[{l (i - 1) + j, l i + j}, {i, l - 1}, {j, l}], 1]];
-closedQ[n_, edges_, s_] := AllTrue[Range[n], s[[#]] == 1 || EvenQ[Count[edges, {#, k_} | {k_, #} /; s[[k]] == 1]] &];
-l3 = lattice[3];
-cCliff = parities[numCircuit[9, l3, ConstantArray[Pi/4, 12], rnd[9, 0, 3]]];
-check[\"D-01  even-cut rule, Eq. (D1): c_S is nonzero only on closed sets (3 x 3 lattice, all 512 sets)\", AllTrue[Range[512], Abs[cCliff[[#]]] < 10^-20 || closedQ[9, l3, bits[9][[#]]] &]]", "Input"],
+Cell["Third form, Eq. (A9): half the largest difference of the average of a function with values between -1 and 1. The best function is the sign of d. Should give 0.", "Text"],
 
-Cell["The smallest non-empty closed set of the L x L lattice has L sites (exhaustive search for L = 2, 3, 4).", "Text"],
+Cell["Chop[Abs[Sign[d] . d]/2 - tv[pStar, pOff]]", "Input"],
 
-Cell["smin[l_] := Min[Total /@ Select[Rest[bits[l^2]], closedQ[l^2, lattice[l], #] &]];
-check[\"D-02  smallest closed set on the L x L lattice has size L, for L = 2, 3, 4\", {smin[2], smin[3], smin[4]} == {2, 3, 4}]", "Input"],
+Cell["Any other such function gives less. 1000 random functions: the largest value found, next to the distance.", "Text"],
 
-Cell["The collision ratio is the sum of the squared coefficients (Parseval).", "Text"],
+Cell["SeedRandom[2];
+{Max[Table[Abs[RandomReal[{-1, 1}, 8] . d]/2, {1000}]], tv[pStar, pOff]}", "Input"],
 
-Cell["check[\"D-03  Z_0 = 2^n sum p0^2 = sum c_S^2, Eq. (D3)\", zeroQ[Expand[16 Total[p04^2] - Total[c4^2]]]]", "Input"],
+Cell["Direct minimization of the distance. The distance between target and model as a function of the three occupations needs all eight output probabilities; for n qubits, 2^n of them. It vanishes at the target. Should give 0.", "Text"],
 
-Cell["Coefficients of sets at distance three or more multiply. A path of six qubits with random angles: sets {1} and {4}, {1,2} and {5,6}.", "Text"],
+Cell["tvq = tv[pStar, pqn];
+Chop[tvq /. star]", "Input"],
 
-Cell["path6 = Table[{j, j + 1}, {j, 5}];
-c6 = parities[numCircuit[6, path6, rnd[5, 0.1, 0.6], rnd[6, 0.1, 0.6]]];
-check[\"D-04  c of a union of separated sets is the product, Appendix D 2\", Abs[c6[[index[6, {1, 4}]]] - c6[[index[6, {1}]]] c6[[index[6, {4}]]]] < 10^-20 && Abs[c6[[index[6, {1, 2, 5, 6}]]] - c6[[index[6, {1, 2}]]] c6[[index[6, {5, 6}]]]] < 10^-20]", "Input"],
+Cell["It cannot be estimated from few samples. 20 samples of the target against the target itself: the distance between the frequencies and the true distribution, averaged over 2000 repetitions. The paper quotes 0.22.", "Text"],
 
-Cell["The lower bound on the collision ratio from a set of qubits at pairwise distance three or more. 3 x 3 lattice (corners 1 and 9), a ring of eight (qubits 1 and 5), the path of six (qubits 1 and 4).", "Text"],
+Cell["SeedRandom[4];
+Mean[Table[few = RandomChoice[pStar -> Range[8], 20]; tv[N[Table[Count[few, x], {x, 8}]/20], pStar], {2000}]]", "Input"],
 
-Cell["budgetQ[n_, edges_, set_, d_] := With[{c = parities[numCircuit[n, edges, rnd[Length[edges], 0.1, 0.6], rnd[n, 0.1, 0.6]]]}, With[{z = Total[c^2], cj = Table[c[[index[n, {j}]]], {j, n}]}, z >= Product[1 + cj[[j]]^2, {j, set}] && Product[1 + cj[[j]]^2, {j, set}] >= (1 + Min[cj^2])^Ceiling[n/(d^2 + 1)]]];
-ring8 = Table[{j, Mod[j, 8] + 1}, {j, 8}];
-check[\"D-05  Z_0 >= prod (1 + c_j^2) >= (1 + c_min^2)^ceil(n/(d^2+1)), Eq. (D4)\", budgetQ[9, l3, {1, 9}, 4] && budgetQ[8, ring8, {1, 5}, 2] && budgetQ[6, path6, {1, 4}, 2]]", "Input"],
+Cell["It is not jointly convex. For a convex function the value at the midpoint of two points is at most the mean of the two values. 4000 random pairs of points of the cube: the fraction that violates this (the paper quotes a quarter), and the largest violation.", "Text"],
 
-Cell["9. Relative entropy (Supplemental Material, Sec. S1)", "Section"],
+Cell["SeedRandom[11];
+viol = Table[ra = RandomReal[{0, 1}, 3]; rb = RandomReal[{0, 1}, 3]; (tvq /. Thread[qs -> (ra + rb)/2]) - ((tvq /. Thread[qs -> ra]) + (tvq /. Thread[qs -> rb]))/2, {4000}];
+{N[Count[viol, v_ /; v > 10^-9]/Length[viol]], Max[viol]}", "Input"],
 
-Cell["The relative entropy between two models lies between the average of the single-bit relative entropies and the sum over the coins.", "Text"],
+Cell["A 4. Contraction under channels", "Subsection"],
 
-Cell["kl2[x_, y_] := x Log[x/y] + (1 - x) Log[(1 - x)/(1 - y)];
-klFull[p_, r_] := Total[p Log[p/r]];
-sBit[u_] := (1 - c4n (1 - 2 u))/2;
-check[\"S1-01  two-sided bound on the relative entropy, Eq. (S2), 2000 random pairs\", AllTrue[Table[With[{u = pair[]}, With[{k = klFull[model[p04n, u[[1]]], model[p04n, u[[2]]]]}, Mean[MapThread[kl2, {sBit[u[[1]]], sBit[u[[2]]]}]] <= k + 10^-20 && k <= Total[MapThread[kl2, u]] + 10^-20]], {2000}], TrueQ]]", "Input"],
+Cell["A channel is a matrix of non-negative entries whose columns sum to 1. A random channel on eight strings.", "Text"],
 
-Cell["The single-qubit likelihood loss has its only stationary point at the closed formula.", "Text"],
+Cell["SeedRandom[12];
+Wrand = Transpose[Table[#/Total[#] &[RandomReal[{0, 1}, 8]], {8}]];
+Total[Wrand]", "Input"],
+
+Cell["Applied to the target and to the model at qOff, it brings them closer, Eq. (A10). Distance after the channel, distance before.", "Text"],
+
+Cell["{tv[Wrand . pStar, Wrand . pOff], tv[pStar, pOff]}", "Input"],
+
+Cell["The first channel that we use is the circuit acting on the hidden flips, Eq. (A11): W[[x, y]] = p0 at x XOR y.", "Text"],
+
+Cell["W = Table[p0n[[xorTable[[x, y]]]], {x, 8}, {y, 8}];
+MatrixForm[Round[W, 0.001]]", "Input"],
+
+Cell["Each column sums to 1, and W applied to the coins gives the model for every q. Should give {True, True}.", "Text"],
+
+Cell["{AllTrue[Total[W], Abs[# - 1] < 10^-12 &], AllTrue[Chop[Expand[W . Bq - pqn]], # === 0 &]}", "Input"],
+
+Cell["The second channel is the measurement of one qubit: it keeps bit j and discards the others. For qubit 1 it is a matrix of two rows (outcome 0, outcome 1) and eight columns.", "Text"],
+
+Cell["keep1 = {1 - bits[[All, 1]], bits[[All, 1]]};
+MatrixForm[keep1]", "Input"],
+
+Cell["A 5. Single-qubit tests", "Subsection"],
+
+Cell["The probability that output bit j reads 1, for the model (three functions of q) and for the target.", "Text"],
+
+Cell["sModel = Chop[Table[Sum[pqn[[x]] bits[[x, j]], {x, 8}], {j, 3}]];
+sStar = sModel /. star;
+{sModel, sStar}", "Input"],
+
+Cell["The event 'bit j reads 1'. Its gap at qOff for j = 1, 2, 3, and the distance. Each gap is below the distance, Eq. (A12).", "Text"],
+
+Cell["{Abs[sStar - sModel] /. off, tvq /. off}", "Input"],
+
+Cell["These gaps are three of the 256 gaps of A 3. The event 'bit 1 reads 1' is the set of strings 5 to 8. Should give 0.", "Text"],
+
+Cell["Chop[Abs[Total[d[[{5, 6, 7, 8}]]]] - (Abs[sStar - sModel] /. off)[[1]]]", "Input"],
+
+Cell["The same number from the contraction under the measurement of qubit 1. Should give 0.", "Text"],
+
+Cell["Chop[tv[keep1 . pStar, keep1 . pOff] - (Abs[sStar - sModel] /. off)[[1]]]", "Input"],
+
+Cell["The bound holds at random points of the cube. Should give True.", "Text"],
+
+Cell["SeedRandom[3];
+AllTrue[Table[rp = Thread[qs -> RandomReal[{0, 1}, 3]]; Max[Abs[sStar - sModel] /. rp] <= (tvq /. rp) + 10^-12, {2000}], TrueQ]", "Input"],
+
+Cell["A 6. Single-qubit marginal and visibility", "Subsection"],
+
+Cell["One qubit by hand first, U = Exp[I ph X]. Its output probabilities for the input 0.", "Text"],
+
+Cell["u1 = MatrixExp[I ph px] . {1, 0};
+p01 = Simplify[ComplexExpand[u1 Conjugate[u1]]]", "Input"],
+
+Cell["The average of the sign is Cos[2 ph]: the coefficient c of one qubit.", "Text"],
+
+Cell["Simplify[p01[[1]] - p01[[2]]]", "Input"],
+
+Cell["A flip with probability q gives the outcome 1 with probability (1 - c (1 - 2 q))/2, Eq. (A13). Should give 0.", "Text"],
+
+Cell["Simplify[(p01[[2]] (1 - q) + p01[[1]] q) - (1 - Cos[2 ph] (1 - 2 q))/2]", "Input"],
+
+Cell["Three qubits. The single-qubit averages of p0 with symbolic angles. Compare with Eq. (4): the vertex phase times the gates that touch the qubit. Qubit 2 has two gates.", "Text"],
+
+Cell["cvec = Table[Simplify[Sum[p0[[x]] (-1)^bits[[x, j]], {x, 8}]], {j, 3}]", "Input"],
+
+Cell["The operator step behind it, Eq. (A14): U^dagger Z1 U equals Z1 times the doubled rotations that contain X1. Should give True.", "Text"],
+
+Cell["AllTrue[Flatten[Simplify[ExpToTrig[ComplexExpand[ConjugateTranspose[Ux] . Z1 . Ux] - Z1 . MatrixExp[2 I ph1 X1] . MatrixExp[2 I th12 X1 . X2]]]], # === 0 &]", "Input"],
+
+Cell["The probability that output bit j reads 1, from the full symbolic model, minus Eq. (A13). Should give {0, 0, 0}: the marginal of bit j is linear in q_j and does not contain the other occupations.", "Text"],
+
+Cell["sSym = Table[Sum[pq[[x]] bits[[x, j]], {x, 8}], {j, 3}];
+Simplify[sSym - (1 - cvec (1 - 2 qs))/2]", "Input"],
+
+Cell["The magnetization of output bit 1 as a quantum expectation value in the measured state. It is the coefficient times the polarization, m = c r.", "Text"],
+
+Cell["Simplify[ComplexExpand[Tr[U . rho0 . ConjugateTranspose[U] . Z1]]]", "Input"],
+
+Cell["The coefficients at the numerical angles: the values (0.5, 0.354, 0.5) of Appendix A 8.", "Text"],
+
+Cell["cn = N[cvec /. num]", "Input"],
+
+Cell["At the Clifford angle Pi/4 of a gate the coefficient vanishes, and the marginals of the two qubits of the gate are 1/2 for every occupation: the single-qubit statistics carry no information.", "Text"],
+
+Cell["Simplify[sSym[[{1, 2}]] /. th12 -> Pi/4]", "Input"],
+
+Cell["A 7. Parity averages of any set of qubits", "Subsection"],
+
+Cell["The seven non-empty sets of qubits.", "Text"],
+
+Cell["sets = Rest[Subsets[{1, 2, 3}]]", "Input"],
+
+Cell["The parity of a set S on each of the eight strings: one row per set.", "Text"],
+
+Cell["chi = Table[(-1)^Total[bits[[x, S]]], {S, sets}, {x, 8}];
+MatrixForm[chi]", "Input"],
+
+Cell["The coefficients c_S of the circuit: the parity averages of p0. The single-qubit ones are Eq. (4). The pair {1, 3} has a common neighbor, and its coefficient is not a single product (A 12).", "Text"],
+
+Cell["cS = Simplify[chi . p0];
+setNames = ToString /@ sets;
+TableForm[Transpose[{setNames, cS}]]", "Input"],
+
+Cell["The parity averages m_S of the model, divided by c_S. Compare with Eq. (A16): the result is the product of the polarizations 1 - 2 q_j of the qubits in S, for every set.", "Text"],
+
+Cell["mS = chi . pq;
+TableForm[Transpose[{setNames, Factor[Simplify[mS/cS]]}]]", "Input"],
+
+Cell["Numbers at the target. Temperature suppresses the averages of larger sets more: the factor is a product of more polarizations.", "Text"],
+
+Cell["TableForm[Transpose[{setNames, N[cS /. num], N[mS /. num /. star]}], TableHeadings -> {None, {\"S\", \"c_S\", \"m_S at target\"}}]", "Input"],
+
+Cell["Parities as a basis. Together with the constant function they are orthogonal: the 8 x 8 matrix of their products.", "Text"],
+
+Cell["chiAll = Prepend[chi, ConstantArray[1, 8]];
+MatrixForm[chiAll . Transpose[chiAll]]", "Input"],
+
+Cell["So a distribution is fixed by its parity averages. Rebuild the model from them, Eq. (A18). Should give True.", "Text"],
+
+Cell["AllTrue[Simplify[Transpose[chiAll] . (chiAll . pq)/8 - pq], # === 0 &]", "Input"],
+
+Cell["Parities as tests, Eq. (A19): half the largest parity gap, the distance, half the root of the sum of the squared gaps. Between target and qOff the paper quotes 0.072, 0.101, 0.156.", "Text"],
+
+Cell["dm = chi . (pStar - pOff);
+{Max[Abs[dm]]/2, tv[pStar, pOff], Sqrt[Total[dm^2]]/2}", "Input"],
+
+Cell["The example of two qubits with one gate and no vertex phases. Its output distribution on 00, 01, 10, 11.", "Text"],
+
+Cell["u2 = MatrixExp[I th KroneckerProduct[px, px]] . {1, 0, 0, 0};
+p02 = Simplify[ComplexExpand[u2 Conjugate[u2]]]", "Input"],
+
+Cell["The model with polarizations r1 and r2: its averages m_1, m_2, m_12.", "Text"],
+
+Cell["bits2 = Tuples[{0, 1}, 2];
+B2 = Table[Product[((1 - {r1, r2}[[j]])/2)^bits2[[y, j]] ((1 + {r1, r2}[[j]])/2)^(1 - bits2[[y, j]]), {j, 2}], {y, 4}];
+pq2 = Table[Sum[B2[[y]] p02[[FromDigits[BitXor[bits2[[x]], bits2[[y]]], 2] + 1]], {y, 4}], {x, 4}];
+m2 = Simplify[{pq2 . (-1)^bits2[[All, 1]], pq2 . (-1)^bits2[[All, 2]], pq2 . (-1)^Total[bits2, {2}]}]", "Input"],
+
+Cell["At the Clifford angle the distribution contains only the product r1 r2. The inputs (1/2, 1/2) and (1/3, 3/4) give the same four probabilities, and no number of samples separates them.", "Text"],
+
+Cell["{pq2 /. {th -> Pi/4, r1 -> 1/2, r2 -> 1/2}, pq2 /. {th -> Pi/4, r1 -> 1/3, r2 -> 3/4}}", "Input"],
+
+Cell["Away from it, the ratio m_12/(m_1 m_2) does not contain the polarizations and returns the angle.", "Text"],
+
+Cell["Simplify[m2[[3]]/(m2[[1]] m2[[2]])]", "Input"],
+
+Cell["A 8. Two-sided bound", "Subsection"],
+
+Cell["Upper bound. Two coins with probabilities a and b of showing 1 are at the distance |a - b|. Should give 0.", "Text"],
+
+Cell["Simplify[tv[{1 - a, a}, {1 - b, b}] - Abs[a - b], Element[a | b, Reals]]", "Input"],
+
+Cell["Change one coin of three: q1 becomes t1, the others stay. The distance of the two product distributions is |q1 - t1|. Should give 0.", "Text"],
+
+Cell["Bt1 = Bq /. q1 -> t1;
+FullSimplify[tv[Bq, Bt1] - Abs[q1 - t1], 0 < q1 < 1 && 0 < q2 < 1 && 0 < q3 < 1 && 0 < t1 < 1]", "Input"],
+
+Cell["Change the coins one at a time, from qOff to the target: four product distributions, three steps.", "Text"],
+
+Cell["steps = {Bq /. Thread[qs -> qOff], Bq /. Thread[qs -> {qSt[[1]], qOff[[2]], qOff[[3]]}], Bq /. Thread[qs -> {qSt[[1]], qSt[[2]], qOff[[3]]}], Bq /. Thread[qs -> qSt]};", "Input"],
+
+Cell["The distance of each step equals the change of that coin. Should give two equal lists.", "Text"],
+
+Cell["{Table[tv[steps[[k]], steps[[k + 1]]], {k, 3}], Abs[qOff - qSt]}", "Input"],
+
+Cell["The chain of inequalities of A 8: distance of the models, distance of the coins [Eq. (A20), contraction under W], sum of the changes (triangle inequality). Increasing order expected.", "Text"],
+
+Cell["{tvq /. off, tv[steps[[1]], steps[[4]]], Total[Abs[qOff - qSt]]}", "Input"],
+
+Cell["Both bounds together, Eq. (A22) [Eq. (6) of the main text]. The paper quotes 0.060 <= 0.101 <= 0.340.", "Text"],
+
+Cell["{Max[Abs[cn] Abs[qOff - qSt]], tvq /. off, Total[Abs[qOff - qSt]]}", "Input"],
+
+Cell["The same at 2000 random points of the cube. Should give True.", "Text"],
+
+Cell["SeedRandom[6];
+AllTrue[Table[rv = RandomReal[{0, 1}, 3]; Max[Abs[cn] Abs[rv - qSt]] - 10^-12 <= (tvq /. Thread[qs -> rv]) <= Total[Abs[rv - qSt]] + 10^-12, {2000}], TrueQ]", "Input"],
+
+Cell["The three quantities along the straight line from the target (u = 0) through qOff (u = 1): lower bound, distance, upper bound. All three vanish only at the target.", "Text"],
+
+Cell["line = Thread[qs -> qSt + u (qOff - qSt)];
+Plot[{Max[Abs[cn] Abs[qOff - qSt]] Abs[u], tvq /. line, Total[Abs[qOff - qSt]] Abs[u]}, {u, -0.4, 2}, PlotLegends -> {\"lower bound\", \"distance\", \"upper bound\"}, AxesLabel -> {\"u\", None}]", "Input"],
+
+Cell["For one qubit the lower bound is an equality: the distance between the models with occupations q and t is |c| |q - t|. Should give 0.", "Text"],
+
+Cell["p1q = {p01[[1]] (1 - q) + p01[[2]] q, p01[[2]] (1 - q) + p01[[1]] q};
+Simplify[tv[p1q, p1q /. q -> t] - Abs[(q - t) Cos[2 ph]], Element[ph | q | t, Reals]]", "Input"],
+
+Cell["A 9. Loss and its minimum", "Subsection"],
+
+Cell["One term of the loss of Eq. (A23): the gap between the measured frequency st of the outcome 1 and the model frequency. c is the coefficient of the qubit, q its occupation.", "Text"],
 
 Cell["sOne = (1 - c (1 - 2 q))/2;
-lossOne = -(st Log[sOne] + (1 - st) Log[1 - sOne]);
-check[\"S1-02  the likelihood loss, Eq. (S3), is stationary at Eq. (5) and convex\", Simplify[(q /. First[Solve[D[lossOne, q] == 0, q]]) - (1 - (1 - 2 st)/c)/2] === 0 && Simplify[D[lossOne, {q, 2}] - c^2 (st/sOne^2 + (1 - st)/(1 - sOne)^2)] === 0]", "Input"],
+absOne = Abs[st - sOne]", "Input"],
 
-Cell["The inequality used for the sample count, and Pinsker's inequality.", "Text"],
+Cell["The term vanishes where the model frequency equals the measured one. Solve for q, and write the frequency through the magnetization, st = (1 - mt)/2. The result is the training formula, Eq. (5).", "Text"],
 
-Cell["check[\"S1-03  kl(a||b) <= (a - b)^2/(b (1 - b)), 5000 random pairs\", AllTrue[Table[With[{x = RandomReal[{0.001, 0.999}], y = RandomReal[{0.001, 0.999}]}, kl2[x, y] <= (x - y)^2/(y (1 - y)) + 10^-12], {5000}], TrueQ]]", "Input"],
+Cell["solAbs = Solve[sOne == st, q];
+Simplify[q /. First[solAbs] /. st -> (1 - mt)/2]", "Input"],
 
-Cell["check[\"S1-04  TV <= Sqrt[KL/2] between two models, 2000 random pairs\", AllTrue[Table[With[{u = pair[]}, tv[model[p04n, u[[1]]], model[p04n, u[[2]]]] <= Sqrt[klFull[model[p04n, u[[1]]], model[p04n, u[[2]]]]/2] + 10^-20], {2000}], TrueQ]]", "Input"],
+Cell["A squared gap has its minimum at the same place: the formula does not depend on how the gap is measured.", "Text"],
 
-Cell["10. Circuit coefficients of parity averages (Appendix A, Secs. 12 and 13, Appendix F, and Sec. S2)", "Section"],
+Cell["Simplify[Solve[D[(st - sOne)^2, q] == 0, q] /. st -> (1 - mt)/2]", "Input"],
 
-Cell["The cut terms of a set S: edges with one end in S, and vertex terms inside S. Each term is stored as {list of its vertices, cos(2 angle), sin(2 angle)}.", "Text"],
+Cell["The term as a function of q for c = 1/2 and three measured frequencies. Each curve is convex with one zero. For st = 0.2 the zero is outside the range, because the model only reaches frequencies between 1/4 and 3/4.", "Text"],
 
-Cell["cutTerms[set_] := Join[Table[If[Length[Intersection[g4[[e]], set]] == 1, {g4[[e]], cos2[av[[e]]], sin2[av[[e]]]}, Nothing], {e, 5}], Table[{{j}, cos2[fv[[j]]], sin2[fv[[j]]]}, {j, set}]];", "Input"],
+Cell["Plot[Evaluate[Table[absOne /. {c -> 1/2, st -> v}, {v, {0.3, 0.45, 0.2}}]], {q, -0.2, 1}, PlotLegends -> {\"st = 0.3\", \"st = 0.45\", \"st = 0.2\"}, AxesLabel -> {\"q\", \"gap\"}]", "Input"],
 
-Cell["The cut-term formula: an average over uniformly random bits of a product of phases.", "Text"],
+Cell["Clipping. For st = 1/5 and c = 1/2 the formula gives a negative occupation.", "Text"],
 
-Cell["cutFormula[set_] := With[{t = cutTerms[set]}, Mean[Table[Product[w[[2]] - I w[[3]] Product[s[[v]], {v, w[[1]]}], {w, t}], {s, 1 - 2 bits[4]}]]];
-check[\"A-23  cut-term formula for c_S, Eq. (A33), all 15 sets\", zeroQ[Table[c4[[index[4, set]]] - cutFormula[set], {set, subsets4}]]]", "Input"],
+Cell["(1 - (1 - 2/5)/(1/2))/2", "Input"],
 
-Cell["The expansion over even subsets of the cut terms: subsets in which every vertex appears an even number of times.", "Text"],
+Cell["The minimum of the term over the allowed range 0 <= q <= 1 is at the end point 0, the clipped value.", "Text"],
+
+Cell["Minimize[{absOne /. {c -> 1/2, st -> 1/5}, 0 <= q <= 1}, q]", "Input"],
+
+Cell["The loss against the distance, Eq. (A24), with exact frequencies: loss/n, distance, loss/c_min at qOff. The paper quotes 0.049 <= 0.101 <= 0.415.", "Text"],
+
+Cell["lossOff = Total[Abs[sStar - sModel]] /. off;
+{lossOff/3, tvq /. off, lossOff/Min[Abs[cn]]}", "Input"],
+
+Cell["Statistical efficiency. The standard error of the closed formula for M = 2000 samples, from the variance of the magnetization (A 10). The paper quotes (0.020, 0.031, 0.020).", "Text"],
+
+Cell["Ms = 2000;
+seClosed = Sqrt[(1 - (cn (1 - 2 qSt))^2)/(4 cn^2 Ms)]", "Input"],
+
+Cell["The best possible standard error uses the full distribution. Its Fisher information matrix at the target: entry (j, k) is the sum over x of the product of the derivatives of p with respect to q_j and q_k, divided by p.", "Text"],
+
+Cell["fisher = Table[Sum[D[pqn[[x]], u] D[pqn[[x]], v]/pqn[[x]], {x, 8}], {u, qs}, {v, qs}];
+MatrixForm[fisher /. star]", "Input"],
+
+Cell["The Cramer-Rao bound for M = 2000. The paper quotes (0.016, 0.025, 0.016): the closed formula has an error larger by about a quarter.", "Text"],
+
+Cell["seFull = Sqrt[Diagonal[Inverse[fisher /. star]]/Ms]", "Input"],
+
+Cell["A simulation of both estimators. 300 datasets of 2000 samples; for each, the closed formula and the maximum of the full likelihood, which needs the frequency of each of the eight strings. The cell stores the 300 pairs of answers.", "Text"],
+
+Cell["SeedRandom[5];
+reps = Table[sm = RandomChoice[pStar -> bits, Ms]; qt = (1 - (1 - 2 N[Mean[sm]])/cn)/2; fr = N[Table[Count[sm, bits[[x]]], {x, 8}]/Ms]; {qt, qs /. Last[FindMinimum[{-fr . Log[pqn], 0 <= q1 <= 1 && 0 <= q2 <= 1 && 0 <= q3 <= 1}, Transpose[{qs, Clip[qt, {0.01, 0.99}]}]]]}, {300}];", "Input"],
+
+Cell["Root-mean-square errors of the two estimators over the 300 datasets: closed formula (first row), full likelihood (second row). Compare with seClosed and seFull.", "Text"],
+
+Cell["{Sqrt[Mean[(# - qSt)^2 & /@ reps[[All, 1]]]], Sqrt[Mean[(# - qSt)^2 & /@ reps[[All, 2]]]]}", "Input"],
+
+Cell["The average of the 300 closed-formula answers minus the target: no bias beyond noise.", "Text"],
+
+Cell["Mean[reps[[All, 1]]] - qSt", "Input"],
+
+Cell["At high temperature the difference disappears. At q = 1/2 the Fisher information is diagonal with the entries 4 c_j^2, the inverse variance of the closed formula per sample. Here 4 c_j^2 is (1, 0.5, 1).", "Text"],
+
+Cell["MatrixForm[Chop[fisher /. {q1 -> 0.5, q2 -> 0.5, q3 -> 0.5}]]", "Input"],
+
+Cell["A 10. Finite-sample guarantees", "Subsection"],
+
+Cell["Draw M = 10^5 bitstrings from the target. The first five.", "Text"],
+
+Cell["SeedRandom[1];
+M = 10^5;
+samples = RandomChoice[pStar -> bits, M];
+Take[samples, 5]", "Input"],
+
+Cell["The measured frequency of the outcome 1 for each qubit, and the magnetization.", "Text"],
+
+Cell["sTilde = N[Mean[samples]];
+mTilde = 1 - 2 sTilde", "Input"],
+
+Cell["The training formula, Eq. (5), and its error against the target occupations (0.08, 0.15, 0.05).", "Text"],
+
+Cell["qTilde = (1 - mTilde/cn)/2;
+{qTilde, qTilde - qSt}", "Input"],
+
+Cell["The same from a numerical minimization of the loss of Eq. (A23). The minimum should be 0 and the minimizer should equal qTilde.", "Text"],
+
+Cell["NMinimize[{Total[Abs[sTilde - sModel]], 0 <= q1 <= 1 && 0 <= q2 <= 1 && 0 <= q3 <= 1}, qs]", "Input"],
+
+Cell["The confidence radius of Eq. (7) for delta = 0.05. Every error above should be smaller in modulus.", "Text"],
+
+Cell["radius = Sqrt[2 Log[2 3/0.05]/M]/(2 Abs[cn])", "Input"],
+
+Cell["The standard error expected from the variance, Sqrt[(1 - m^2)/M]/(2 |c|). The errors above are of this size; the radius is a guarantee for the worst case and is larger.", "Text"],
+
+Cell["Sqrt[(1 - (cn (1 - 2 qSt))^2)/M]/(2 Abs[cn])", "Input"],
+
+Cell["How often does the interval hold? 400 datasets of 2000 samples: the fraction in which all three errors are inside the radius of Eq. (7). It should be at least 0.95.", "Text"],
+
+Cell["SeedRandom[13];
+radius2000 = Sqrt[2 Log[2 3/0.05]/2000]/(2 Abs[cn]);
+N[Mean[Table[sm = RandomChoice[pStar -> bits, 2000]; Boole[Max[Abs[(1 - (1 - 2 N[Mean[sm]])/cn)/2 - qSt]/radius2000] <= 1], {400}]]]", "Input"],
+
+Cell["The distance between the trained model and the target, between its two bounds, Eq. (A22) at the learned occupations. The paper quotes 0.0018 <= 0.0034 <= 0.0088 for one dataset; another seed gives other numbers of this size.", "Text"],
+
+Cell["learned = Thread[qs -> qTilde];
+{Max[Abs[cn] Abs[qTilde - qSt]], tvq /. learned, Total[Abs[qTilde - qSt]]}", "Input"],
+
+Cell["The guaranteed version, Eq. (A26): the sum of the radii bounds the distance with probability 0.95. The paper quotes 0.033.", "Text"],
+
+Cell["Total[radius]", "Input"],
+
+Cell["The number of samples that guarantees a distance below 0.05 with probability 0.95. The paper quotes 4.5 x 10^4.", "Text"],
+
+Cell["Log[2 3/0.05] Total[1/Abs[cn]]^2/(2 0.05^2)", "Input"],
+
+Cell["The trained model predicts the correlations that the training never used. For each set: the prediction c_S times the learned polarizations, the exact value at the target, and the value in the samples.", "Text"],
+
+Cell["cSn = N[cS /. num];
+TableForm[Table[{setNames[[k]], cSn[[k]] Product[1 - 2 qTilde[[j]], {j, sets[[k]]}], N[mS[[k]] /. num /. star], N[Mean[(-1)^Total[samples[[All, sets[[k]]]], {2}]]]}, {k, 7}], TableHeadings -> {None, {\"S\", \"predicted\", \"exact\", \"in the data\"}}]", "Input"],
+
+Cell["A 11. Relative guarantee for rare events", "Subsection"],
+
+Cell["The quantities kappa_j of Eq. (A28) between qOff and the target, and their sum.", "Text"],
+
+Cell["kap = MapThread[Max[Abs[Log[#1/#2]], Abs[Log[(1 - #1)/(1 - #2)]]] &, {qOff, qSt}];
+{kap, Total[kap]}", "Input"],
+
+Cell["The ratio of the two model probabilities for each of the eight strings, with the two limits Exp[-kappa] and Exp[kappa] of Eq. (A29) at the ends of the list. All eight ratios should lie between the limits.", "Text"],
+
+Cell["{Exp[-Total[kap]], pOff/pStar, Exp[Total[kap]]}", "Input"],
+
+Cell["An event of few qubits: 'bit 1 reads 1'. The ratio of its probabilities, between the limits with kappa of qubit 1 only.", "Text"],
+
+Cell["{Exp[-kap[[1]]], (sModel[[1]] /. off)/sStar[[1]], Exp[kap[[1]]]}", "Input"],
+
+Cell["The numbers of the example with 100 qubits: the radius of Eq. (7) at M = 10^6 and |c| = 0.5, the resulting kappa_j at q = 0.1, and the factors for events of 8 and of 100 qubits. The paper quotes 0.004, 0.042, 1.4 and Exp[4.2].", "Text"],
+
+Cell["rad100 = Sqrt[2 Log[2 100/0.05]/10^6]/(2 0.5);
+kap100 = -Log[(0.1 - rad100)/0.1];
+{rad100, kap100, Exp[8 kap100], 100 kap100}", "Input"],
+
+Cell["Events of all qubits. The chi-square divergence of the two models, and the quantity Xi of the coins, Eq. (A30). The first should be below the second.", "Text"],
+
+Cell["xi = Product[1 + (qOff[[j]] - qSt[[j]])^2/(qSt[[j]] (1 - qSt[[j]])), {j, 3}] - 1;
+{Total[(pOff - pStar)^2/pStar], xi}", "Input"],
+
+Cell["Eq. (A31) for all 255 non-empty events: the error of the probability of the event divided by Sqrt[Xi p(A)]. The largest of these ratios should be below 1.", "Text"],
+
+Cell["Max[Table[Abs[Total[pOff[[A]] - pStar[[A]]]]/Sqrt[xi Total[pStar[[A]]]], {A, Rest[events]}]]", "Input"],
+
+Cell["Typical events, Eq. (A32). The identity behind it holds for any p0: the derivative of p_q(x) with respect to q_1 is the difference between the probability of x with bit 1 flipped and that of x, divided by 1 - 2 q_1. General p0 with eight symbolic entries; should give eight zeros.", "Text"],
+
+Cell["pg = Array[P, 8];
+pqg = Table[Sum[Bq[[y]] pg[[xorTable[[x, y]]]], {y, 8}], {x, 8}];
+flip1 = Table[FromDigits[BitXor[bits[[x]], {1, 0, 0}], 2] + 1, {x, 8}];
+Simplify[D[pqg, q1] (1 - 2 q1) - (pqg[[flip1]] - pqg)]", "Input"],
+
+Cell["An unlikely event on the three-qubit chain: all three bits read 1. Its probability at the target.", "Text"],
+
+Cell["pRare = pStar[[8]]", "Input"],
+
+Cell["Two ways to estimate it from the 300 datasets of 2000 strings of A 9: the trained model (closed formula, then the model probability of the string 111), and the fraction of the strings that read 111, which has the relative error 1/Sqrt[M p]. The relative root-mean-square errors of the two: model, counting.", "Text"],
+
+Cell["modelRare = Table[pqn[[8]] /. Thread[qs -> rep[[1]]], {rep, reps}];
+{Sqrt[Mean[(modelRare/pRare - 1)^2]], 1/Sqrt[Ms pRare]}", "Input"],
+
+Cell["The first-order formula of Eq. (A32) predicts the error of the model: the coefficients g_j for this event, and Sqrt[Sum g_j^2 Var(q_j)]. Compare with the first number above.", "Text"],
+
+Cell["flipOf[j_] := FromDigits[BitXor[{1, 1, 1}, UnitVector[3, j]], 2] + 1;
+gRare = Table[(pStar[[flipOf[j]]]/pRare - 1)/(1 - 2 qSt[[j]]), {j, 3}];
+{gRare, Sqrt[Total[gRare^2 seClosed^2]]}", "Input"],
+
+Cell["A 12. Circuit coefficients of any set of qubits", "Subsection"],
+
+Cell["A graph of four qubits with a triangle and a four-cycle: the square 1 - 2 - 3 - 4 with the diagonal 1 - 3. The edges, with an angle for each, and a vertex phase for each qubit.", "Text"],
+
+Cell["g4 = {{1, 2}, {2, 3}, {3, 4}, {4, 1}, {1, 3}};
+the4 = {t12, t23, t34, t41, t13};
+phi4 = {f1, f2, f3, f4};
+Graph[UndirectedEdge @@@ g4, VertexLabels -> \"Name\", ImageSize -> 160]", "Input"],
+
+Cell["The sixteen bitstrings and their signs 1 - 2 z.", "Text"],
+
+Cell["bits4 = Tuples[{0, 1}, 4];
+sign4 = 1 - 2 bits4;", "Input"],
+
+Cell["The amplitudes of the circuit on the all-zero input: the Hadamard transform of the diagonal of D, divided by 16.", "Text"],
+
+Cell["diag4 = Table[Exp[I (Sum[the4[[e]] s[[g4[[e, 1]]]] s[[g4[[e, 2]]]], {e, 5}] + phi4 . s)], {s, sign4}];
+had4 = KroneckerProduct @@ Table[{{1, 1}, {1, -1}}, 4];
+amp4 = had4 . diag4/16;", "Input"],
+
+Cell["The output distribution p0 and its exact coefficient for a set of qubits: the average of the parity of the set.", "Text"],
+
+Cell["p04 = ComplexExpand[amp4 Conjugate[amp4]];
+cExact[set_] := Sum[p04[[x]] (-1)^Total[bits4[[x, set]]], {x, 16}]", "Input"],
+
+Cell["The cut terms of a set, Eq. (A33): the edges with one end in the set, and the vertex terms of the set. Each term is stored as {its qubits, its angle}. For the single qubit 1: three edges and its vertex phase.", "Text"],
+
+Cell["cutTerms[set_] := Join[Table[If[Length[Intersection[g4[[e]], set]] == 1, {g4[[e]], the4[[e]]}, Nothing], {e, 5}], Table[{{j}, phi4[[j]]}, {j, set}]];
+cutTerms[{1}]", "Input"],
+
+Cell["For the pair {2, 4}: the edge 1 - 3 is not cut, the other four are, and so are the two vertex terms.", "Text"],
+
+Cell["cutTerms[{2, 4}]", "Input"],
+
+Cell["The cut-term formula, Eq. (A33): the average over all strings z of the product of Exp[-2 I angle sign] over the cut terms, where the sign of a term is the product of the signs of its qubits.", "Text"],
+
+Cell["cutFormula[set_] := Mean[Table[Product[Exp[-2 I w[[2]] Product[s[[v]], {v, w[[1]]}]], {w, cutTerms[set]}], {s, sign4}]]", "Input"],
+
+Cell["For qubit 1 it gives the product of cosines of Eq. (4).", "Text"],
+
+Cell["FullSimplify[ExpToTrig[cutFormula[{1}]]]", "Input"],
+
+Cell["For the pair {2, 4} it gives more than a product of cosines: a second term with sines. This is interference.", "Text"],
+
+Cell["c24 = FullSimplify[ExpToTrig[cutFormula[{2, 4}]]]", "Input"],
+
+Cell["The formula agrees with the exact coefficient for all 15 sets. Should give True.", "Text"],
+
+Cell["sets4 = Rest[Subsets[Range[4]]];
+AllTrue[sets4, Simplify[ExpToTrig[cExact[#] - cutFormula[#]]] === 0 &]", "Input"],
+
+Cell["Even-subgraph expansion, Eq. (A34). A subset of the cut terms is even if every qubit appears in it an even number of times.", "Text"],
 
 Cell["evenQ[sub_] := AllTrue[Tally[Flatten[sub[[All, 1]]]], EvenQ[#[[2]]] &];
-evenFormula[set_] := With[{t = cutTerms[set]}, Total[Table[If[evenQ[sub], (-1)^(Length[sub]/2) Product[w[[3]], {w, sub}] Product[w[[2]], {w, Complement[t, sub]}], 0], {sub, Subsets[t]}]]];
-check[\"A-24  even-subgraph expansion, Eq. (A34), all 15 sets\", zeroQ[Table[c4[[index[4, set]]] - evenFormula[set], {set, subsets4}]]]", "Input"],
+evenSubsets[set_] := Select[Subsets[cutTerms[set]], evenQ]", "Input"],
 
-Cell["Ratios of parity averages on a path 1-2-3-4, symbolic angles and occupations. An edge on no triangle, a pair with one common neighbor, and a pair at distance three. Each identity is multiplied by its denominators before the test.", "Text"],
+Cell["For a single qubit only the empty subset is even.", "Text"],
 
-Cell["p4 = {{1, 2}, {2, 3}, {3, 4}}; bv = {b1, b2, b3};
-conjP[x_] := (x /. Complex[u_, v_] :> Complex[u, -v]) /. Thread[Join[bv, fv] -> 1/Join[bv, fv]];
-ampP = amplitudes[4, p4, bv, fv];
-mP = Expand[parities[model[Expand[ampP conjP[ampP]], qv]]];
-mp[set_] := mP[[index[4, set]]];
-check[\"A-25  pair ratio, Eq. (A37): 1/cos^2(2 theta) on an edge, 1 + tan tan tan tan with a common neighbor, 1 at distance three\", zeroQ[mp[{2, 3}] cos2[b2]^2 - mp[{2}] mp[{3}]] && zeroQ[mp[{1, 3}] cos2[f1] cos2[f3] cos2[b1] cos2[b2] - mp[{1}] mp[{3}] (cos2[f1] cos2[f3] cos2[b1] cos2[b2] + sin2[f1] sin2[f3] sin2[b1] sin2[b2])] && zeroQ[mp[{1, 4}] - mp[{1}] mp[{4}]]]", "Input"],
+Cell["evenSubsets[{1}]", "Input"],
 
-Cell["Extra flips on the output bring every occupation to a common value q0: polarizations multiply. Arbitrary p0.", "Text"],
+Cell["For the pair {2, 4} there are further even subsets. Each contains for qubit 1, and for qubit 3, both edges to the pair or neither; the two vertex terms of the pair come together. Only the qubits of each term are shown.", "Text"],
 
-Cell["extra = Table[(1 - (1 - 2 q0)/(1 - 2 qv[[j]]))/2, {j, 4}];
-With[{pw = Array[w, 16]}, check[\"F-01  reduction to equal occupations\", zeroQ[Together[model[model[pw, qv], extra] - model[pw, {q0, q0, q0, q0}]]]]]", "Input"],
+Cell["evenSubsets[{2, 4}][[All, All, 1]]", "Input"],
 
-Cell["Classical counterpart. Every term flips its bits independently with probability sin^2(angle). The parity averages of this distribution are products of cosines over the cut terms.", "Text"],
+Cell["The expansion: the sum over the even subsets T of (-1)^(|T|/2) times the sines of the terms in T and the cosines of the other cut terms.", "Text"],
 
-Cell["flipDist[n_, terms_] := Fold[Function[{p, t}, With[{k = index[n, t[[1]]]}, Table[(1 - t[[2]]) p[[x]] + t[[2]] p[[xorTable[n][[x, k]]]], {x, 2^n}]]], UnitVector[2^n, 1], terms];
-sinSq[x_] := (1 - cos2[x])/2;
-terms4 = Join[Table[{g4[[e]], sinSq[av[[e]]]}, {e, 5}], Table[{{j}, sinSq[fv[[j]]]}, {j, 4}]];
-cFlip = parities[flipDist[4, terms4]];
-check[\"S2-01  parities of the flip model are products of cos(2 angle) over the cut terms\", zeroQ[Table[cFlip[[index[4, set]]] - Product[w[[2]], {w, cutTerms[set]}], {set, subsets4}]]]", "Input"],
+Cell["evenFormula[set_] := Sum[(-1)^(Length[sub]/2) Product[Sin[2 w[[2]]], {w, sub}] Product[Cos[2 w[[2]]], {w, Complement[cutTerms[set], sub]}], {sub, evenSubsets[set]}]", "Input"],
 
-Cell["On a path without vertex phases the flip model equals the circuit. With the chord and the phases of the four-qubit graph it does not.", "Text"],
+Cell["For the pair {2, 4}: one term per even subset. Compare with c24 above.", "Text"],
 
-Cell["noPhase = Thread[fv -> 1];
-flipPath = flipDist[4, Table[{p4[[e]], sinSq[bv[[e]]]}, {e, 3}]];
-check[\"S2-02  flip model = circuit on a tree without vertex phases, and differs on the graph with cycles\", zeroQ[Expand[(ampP conjP[ampP]) /. noPhase] - flipPath] && tv[p04n, N[flipDist[4, terms4] /. Thread[av -> Exp[I th4]] /. Thread[fv -> Exp[I ph4]], 20]] > 10^-3]", "Input"],
+Cell["evenFormula[{2, 4}]", "Input"],
 
-Cell["11. Formulas for experiments (Appendices C and G)", "Section"],
+Cell["It agrees with the exact coefficient for all 15 sets. Should give True.", "Text"],
 
-Cell["Compensation: adding flips at the rate of Eq. (C1) to the device occupation gives the target occupation.", "Text"],
+Cell["AllTrue[sets4, Simplify[ExpToTrig[cExact[#]] - evenFormula[#]] === 0 &]", "Input"],
 
-Cell["check[\"C-01  compensation rate, Eq. (C1)\", Simplify[(1 - (1 - 2 qd) (1 - 2 (qt - qd)/(1 - 2 qd)))/2 - qt] === 0]", "Input"],
+Cell["All angles Pi/8: the coefficient of a qubit of degree d is 2^(-(d + 1)/2). The four qubits of this graph have the degrees 3, 2, 3, 2. First row: exact coefficients; second row: the formula. The paper quotes 0.354, 0.25 and 0.177 for degrees two, three and four.", "Text"],
 
-Cell["Temperature of a qubit at 5 GHz for occupations 0.005, 0.01 and 0.03, in mK.", "Text"],
+Cell["all8 = Thread[Join[the4, phi4] -> Pi/8];
+{N[Table[cExact[{j}], {j, 4}] /. all8], N[2^(-({3, 2, 3, 2} + 1)/2)], N[2^(-(4 + 1)/2)]}", "Input"],
+
+Cell["A 13. Pair ratio and the couplings", "Subsection"],
+
+Cell["The ratio of Eq. (A35) for a pair: the coefficient of the pair divided by the two single-qubit coefficients. By Eq. (A16) the same ratio is m_jk/(m_j m_k) of the data, for any occupations.", "Text"],
+
+Cell["ratio[j_, k_] := FullSimplify[evenFormula[{j, k}]/(evenFormula[{j}] evenFormula[{k}])]", "Input"],
+
+Cell["A path of four qubits 1 - 2 - 3 - 4: remove the edges 4 - 1 and 1 - 3 by setting their angles to zero. The edge 2 - 3 lies on no triangle, and the ratio is 1/Cos[2 t23]^2, Eq. (A37): one angle and no occupation.", "Text"],
+
+Cell["path = {t41 -> 0, t13 -> 0};
+FullSimplify[ratio[2, 3] /. path]", "Input"],
+
+Cell["The pair {1, 3} of the path is not joined and has the common neighbor 2: one plus the product of four tangents.", "Text"],
+
+Cell["FullSimplify[ratio[1, 3] /. path]", "Input"],
+
+Cell["The pair {1, 4} of the path is at distance three: the ratio is 1, the two bits are uncorrelated in p0.", "Text"],
+
+Cell["FullSimplify[ratio[1, 4] /. path]", "Input"],
+
+Cell["On the full graph the edge 1 - 2 lies on the triangle 1 - 2 - 3, and its ratio contains the angles of the neighboring edges as well, Eq. (S6).", "Text"],
+
+Cell["ratio[1, 2]", "Input"],
+
+Cell["Learning a coupling from data. The path with all angles Pi/8, occupations qPath, and 10^5 samples drawn by the recipe of A 2 (circuit string XOR hidden flips).", "Text"],
+
+Cell["SeedRandom[21];
+p0path = N[p04 /. path /. all8];
+qPath = {0.08, 0.15, 0.05, 0.12};
+zs4 = RandomChoice[p0path -> bits4, 10^5];
+ys4 = Transpose[Table[RandomChoice[{1 - qPath[[j]], qPath[[j]]} -> {0, 1}, 10^5], {j, 4}]];
+xs4 = BitXor[zs4, ys4];", "Input"],
+
+Cell["The averages of bits 2 and 3 and of their parity in the samples.", "Text"],
+
+Cell["mData = {Mean[(-1)^xs4[[All, 2]]], Mean[(-1)^xs4[[All, 3]]], Mean[(-1)^(xs4[[All, 2]] + xs4[[All, 3]])]} // N", "Input"],
+
+Cell["Eq. (A37) solved for the angle of the edge 2 - 3, next to the true value Pi/8. The occupations were not used.", "Text"],
+
+Cell["{ArcCos[Sqrt[mData[[1]] mData[[2]]/mData[[3]]]]/2, N[Pi/8]}", "Input"],
+
+Cell["Appendix C. Deployment: compensation", "Section"],
+
+Cell["Two independent flips of one bit with probabilities qDev (device) and qAdd (added). The probability that the bit is flipped in the end.", "Text"],
+
+Cell["qBoth = qDev (1 - qAdd) + qAdd (1 - qDev)", "Input"],
+
+Cell["Polarizations multiply when flips are composed. Should give 0.", "Text"],
+
+Cell["Simplify[(1 - 2 qBoth) - (1 - 2 qDev) (1 - 2 qAdd)]", "Input"],
+
+Cell["The rate of added flips that brings a device with occupation qDev to the target qTarget. Compare with Eq. (C1).", "Text"],
+
+Cell["Simplify[Solve[qBoth == qTarget, qAdd]]", "Input"],
+
+Cell["Example: a device occupation of 0.02 and a target of 0.10.", "Text"],
+
+Cell["(0.10 - 0.02)/(1 - 2 0.02)", "Input"],
+
+Cell["Appendix D. Which circuits can be learned", "Section"],
+
+Cell["D 1. Clifford circuits and closed sets", "Subsection"],
+
+Cell["The 3 x 3 lattice with the qubits numbered row by row.", "Text"],
+
+Cell["lat = Join[Flatten[Table[{3 (i - 1) + j, 3 (i - 1) + j + 1}, {i, 3}, {j, 2}], 1], Flatten[Table[{3 (i - 1) + j, 3 i + j}, {i, 2}, {j, 3}], 1]];
+Graph[UndirectedEdge @@@ lat, VertexLabels -> \"Name\", VertexCoordinates -> Flatten[Table[{j, -i}, {i, 3}, {j, 3}], 1], ImageSize -> 180]", "Input"],
+
+Cell["The output distribution of a circuit on this lattice for given edge angles and vertex phases, by the same steps as in A 12.", "Text"],
+
+Cell["bits9 = Tuples[{0, 1}, 9];
+sign9 = 1 - 2 bits9;
+had9 = KroneckerProduct @@ Table[{{1, 1}, {1, -1}}, 9];
+circuit9[th_, ph_] := Abs[had9 . Table[Exp[I (th Total[Table[s[[e[[1]]]] s[[e[[2]]]], {e, lat}]] + ph . s)], {s, sign9}]/512]^2", "Input"],
+
+Cell["A Clifford circuit: every edge at Pi/4, random vertex phases. Its coefficients c_S for all 512 sets are the Hadamard transform of p0.", "Text"],
+
+Cell["SeedRandom[31];
+pCliff = circuit9[Pi/4, RandomReal[{0, 3}, 9]];
+cCliff = had9 . pCliff;", "Input"],
+
+Cell["The sets with a nonzero coefficient: how many of the 512 they are (the empty set is one of them), and those of at most four qubits.", "Text"],
+
+Cell["nonzero = Select[Range[512], Abs[cCliff[[#]]] > 10^-10 &];
+{Length[nonzero], Select[Flatten[Position[bits9[[#]], 1]] & /@ nonzero, Length[#] <= 4 &]}", "Input"],
+
+Cell["A set is closed if every qubit outside it has an even number of neighbors in it.", "Text"],
+
+Cell["closedQ[s_] := AllTrue[Range[9], s[[#]] == 1 || EvenQ[Count[lat, {#, k_} | {k_, #} /; s[[k]] == 1]] &]", "Input"],
+
+Cell["The even-cut rule, Eq. (D1): every set with a nonzero coefficient is closed. Should give True.", "Text"],
+
+Cell["AllTrue[nonzero, closedQ[bits9[[#]]] &]", "Input"],
+
+Cell["All non-empty closed sets of the lattice, sorted by size: their number, and the first six. There are as many as sets with a nonzero coefficient above. The smallest have three qubits, the two diagonals; no single qubit and no pair is closed, so every single-qubit and pair average of a Clifford circuit vanishes.", "Text"],
+
+Cell["closedSets = SortBy[Flatten[Position[#, 1]] & /@ Select[Rest[bits9], closedQ], Length];
+{Length[closedSets], Take[closedSets, 6]}", "Input"],
+
+Cell["Why the diagonal is closed: the number of neighbors on the diagonal for each qubit outside it.", "Text"],
+
+Cell["Table[k -> Count[lat, {k, j_} | {j_, k} /; MemberQ[{1, 5, 9}, j]], {k, {2, 3, 4, 6, 7, 8}}]", "Input"],
+
+Cell["The consequence. The distance of the model from the uniform distribution at equal occupations q = 0, 0.1, 0.2, 0.3, for the Clifford circuit (first row) and for all angles Pi/8 (second row). The first collapses with temperature, the second stays visible.", "Text"],
+
+Cell["pEight = circuit9[N[Pi/8], ConstantArray[N[Pi/8], 9]];
+flips9[p_, q_] := had9 . ((had9 . p) (1 - 2 q)^Total[bits9, {2}])/512;
+Table[tv[flips9[p, q], ConstantArray[1/512, 512]], {p, {pCliff, pEight}}, {q, {0, 0.1, 0.2, 0.3}}] // MatrixForm", "Input"],
+
+Cell["The bound of Eq. (D2) for the Clifford circuit at the same occupations, with the smallest closed set of size 3. Each number should be above the first row.", "Text"],
+
+Cell["z0Cliff = Total[cCliff^2];
+Table[Sqrt[z0Cliff] (1 - 2 q)^3/2, {q, {0, 0.1, 0.2, 0.3}}]", "Input"],
+
+Cell["D 2. Visibility against anticoncentration", "Subsection"],
+
+Cell["The collision ratio, Eq. (D3), in its two forms for the three-qubit chain with symbolic angles: 2^n times the sum of the squared probabilities, and the sum of the squared coefficients including the empty set. Should give 0.", "Text"],
+
+Cell["Simplify[8 Total[p0^2] - (1 + Total[cS^2])]", "Input"],
+
+Cell["Its value for the two circuits on the 3 x 3 lattice: Clifford, Pi/8. The uniform distribution has 1 and a single string 512.", "Text"],
+
+Cell["{z0Cliff, Total[(had9 . pEight)^2]}", "Input"],
+
+Cell["Coefficients factorize over separated sets. Qubits 1 and 9 are opposite corners, at distance four. The coefficient of the pair and the product of the two single-qubit coefficients, for a circuit with random angles on the lattice.", "Text"],
+
+Cell["SeedRandom[32];
+thRandom = RandomReal[{0.1, 0.6}, 12];
+phRandom = RandomReal[{0.1, 0.6}, 9];
+pRandom = Abs[had9 . Table[Exp[I (thRandom . Table[s[[e[[1]]]] s[[e[[2]]]], {e, lat}] + phRandom . s)], {s, sign9}]/512]^2;
+cRandom = had9 . pRandom;
+position9[set_] := FromDigits[Table[If[MemberQ[set, j], 1, 0], {j, 9}], 2] + 1;
+{cRandom[[position9[{1, 9}]]], cRandom[[position9[{1}]]] cRandom[[position9[{9}]]]}", "Input"],
+
+Cell["The lower bound of Eq. (D4) with I = {1, 9}: the collision ratio, the product of 1 + c_j^2 over I, and (1 + c_min^2) to the power Ceiling[n/(d^2 + 1)] with d = 4. Decreasing order expected.", "Text"],
+
+Cell["cSingle = Table[cRandom[[position9[{j}]]], {j, 9}];
+{Total[cRandom^2], (1 + cSingle[[1]]^2) (1 + cSingle[[9]]^2), (1 + Min[cSingle^2])^Ceiling[9/17]}", "Input"],
+
+Cell["Appendix G. Thermometry", "Section"],
+
+Cell["Temperature from the occupation for a known splitting, Eq. (G1). Planck's constant divided by Boltzmann's constant, in kelvin per hertz.", "Text"],
 
 Cell["hOverK = 6.62607015*^-34/1.380649*^-23;
-temp[f_, x_] := hOverK f/Log[(1 - x)/x];
-check[\"G-01  5 GHz: 45, 52 and 69 mK\", Round[1000 temp[5.*^9, {0.005, 0.01, 0.03}]] == {45, 52, 69}]", "Input"],
+temperature[f_, x_] := hOverK f/Log[(1 - x)/x]", "Input"],
 
-Cell["Number of bitstrings for a temperature known to 10%: Eq. (G1) with the variance (1 - c^2 r^2)/(c^2 M) of the estimated polarization.", "Text"],
+Cell["A qubit at 5 GHz with occupations 0.005, 0.01 and 0.03, in millikelvin. The paper quotes 45, 52 and 69 mK.", "Text"],
+
+Cell["1000 temperature[5.*^9, {0.005, 0.01, 0.03}]", "Input"],
+
+Cell["The relative change of the temperature per unit change of the occupation: the derivative of 1/Log[(1 - x)/x], divided by it. Compare with the second line of Eq. (G1).", "Text"],
+
+Cell["Simplify[D[1/Log[(1 - x)/x], x] Log[(1 - x)/x]]", "Input"],
+
+Cell["The error of the occupation that gives the temperature to 10%, and its ratio to the occupation at q = 0.01. The paper quotes 45%.", "Text"],
 
 Cell["dq[x_] := 0.1 x (1 - x) Log[(1 - x)/x];
-shots[x_, c_] := (1 - c^2 (1 - 2 x)^2)/(4 c^2 dq[x]^2);
-best = FindMinimum[shots[x, 0.5], {x, 0.2, 0.02, 0.48}];
-check[\"G-02  4 x 10^4 and 3 x 10^5 bitstrings at q = 0.01, and 2 x 10^3 at the optimum near q = 0.17\", Round[shots[0.01, 0.5], 10^4] == 40000 && Round[shots[0.01, 0.2], 10^5] == 300000 && Round[best[[1]], 10^3] == 2000 && Abs[(x /. best[[2]]) - 0.17] < 0.01 && Abs[dq[0.01]/0.01 - 0.46] < 0.01]", "Input"],
+dq[0.01]/0.01", "Input"],
 
-Cell["Connected pair correlation on an edge without common neighbors, for a uniform angle and no vertex phases. A path of four qubits, edge 2-3, both ends of degree two.", "Text"],
+Cell["The number of bitstrings for this accuracy at coefficient c: the variance (1 - c^2 r^2)/(4 c^2 M) of the occupation set equal to dq^2. At q = 0.01 the paper quotes 4 x 10^4 for c = 0.5 and 3 x 10^5 for c = 0.2.", "Text"],
 
-Cell["uniform = Join[Thread[bv -> b], Thread[fv -> 1]];
-pairSignal = (mp[{2, 3}] - mp[{2}] mp[{3}]) /. uniform;
-check[\"G-03  m_jk - m_j m_k = r_j r_k cos^(d_j+d_k-2)(2 theta) sin^2(2 theta), Eq. (G2)\", zeroQ[pairSignal - (1 - 2 q2) (1 - 2 q3) cos2[b]^2 sin2[b]^2]]", "Input"],
+Cell["shots[x_, c_] := (1 - c^2 (1 - 2 x)^2)/(4 c^2 dq[x]^2);
+{shots[0.01, 0.5], shots[0.01, 0.2]}", "Input"],
 
-Cell["Its maximum is at cos^2(2 theta) = 1 - 2/(d_j + d_k): Pi/8 on a chain, about Pi/10 for degree three, Pi/12 on the square lattice.", "Text"],
+Cell["The number is smallest near q = 0.17, where the paper quotes 2 x 10^3 for c = 0.5.", "Text"],
 
-Cell["sig[t_, d_] := Cos[2 t]^(d - 2) Sin[2 t]^2;
-opt[d_] := ArcCos[Sqrt[1 - 2/d]]/2;
-check[\"G-04  optimal angles Pi/8, about Pi/10, Pi/12 with signals 0.25, 0.15, 0.11\", AllTrue[{4, 6, 8}, (D[sig[t, #], t] /. t -> opt[#]) == 0 &] && opt[4] == Pi/8 && FullSimplify[opt[8] - Pi/12] == 0 && Abs[opt[6] - Pi/10] < 0.01 && Round[N[{sig[opt[4], 4], sig[opt[6], 6], sig[opt[8], 8]}], 0.01] == {0.25, 0.15, 0.11}]", "Input"],
+Cell["FindMinimum[shots[x, 0.5], {x, 0.2, 0.02, 0.48}]", "Input"],
 
-Cell["A spectator spin that is not pulsed shifts the vertex phase of the probe by plus or minus chi t. Averaging the coefficient of the probe over two spectators with polarizations rho1 and rho2 gives Eq. (G3).", "Text"],
+Cell["The number of bitstrings against the occupation for three coefficients, as in Fig. 20(b).", "Text"],
 
-Cell["probe = Sum[(1 + s1 rho1)/2 (1 + s2 rho2)/2 Cos[2 (phi + s1 x1 + s2 x2)], {s1, {1, -1}}, {s2, {1, -1}}];
-check[\"G-05  coefficient of a probe next to polarized spectators, Eq. (G3)\", FullSimplify[probe - ComplexExpand[Re[Exp[2 I phi] (Cos[2 x1] + I rho1 Sin[2 x1]) (Cos[2 x2] + I rho2 Sin[2 x2])]]] === 0]", "Input"],
+Cell["LogPlot[{shots[x, 0.8], shots[x, 0.5], shots[x, 0.2]}, {x, 0.003, 0.47}, PlotLegends -> {\"c = 0.8\", \"c = 0.5\", \"c = 0.2\"}, AxesLabel -> {\"q\", \"bitstrings\"}]", "Input"],
 
-Cell["12. Sparse ensemble (Sec. S4)", "Section"],
+Cell["Choice of the angle. The connected pair correlation m_23 - m_2 m_3 on the edge 2 - 3 of the path of A 13 with one angle b on every edge and no vertex phases. Both end qubits have degree two. Compare with Eq. (G2) for d_j + d_k = 4, which is Cos[2 b]^2 Sin[2 b]^2 = Sin[4 b]^2/4 per unit of the two polarizations.", "Text"],
 
-Cell["The ensemble mean of the collision ratio, Eq. (S8), against the exhaustive average over all graphs, signs and vertex phases of three qubits. Both sides are polynomials in the edge probability p, and their coefficients are compared (40-digit numbers).", "Text"],
+Cell["uniformPath = {t12 -> b, t23 -> b, t34 -> b, t41 -> 0, t13 -> 0, f1 -> 0, f2 -> 0, f3 -> 0, f4 -> 0};
+FullSimplify[(evenFormula[{2, 3}] - evenFormula[{2}] evenFormula[{3}]) /. uniformPath]", "Input"],
 
-Cell["gp[m_] := Sum[Binomial[m, k] (1 - p)^(k (m - k)), {k, 0, m}];
-alpha[n_] := Sum[Binomial[n, m] gp[m], {m, 0, n}]/2^n;
-z0[edges_, th_, ph_] := 8 Total[Abs[amplitudes[3, edges, Exp[I N[th, 40]], Exp[I N[ph, 40]]]]^4];
-phases3 = Tuples[{1, 3, 5, 7} Pi/8, 3];
-graphMean[edges_] := Mean[Flatten[Table[z0[edges, sg Pi/8, ph], {sg, Tuples[{1, -1}, Length[edges]]}, {ph, phases3}]]];
-exhaustive = Sum[p^Length[edges] (1 - p)^(3 - Length[edges]) graphMean[edges], {edges, Subsets[{{1, 2}, {2, 3}, {1, 3}}]}];
-check[\"S4-01  fourth-moment formula, Eq. (S8), against the exhaustive ensemble average at n = 3\", Max[Abs[CoefficientList[exhaustive - alpha[3], p]]] < 10^-30]", "Input"],
+Cell["The signal of Eq. (G2) per unit of r_j r_k for the sum dsum = d_j + d_k of the two degrees, and the angle that maximizes it.", "Text"],
 
-Cell["13. Flag qubits (Sec. S5)", "Section"],
+Cell["signal[t_, dsum_] := Cos[2 t]^(dsum - 2) Sin[2 t]^2;
+bestAngle[dsum_] := ArcCos[Sqrt[1 - 2/dsum]]/2;", "Input"],
 
-Cell["Two logical qubits, each in a block of three (qubits 1-3 and 4-6). The encoded diagonal has every Z replaced by the product of Z over its block. With F the layer of CNOT gates from each logical qubit to its flags, H D_enc H = F (U_L x 1) F.", "Text"],
+Cell["Chain (dsum = 4), two sites of degree three (6), square lattice (8): the best angle in units of Pi, and the signal there. The paper quotes Pi/8, about Pi/10 and Pi/12, with the signals 0.25, 0.15 and 0.11.", "Text"],
 
-Cell["blk = {{1, 2, 3}, {4, 5, 6}}; b6 = bits[6]; sg6 = 1 - 2 b6;
-{thL, phL1, phL2} = rnd[3, 0.1, 1.2];
-blockSign[s_, k_] := Times @@ s[[blk[[k]]]];
-dEnc = Table[Exp[I (thL blockSign[s, 1] blockSign[s, 2] + phL1 blockSign[s, 1] + phL2 blockSign[s, 2])], {s, sg6}];
-uEnc = hadamard[6] . DiagonalMatrix[dEnc] . hadamard[6]/64;
-fanout = Normal[SparseArray[Table[{FromDigits[ReplacePart[x, {2 -> BitXor[x[[2]], x[[1]]], 3 -> BitXor[x[[3]], x[[1]]], 5 -> BitXor[x[[5]], x[[4]]], 6 -> BitXor[x[[6]], x[[4]]]}], 2] + 1, FromDigits[x, 2] + 1} -> 1, {x, b6}]]];
-dL = Table[Exp[I (thL s[[1]] s[[4]] + phL1 s[[1]] + phL2 s[[4]])], {s, sg6}];
-uL = hadamard[6] . DiagonalMatrix[dL] . hadamard[6]/64;
-hOthers = KroneckerProduct @@ Table[If[MemberQ[{1, 4}, j], IdentityMatrix[2], {{1, 1}, {1, -1}}/Sqrt[2]], {j, 6}];
-uLogical = hOthers . uL . hOthers;
-check[\"S5-01  H D_enc H = F (U_L x 1) F, Eq. (S11)\", Max[Abs[uEnc - fanout . uLogical . fanout]] < 10^-20]", "Input"],
+Cell["Table[{dsum, N[bestAngle[dsum]/Pi], N[signal[bestAngle[dsum], dsum]]}, {dsum, {4, 6, 8}}] // TableForm", "Input"],
 
-Cell["Every pair of qubits in one block is a check: its parity is certain for the all-zero input. A pair from two different blocks is not.", "Text"],
+Cell["The signal against the angle for the three cases. It vanishes at small angles and at the Clifford angle Pi/4.", "Text"],
 
-Cell["cEnc = parities[Abs[uEnc[[All, 1]]]^2];
-check[\"S5-02  c_S = 1 for pairs inside a block, Eq. (S12)\", AllTrue[{{1, 2}, {1, 3}, {2, 3}, {4, 5}, {4, 6}, {5, 6}}, Abs[cEnc[[index[6, #]]] - 1] < 10^-20 &] && Abs[cEnc[[index[6, {1, 4}]]]] < 0.999]", "Input"],
+Cell["Plot[{signal[t, 4], signal[t, 6], signal[t, 8]}, {t, 0, Pi/4}, PlotLegends -> {\"chain\", \"degree three\", \"square lattice\"}, AxesLabel -> {\"angle\", \"signal\"}, Ticks -> {{0, Pi/16, Pi/8, 3 Pi/16, Pi/4}, Automatic}]", "Input"],
 
-Cell["The occupations follow from pair parities of one block, with no coefficient of the circuit.", "Text"],
+Cell["Spectator spins. A probe with vertex phase phi next to one spectator that shifts the phase by +x or -x, and is in the state with the plus sign with probability (1 + rho)/2. The coefficient of the probe is the average of Cos[2 (phase)] over the two cases.", "Text"],
 
-Cell["q6 = rnd[6, 0.02, 0.3]; mEnc = parities[model[Abs[uEnc[[All, 1]]]^2, q6]];
-pp[i_, j_] := mEnc[[index[6, {i, j}]]];
-check[\"S5-03  q_i = (1 - Sqrt[m_ij m_ik/m_jk])/2, Eq. (S13)\", Abs[(1 - Sqrt[pp[1, 2] pp[1, 3]/pp[2, 3]])/2 - q6[[1]]] < 10^-20 && Abs[(1 - Sqrt[pp[5, 4] pp[5, 6]/pp[4, 6]])/2 - q6[[5]]] < 10^-20]", "Input"],
+Cell["probe = (1 + rho)/2 Cos[2 (phi + x)] + (1 - rho)/2 Cos[2 (phi - x)];
+FullSimplify[probe]", "Input"],
 
-Cell["A majority vote in a block fails with probability at most (4 q (1 - q))^(b/2).", "Text"],
+Cell["It equals Eq. (G3) for one spectator. Should give 0.", "Text"],
 
-Cell["check[\"S5-04  P(at least b/2 of b bits flipped) <= (4 q (1 - q))^(b/2), for b up to 15\", AllTrue[Flatten[Table[Sum[Binomial[b, k] x^k (1 - x)^(b - k), {k, Ceiling[b/2], b}] <= (4 x (1 - x))^(b/2), {b, 3, 15}, {x, 1/100, 49/100, 1/100}]], TrueQ]]", "Input"],
+Cell["FullSimplify[probe - ComplexExpand[Re[Exp[2 I phi] (Cos[2 x] + I rho Sin[2 x])]]]", "Input"],
 
-Cell["Summary", "Section"],
+Cell["The coefficient against the shift x (coupling times evolution time) for phi = Pi/8 and three polarizations of the spectator, as in Fig. 20(c). An unpolarized spectator only lowers the visibility; a polarized one shifts the curve, and the shift reads its polarization.", "Text"],
 
-Cell["All checks in one table. Every line should read PASS.", "Text"],
+Cell["Plot[Evaluate[Table[probe /. {phi -> Pi/8, rho -> v}, {v, {0, 0.5, 1}}]], {x, 0, Pi/2}, PlotLegends -> {\"rho = 0\", \"rho = 0.5\", \"rho = 1\"}, AxesLabel -> {\"x\", \"c\"}]", "Input"],
 
-Cell["Grid[Prepend[{If[#[[2]], \"PASS\", \"FAIL\"], #[[1]]} & /@ results, {\"\", ToString[Count[results, {_, True}]] <> \" of \" <> ToString[Length[results]] <> \" checks passed\"}], Alignment -> Left]", "Input"]
+Cell["Sec. S1. Alternative derivation from the relative entropy", "Section"],
+
+Cell["The same training formula from the relative entropy, for readers who work with likelihood losses. The examples are those of the three-qubit chain of Appendix A.", "Text"],
+
+Cell["The derivation of the gradient uses nothing about p0, so we take the model pqg of A 11 with a general p0. The probability that bit 1 was flipped, given the output x (Bayes' rule): the part of the sum with y_1 = 1, divided by the whole sum.", "Text"],
+
+Cell["post1 = Table[Sum[Bq[[y]] bits[[y, 1]] pg[[xorTable[[x, y]]]], {y, 8}]/pqg[[x]], {x, 8}];", "Input"],
+
+Cell["The derivative of Log p_q(x) with respect to q1 equals (post1 - q1)/(q1 (1 - q1)) for every x, which gives Eq. (S1). Should give eight zeros.", "Text"],
+
+Cell["Simplify[D[Log[pqg], q1] - (post1 - q1)/(q1 (1 - q1))]", "Input"],
+
+Cell["The relative entropy between target and model as a function of the three occupations. It vanishes at the target, and so does its gradient. Should give 0 and {0, 0, 0}.", "Text"],
+
+Cell["KL = Sum[pStar[[x]] Log[pStar[[x]]/pqn[[x]]], {x, 8}];
+{Chop[KL /. star], Chop[D[KL, {qs}] /. star, 10^-12]}", "Input"],
+
+Cell["It is not jointly convex. The matrix of second derivatives at 4000 random points of the cube: the fraction of points with a negative eigenvalue. The paper quotes about 30%.", "Text"],
+
+Cell["hess = D[KL, {qs, 2}];
+SeedRandom[7];
+N[Mean[Table[Boole[Min[Eigenvalues[hess /. Thread[qs -> RandomReal[{0, 1}, 3]]]] < 0], {4000}]]]", "Input"],
+
+Cell["The relative entropy of two coins.", "Text"],
+
+Cell["kl[a_, b_] := a Log[a/b] + (1 - a) Log[(1 - a)/(1 - b)]", "Input"],
+
+Cell["The two bounds of Eq. (S2) at qOff: the average of the relative entropies of the single-bit marginals, the relative entropy of the models, the relative entropy of the coins. Increasing order expected.", "Text"],
+
+Cell["lower = Sum[kl[sStar[[j]], sModel[[j]]], {j, 3}]/3;
+upper = Sum[kl[qSt[[j]], qs[[j]]], {j, 3}];
+{lower, KL, upper} /. off", "Input"],
+
+Cell["The order holds at random points. Should give True.", "Text"],
+
+Cell["SeedRandom[3];
+AllTrue[Table[rp = Thread[qs -> RandomReal[{0.01, 0.99}, 3]]; (lower /. rp) <= (KL /. rp) <= (upper /. rp), {2000}], TrueQ]", "Input"],
+
+Cell["One term of the likelihood loss, Eq. (S3), with sOne of A 9.", "Text"],
+
+Cell["lossOne = -(st Log[sOne] + (1 - st) Log[1 - sOne])", "Input"],
+
+Cell["Its derivative is Eq. (S4). Should give 0.", "Text"],
+
+Cell["Simplify[D[lossOne, q] - c (sOne - st)/(sOne (1 - sOne))]", "Input"],
+
+Cell["Its second derivative is c^2 (st/s^2 + (1 - st)/(1 - s)^2), which is never negative: the loss is convex. Should give 0.", "Text"],
+
+Cell["Simplify[D[lossOne, {q, 2}] - c^2 (st/sOne^2 + (1 - st)/(1 - sOne)^2)]", "Input"],
+
+Cell["Set the derivative to zero, solve for q and write st = (1 - mt)/2. The result is again Eq. (5).", "Text"],
+
+Cell["Simplify[q /. First[Solve[D[lossOne, q] == 0, q]] /. st -> (1 - mt)/2]", "Input"],
+
+Cell["The two losses for c = 1/2 and st = 0.3: the gap of A 9 and the likelihood term, shifted to zero at its minimum. Different functions, same minimum.", "Text"],
+
+Cell["Plot[{absOne /. {c -> 1/2, st -> 0.3}, (lossOne - (lossOne /. q -> 0.1)) /. {c -> 1/2, st -> 0.3}}, {q, 0, 0.6}, PlotLegends -> {\"gap, Eq. (A23)\", \"likelihood, Eq. (S3)\"}, AxesLabel -> {\"q\", None}]", "Input"],
+
+Cell["The numerical minimum of the likelihood loss on the 10^5 samples of A 10, next to qTilde.", "Text"],
+
+Cell["lossFull = -Sum[sTilde[[j]] Log[sModel[[j]]] + (1 - sTilde[[j]]) Log[1 - sModel[[j]]], {j, 3}];
+{qs /. Last[FindMinimum[lossFull, {{q1, 0.3}, {q2, 0.3}, {q3, 0.3}}]], qTilde}", "Input"],
+
+Cell["For the trained model: the relative entropy to the target, and the bound of Eq. (S5). Increasing order expected.", "Text"],
+
+Cell["klLearned = Sum[pStar[[x]] Log[pStar[[x]]/(pqn[[x]] /. learned)], {x, 8}];
+{klLearned, Sum[(qTilde[[j]] - qSt[[j]])^2/(qTilde[[j]] (1 - qTilde[[j]])), {j, 3}]}", "Input"],
+
+Cell["Pinsker's inequality for the trained model: the distance, Sqrt[KL/2], and the relative entropy in bits. The paper quotes 0.0034, 0.0039 and about 4 x 10^-5 bits.", "Text"],
+
+Cell["{tvq /. learned, Sqrt[klLearned/2], klLearned/Log[2]}", "Input"],
+
+Cell["Sec. S2. The classical counterpart", "Section"],
+
+Cell["A classical model on the graph of A 12: every term of the circuit flips its bits independently with probability Sin[angle]^2, one bit for a vertex term and two for an edge. The terms as {qubits, flip probability}.", "Text"],
+
+Cell["terms4 = Join[Table[{g4[[e]], Sin[the4[[e]]]^2}, {e, 5}], Table[{{j}, Sin[phi4[[j]]]^2}, {j, 4}]];", "Input"],
+
+Cell["Its distribution: start from the string 0000 and apply the terms one after another. A term with probability pr moves the fraction pr of the weight of each string to the string with the bits of the term flipped.", "Text"],
+
+Cell["xor4 = Table[FromDigits[BitXor[bits4[[a]], bits4[[b]]], 2] + 1, {a, 16}, {b, 16}];
+position4[set_] := FromDigits[Table[If[MemberQ[set, j], 1, 0], {j, 4}], 2] + 1;
+applyTerm[p_, term_] := (1 - term[[2]]) p + term[[2]] p[[xor4[[All, position4[term[[1]]]]]]];
+pFlip = Fold[applyTerm, UnitVector[16, 1], terms4];", "Input"],
+
+Cell["The parity average of the pair {2, 4} in this model. It is the product of Cos[2 angle] over the cut terms: the empty subset of Eq. (A34), without the interference term of c24.", "Text"],
+
+Cell["FullSimplify[Sum[pFlip[[x]] (-1)^Total[bits4[[x, {2, 4}]]], {x, 16}]]", "Input"],
+
+Cell["For single qubits the two models agree: the classical model has the visibilities of Eq. (4). Should give {0, 0, 0, 0}.", "Text"],
+
+Cell["Table[Simplify[Sum[pFlip[[x]] (-1)^bits4[[x, j]], {x, 16}] - evenFormula[{j}]], {j, 4}]", "Input"],
+
+Cell["On the path without vertex phases (a tree) the classical model is the circuit: no two sets of flips lead to the same output. The largest difference of the 16 probabilities at random angles. Should give 0.", "Text"],
+
+Cell["SeedRandom[41];
+tree = {t12 -> RandomReal[], t23 -> RandomReal[], t34 -> RandomReal[], t41 -> 0, t13 -> 0, f1 -> 0, f2 -> 0, f3 -> 0, f4 -> 0};
+Chop[Max[Abs[(p04 - pFlip) /. tree]]]", "Input"],
+
+Cell["On the full graph with all angles Pi/8 the two distributions differ. Their total variation distance.", "Text"],
+
+Cell["tv[N[p04 /. all8], N[pFlip /. all8]]", "Input"],
+
+Cell["End of the walk-through. The statements of Secs. S4 (fourth moment of the sparse ensemble) and S5 (flag qubits) are verified in checks.nb, next to pass/fail versions of the statements above.", "Text"]
 
 },
-WindowSize->{1000, 800},
+WindowSize->{1000, 850},
 StyleDefinitions->"Default.nb"
 ]

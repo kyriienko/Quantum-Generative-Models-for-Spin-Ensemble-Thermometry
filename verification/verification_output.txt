@@ -1,0 +1,1011 @@
+
+====================================================================================================
+Trained classically, deployed on 100-qubit processors: the derivations step by step
+====================================================================================================
+
+This notebook repeats the derivations of the paper on examples small enough to print. It follows
+Appendix A subsection by subsection, then the formulas of Appendices C, D and G and of Secs. S1 and
+S2 of the Supplemental Material. Equation numbers are those of the paper.
+
+How to read it. Evaluate the cells in order, from the top (Evaluation > Evaluate Notebook takes
+about one minute). The text above each input cell says what the cell computes and what the output
+should be: a formula to compare with the paper, numbers quoted in the paper, or a difference that
+should be 0. Change the angles, the occupations or the seeds and evaluate again to see what depends
+on them. The running example of Appendix A is a chain of three qubits. The file checks.nb holds the
+list of all statements as pass/fail checks, including those of Secs. S4 and S5, which are not
+repeated here.
+
+====================================================================================================
+Appendix A. Derivation of the training formula
+====================================================================================================
+
+--- A 1. Thermal state of independent qubits ---
+
+One qubit with energies 0 (state 0) and en (state 1) at inverse temperature beta. The Boltzmann
+weight of state 1 relative to state 0.
+    -(beta en)
+   E
+
+The occupation is the probability of state 1.
+               1
+   --------------------------
+    beta en       -(beta en)
+   E        (1 + E          )
+
+The polarization r = 1 - 2 q equals Tanh[beta en/2], Eq. (A2). Should give 0.
+   0
+
+Three qubits. The eight bitstrings, in the order of the matrix rows. Qubit 1 is the leftmost bit.
+   {{0, 0, 0}, {0, 0, 1}, {0, 1, 0}, {0, 1, 1}, {1, 0, 0}, {1, 0, 1}, {1, 1, 0}, {1, 1, 1}}
+
+The thermal state is a product: bit j is 1 with probability q_j, independently. B_q(y) of Eq. (A1)
+for the eight strings y.
+   {(1 - q1) (1 - q2) (1 - q3), (1 - q1) (1 - q2) q3, (1 - q1) q2 (1 - q3), (1 - q1) q2 q3, 
+    
+   >   q1 (1 - q2) (1 - q3), q1 (1 - q2) q3, q1 q2 (1 - q3), q1 q2 q3}
+
+It is normalized. Should give 1.
+   1
+
+The average of the sign (-1)^y_j over B_q is the polarization 1 - 2 q_j, Eq. (A2). Should give {0,
+0, 0}.
+   {0, 0, 0}
+
+--- A 2. Propagation of bit flips ---
+
+Single-qubit matrices.
+
+Pauli operators on each of the three qubits.
+
+The chain 1 - 2 - 3. The exponent of the diagonal part D of Eq. (1): two gates and three vertex
+phases. Its eight diagonal entries.
+   {ph1 + ph2 + ph3 + th12 + th23, ph1 + ph2 - ph3 + th12 - th23, ph1 - ph2 + ph3 - th12 - th23, 
+    
+   >   ph1 - ph2 - ph3 - th12 + th23, -ph1 + ph2 + ph3 - th12 + th23, -ph1 + ph2 - ph3 - th12 - th23, 
+    
+   >   -ph1 - ph2 + ph3 + th12 - th23, -ph1 - ph2 - ph3 + th12 + th23}
+
+The circuit U = H D H of Eq. (1), with a Hadamard gate on every qubit.
+
+The Hadamard gate turns Z into X. Should give a zero matrix.
+   {{0, 0}, {0, 0}}
+
+So U is the same product with X in place of Z, Eq. (A3). Build it that way.
+
+The two forms agree. Should give True.
+   True
+
+U commutes with a bit flip on any qubit. Should give True (qubit 2 shown; try X1 and X3).
+   True
+
+A table of the XOR of two strings: entry (a, b) is the position of the string bits[[a]] XOR
+bits[[b]].
+   1   2   3   4   5   6   7   8
+   
+   2   1   4   3   6   5   8   7
+   
+   3   4   1   2   7   8   5   6
+   
+   4   3   2   1   8   7   6   5
+   
+   5   6   7   8   1   2   3   4
+   
+   6   5   8   7   2   1   4   3
+   
+   7   8   5   6   3   4   1   2
+   
+   8   7   6   5   4   3   2   1
+
+The output distribution p0 of the all-zero input: squared moduli of the first column of U. The
+angles are real. Shown is the probability of the string 000; the other seven have the same
+structure.
+   (4 + Cos[2 (ph1 - ph2 - ph3)] + Cos[2 (ph1 + ph2 - ph3)] + Cos[2 (ph1 - ph2 + ph3)] + 
+    
+   >     Cos[2 (ph1 + ph2 + ph3)] + 2 Cos[2 (ph1 - th12)] + Cos[2 (ph2 - ph3 - th12)] + 
+    
+   >     Cos[2 (ph2 + ph3 - th12)] + 2 Cos[2 (ph1 + th12)] + Cos[2 (ph2 - ph3 + th12)] + 
+    
+   >     Cos[2 (ph2 + ph3 + th12)] + Cos[2 (ph1 - ph2 - th23)] + Cos[2 (ph1 + ph2 - th23)] + 
+    
+   >     2 Cos[2 (ph3 - th23)] + Cos[2 (ph2 - th12 - th23)] + Cos[2 (ph1 + ph3 - th12 - th23)] + 
+    
+   >     Cos[2 (ph2 + th12 - th23)] + Cos[2 (ph1 - ph3 + th12 - th23)] + Cos[2 (ph1 - ph2 + th23)] + 
+    
+   >     Cos[2 (ph1 + ph2 + th23)] + 2 Cos[2 (ph3 + th23)] + Cos[2 (ph2 - th12 + th23)] + 
+    
+   >     Cos[2 (ph1 - ph3 - th12 + th23)] + Cos[2 (ph2 + th12 + th23)] + Cos[2 (ph1 + ph3 + th12 + th23)])\
+    
+   >    / 32
+
+It is normalized. Should give 1.
+   1
+
+For input string y the probability of output x is p0 at x XOR y, which follows from Eq. (A4). Should
+give True.
+   True
+
+The model distribution, Eq. (2): p0 with independent flips of the output bits.
+
+The same from the density matrix: the diagonal of U rho0 U^dagger with rho0 the thermal product
+state. Should give True.
+   True
+
+Numbers from here on: all angles Pi/8, the target occupations qStar and a second point qOff of the
+cube, as in the examples of Appendix A 8 to A 10.
+
+The numerical p0, the model as a function of q1, q2, q3, and the target distribution.
+
+The eight strings with their probabilities: without flips (p0), at the target (pStar) and at qOff.
+The flips move probability from the likely strings to the others.
+      x     p0         target     at qOff
+      000   0.489277   0.389152   0.288329
+   
+      001   0.0625     0.079692   0.090411
+   
+      010   0.135723   0.172848   0.192671
+   
+      011   0.0625     0.068308   0.078589
+   
+      100   0.0625     0.090905   0.118957
+   
+      101   0.0625     0.063995   0.069478
+   
+      110   0.0625     0.072095   0.095043
+   
+      111   0.0625     0.063005   0.066522
+
+A sample of the model by the recipe below Eq. (2): draw z from p0, draw the hidden flips y from the
+coins, output z XOR y. The frequencies of 10^5 such samples, next to pStar.
+      frequency   target
+      0.38968     0.389152
+   
+      0.07911     0.079692
+   
+      0.17397     0.172848
+   
+      0.06758     0.068308
+   
+      0.09107     0.090905
+   
+      0.0639      0.063995
+   
+      0.07201     0.072095
+   
+      0.06268     0.063005
+
+--- A 3. Total variation distance ---
+
+The definition, Eq. (A6): half the sum of the absolute differences of the probabilities.
+
+The model at qOff, and the difference d(x) between target and model for the eight strings.
+   {0.100823, -0.010719, -0.019823, -0.010281, -0.028053, -0.005483, -0.022947, -0.003517}
+
+Both distributions sum to 1, so the positive differences and the negative differences have the same
+total size. Should give two equal numbers.
+   {0.100823, 0.100823}
+
+Each of them is the distance, Eq. (A7). Compare with the definition. This is the value 0.101 of
+Appendix A 8.
+   0.100823
+
+Second form, Eq. (A8): the largest difference of the probability of an event. An event is a set of
+strings; there are 2^8 = 256 of them for three bits. The gap of each event, and the largest gap
+minus the distance. Should give 0.
+   0
+
+The event that reaches the maximum is the set of strings that are more likely under the target
+(first list), or its complement. The second list is the event found by the search.
+   {{1}, {2, 3, 4, 5, 6, 7, 8}}
+
+The largest difference for a single string is a different quantity and can be far smaller. A uniform
+distribution on the first four strings against a uniform one on the last four: a single string
+differs by 1/4, but the distance is 1.
+    1
+   {-, 1}
+    4
+
+Third form, Eq. (A9): half the largest difference of the average of a function with values between
+-1 and 1. The best function is the sign of d. Should give 0.
+   0
+
+Any other such function gives less. 1000 random functions: the largest value found, next to the
+distance.
+   {0.074691, 0.100823}
+
+Direct minimization of the distance. The distance between target and model as a function of the
+three occupations needs all eight output probabilities; for n qubits, 2^n of them. It vanishes at
+the target. Should give 0.
+   0
+
+It cannot be estimated from few samples. 20 samples of the target against the target itself: the
+distance between the frequencies and the true distribution, averaged over 2000 repetitions. The
+paper quotes 0.22.
+   0.2189
+
+It is not jointly convex. For a convex function the value at the midpoint of two points is at most
+the mean of the two values. 4000 random pairs of points of the cube: the fraction that violates this
+(the paper quotes a quarter), and the largest violation.
+   {0.24575, 0.068041}
+
+--- A 4. Contraction under channels ---
+
+A channel is a matrix of non-negative entries whose columns sum to 1. A random channel on eight
+strings.
+   {1., 1., 1., 1., 1., 1., 1., 1.}
+
+Applied to the target and to the model at qOff, it brings them closer, Eq. (A10). Distance after the
+channel, distance before.
+   {0.036953, 0.100823}
+
+The first channel that we use is the circuit acting on the hidden flips, Eq. (A11): W[[x, y]] = p0
+at x XOR y.
+   0.489   0.062   0.136   0.062   0.062   0.062   0.062   0.062
+   
+   0.062   0.489   0.062   0.136   0.062   0.062   0.062   0.062
+   
+   0.136   0.062   0.489   0.062   0.062   0.062   0.062   0.062
+   
+   0.062   0.136   0.062   0.489   0.062   0.062   0.062   0.062
+   
+   0.062   0.062   0.062   0.062   0.489   0.062   0.136   0.062
+   
+   0.062   0.062   0.062   0.062   0.062   0.489   0.062   0.136
+   
+   0.062   0.062   0.062   0.062   0.136   0.062   0.489   0.062
+   
+   0.062   0.062   0.062   0.062   0.062   0.136   0.062   0.489
+
+Each column sums to 1, and W applied to the coins gives the model for every q. Should give {True,
+True}.
+   {True, True}
+
+The second channel is the measurement of one qubit: it keeps bit j and discards the others. For
+qubit 1 it is a matrix of two rows (outcome 0, outcome 1) and eight columns.
+   1   1   1   1   0   0   0   0
+   
+   0   0   0   0   1   1   1   1
+
+--- A 5. Single-qubit tests ---
+
+The probability that output bit j reads 1, for the model (three functions of q) and for the target.
+   {{0.25 + 0.5 q1, 0.323223 + 0.353553 q2, 0.25 + 0.5 q3}, {0.29, 0.376256, 0.275}}
+
+The event 'bit j reads 1'. Its gap at qOff for j = 1, 2, 3, and the distance. Each gap is below the
+distance, Eq. (A12).
+   {{0.06, 0.056569, 0.03}, 0.100823}
+
+These gaps are three of the 256 gaps of A 3. The event 'bit 1 reads 1' is the set of strings 5 to 8.
+Should give 0.
+   0
+
+The same number from the contraction under the measurement of qubit 1. Should give 0.
+   0
+
+The bound holds at random points of the cube. Should give True.
+   True
+
+--- A 6. Single-qubit marginal and visibility ---
+
+One qubit by hand first, U = Exp[I ph X]. Its output probabilities for the input 0.
+           2         2
+   {Cos[ph] , Sin[ph] }
+
+The average of the sign is Cos[2 ph]: the coefficient c of one qubit.
+   Cos[2 ph]
+
+A flip with probability q gives the outcome 1 with probability (1 - c (1 - 2 q))/2, Eq. (A13).
+Should give 0.
+   0
+
+Three qubits. The single-qubit averages of p0 with symbolic angles. Compare with Eq. (4): the vertex
+phase times the gates that touch the qubit. Qubit 2 has two gates.
+   {Cos[2 ph1] Cos[2 th12], Cos[2 ph2] Cos[2 th12] Cos[2 th23], Cos[2 ph3] Cos[2 th23]}
+
+The operator step behind it, Eq. (A14): U^dagger Z1 U equals Z1 times the doubled rotations that
+contain X1. Should give True.
+   True
+
+The probability that output bit j reads 1, from the full symbolic model, minus Eq. (A13). Should
+give {0, 0, 0}: the marginal of bit j is linear in q_j and does not contain the other occupations.
+   {0, 0, 0}
+
+The magnetization of output bit 1 as a quantum expectation value in the measured state. It is the
+coefficient times the polarization, m = c r.
+   -((-1 + 2 q1) Cos[2 ph1] Cos[2 th12])
+
+The coefficients at the numerical angles: the values (0.5, 0.354, 0.5) of Appendix A 8.
+   {0.5, 0.353553, 0.5}
+
+At the Clifford angle Pi/4 of a gate the coefficient vanishes, and the marginals of the two qubits
+of the gate are 1/2 for every occupation: the single-qubit statistics carry no information.
+    1  1
+   {-, -}
+    2  2
+
+--- A 7. Parity averages of any set of qubits ---
+
+The seven non-empty sets of qubits.
+   {{1}, {2}, {3}, {1, 2}, {1, 3}, {2, 3}, {1, 2, 3}}
+
+The parity of a set S on each of the eight strings: one row per set.
+   1    1    1    1    -1   -1   -1   -1
+   
+   1    1    -1   -1   1    1    -1   -1
+   
+   1    -1   1    -1   1    -1   1    -1
+   
+   1    1    -1   -1   -1   -1   1    1
+   
+   1    -1   1    -1   -1   1    -1   1
+   
+   1    -1   -1   1    1    -1   -1   1
+   
+   1    -1   -1   1    -1   1    1    -1
+
+The coefficients c_S of the circuit: the parity averages of p0. The single-qubit ones are Eq. (4).
+The pair {1, 3} has a common neighbor, and its coefficient is not a single product (A 12).
+   {1}         Cos[2 ph1] Cos[2 th12]
+   
+   {2}         Cos[2 ph2] Cos[2 th12] Cos[2 th23]
+   
+   {3}         Cos[2 ph3] Cos[2 th23]
+   
+   {1, 2}      Cos[2 ph1] Cos[2 ph2] Cos[2 th23]
+   
+   {1, 3}      (Cos[2 (ph1 + ph3 - th12 - th23)] + Cos[2 (ph1 - ph3 + th12 - th23)] + 
+    
+   >      2 Cos[2 (ph3 + th12)] Cos[2 (ph1 + th23)]) / 4
+   
+   {2, 3}      Cos[2 ph2] Cos[2 ph3] Cos[2 th12]
+   
+   {1, 2, 3}   Cos[2 ph1] Cos[2 ph2] Cos[2 ph3]
+
+The parity averages m_S of the model, divided by c_S. Compare with Eq. (A16): the result is the
+product of the polarizations 1 - 2 q_j of the qubits in S, for every set.
+   {1}         1 - 2 q1
+   
+   {2}         1 - 2 q2
+   
+   {3}         1 - 2 q3
+   
+   {1, 2}      (-1 + 2 q1) (-1 + 2 q2)
+   
+   {1, 3}      (-1 + 2 q1) (-1 + 2 q3)
+   
+   {2, 3}      (-1 + 2 q2) (-1 + 2 q3)
+   
+   {1, 2, 3}   -((-1 + 2 q1) (-1 + 2 q2) (-1 + 2 q3))
+
+Numbers at the target. Temperature suppresses the averages of larger sets more: the factor is a
+product of more polarizations.
+      S           c_S        m_S at target
+      {1}         0.5        0.42
+   
+      {2}         0.353553   0.247487
+   
+      {3}         0.5        0.45
+   
+      {1, 2}      0.353553   0.207889
+   
+      {1, 3}      0.5        0.378
+   
+      {2, 3}      0.353553   0.222739
+   
+      {1, 2, 3}   0.353553   0.1871
+
+Parities as a basis. Together with the constant function they are orthogonal: the 8 x 8 matrix of
+their products.
+   8   0   0   0   0   0   0   0
+   
+   0   8   0   0   0   0   0   0
+   
+   0   0   8   0   0   0   0   0
+   
+   0   0   0   8   0   0   0   0
+   
+   0   0   0   0   8   0   0   0
+   
+   0   0   0   0   0   8   0   0
+   
+   0   0   0   0   0   0   8   0
+   
+   0   0   0   0   0   0   0   8
+
+So a distribution is fixed by its parity averages. Rebuild the model from them, Eq. (A18). Should
+give True.
+   True
+
+Parities as tests, Eq. (A19): half the largest parity gap, the distance, half the root of the sum of
+the squared gaps. Between target and qOff the paper quotes 0.072, 0.101, 0.156.
+   {0.072, 0.100823, 0.155787}
+
+The example of two qubits with one gate and no vertex phases. Its output distribution on 00, 01, 10,
+11.
+           2               2
+   {Cos[th] , 0, 0, Sin[th] }
+
+The model with polarizations r1 and r2: its averages m_1, m_2, m_12.
+   {r1 Cos[2 th], r2 Cos[2 th], r1 r2}
+
+At the Clifford angle the distribution contains only the product r1 r2. The inputs (1/2, 1/2) and
+(1/3, 3/4) give the same four probabilities, and no number of samples separates them.
+     5   3   3   5     5   3   3   5
+   {{--, --, --, --}, {--, --, --, --}}
+     16  16  16  16    16  16  16  16
+
+Away from it, the ratio m_12/(m_1 m_2) does not contain the polarizations and returns the angle.
+            2
+   Sec[2 th]
+
+--- A 8. Two-sided bound ---
+
+Upper bound. Two coins with probabilities a and b of showing 1 are at the distance |a - b|. Should
+give 0.
+   0
+
+Change one coin of three: q1 becomes t1, the others stay. The distance of the two product
+distributions is |q1 - t1|. Should give 0.
+   0
+
+Change the coins one at a time, from qOff to the target: four product distributions, three steps.
+
+The distance of each step equals the change of that coin. Should give two equal lists.
+   {{0.12, 0.16, 0.06}, {0.12, 0.16, 0.06}}
+
+The chain of inequalities of A 8: distance of the models, distance of the coins [Eq. (A20),
+contraction under W], sum of the changes (triangle inequality). Increasing order expected.
+   {0.100823, 0.25162, 0.34}
+
+Both bounds together, Eq. (A22) [Eq. (6) of the main text]. The paper quotes 0.060 <= 0.101 <=
+0.340.
+   {0.06, 0.100823, 0.34}
+
+The same at 2000 random points of the cube. Should give True.
+   True
+
+The three quantities along the straight line from the target (u = 0) through qOff (u = 1): lower
+bound, distance, upper bound. All three vanish only at the target.
+   (plot, see the notebook)
+
+For one qubit the lower bound is an equality: the distance between the models with occupations q and
+t is |c| |q - t|. Should give 0.
+   0
+
+--- A 9. Loss and its minimum ---
+
+One term of the loss of Eq. (A23): the gap between the measured frequency st of the outcome 1 and
+the model frequency. c is the coefficient of the qubit, q its occupation.
+       -1 + c (1 - 2 q)
+   Abs[---------------- + st]
+              2
+
+The term vanishes where the model frequency equals the measured one. Solve for q, and write the
+frequency through the magnetization, st = (1 - mt)/2. The result is the training formula, Eq. (5).
+   c - mt
+   ------
+    2 c
+
+A squared gap has its minimum at the same place: the formula does not depend on how the gap is
+measured.
+          c - mt
+   {{q -> ------}}
+           2 c
+
+The term as a function of q for c = 1/2 and three measured frequencies. Each curve is convex with
+one zero. For st = 0.2 the zero is outside the range, because the model only reaches frequencies
+between 1/4 and 3/4.
+   (plot, see the notebook)
+
+Clipping. For st = 1/5 and c = 1/2 the formula gives a negative occupation.
+     1
+   -(--)
+     10
+
+The minimum of the term over the allowed range 0 <= q <= 1 is at the end point 0, the clipped value.
+    1
+   {--, {q -> 0}}
+    20
+
+The loss against the distance, Eq. (A24), with exact frequencies: loss/n, distance, loss/c_min at
+qOff. The paper quotes 0.049 <= 0.101 <= 0.415.
+   {0.048856, 0.100823, 0.414558}
+
+Statistical efficiency. The standard error of the closed formula for M = 2000 samples, from the
+variance of the magnetization (A 10). The paper quotes (0.020, 0.031, 0.020).
+   {0.020293, 0.030639, 0.019969}
+
+The best possible standard error uses the full distribution. Its Fisher information matrix at the
+target: entry (j, k) is the sum over x of the product of the derivatives of p with respect to q_j
+and q_k, divided by p.
+   2.00457    0.009298   0.179115
+   
+   0.009298   0.822995   0.027498
+   
+   0.179115   0.027498   2.0898
+
+The Cramer-Rao bound for M = 2000. The paper quotes (0.016, 0.025, 0.016): the closed formula has an
+error larger by about a quarter.
+   {0.015854, 0.024654, 0.015531}
+
+A simulation of both estimators. 300 datasets of 2000 samples; for each, the closed formula and the
+maximum of the full likelihood, which needs the frequency of each of the eight strings. The cell
+stores the 300 pairs of answers.
+   (9 s)
+
+Root-mean-square errors of the two estimators over the 300 datasets: closed formula (first row),
+full likelihood (second row). Compare with seClosed and seFull.
+   {{0.020965, 0.030629, 0.019976}, {0.015735, 0.024318, 0.015527}}
+
+The average of the 300 closed-formula answers minus the target: no bias beyond noise.
+   {0.000187, -0.001856, -0.00147}
+
+At high temperature the difference disappears. At q = 1/2 the Fisher information is diagonal with
+the entries 4 c_j^2, the inverse variance of the closed formula per sample. Here 4 c_j^2 is (1, 0.5,
+1).
+   1.    0     0
+   
+   0     0.5   0
+   
+   0     0     1.
+
+--- A 10. Finite-sample guarantees ---
+
+Draw M = 10^5 bitstrings from the target. The first five.
+   {{1, 0, 1}, {0, 0, 0}, {1, 0, 0}, {0, 0, 0}, {0, 0, 0}}
+
+The measured frequency of the outcome 1 for each qubit, and the magnetization.
+   {0.42366, 0.24864, 0.45352}
+
+The training formula, Eq. (5), and its error against the target occupations (0.08, 0.15, 0.05).
+   {{0.07634, 0.14837, 0.04648}, {-0.00366, -0.00163, -0.00352}}
+
+The same from a numerical minimization of the loss of Eq. (A23). The minimum should be 0 and the
+minimizer should equal qTilde.
+   {0., {q1 -> 0.07634, q2 -> 0.14837, q3 -> 0.04648}}
+
+The confidence radius of Eq. (7) for delta = 0.05. Every error above should be smaller in modulus.
+   {0.009785, 0.013838, 0.009785}
+
+The standard error expected from the variance, Sqrt[(1 - m^2)/M]/(2 |c|). The errors above are of
+this size; the radius is a guarantee for the worst case and is larger.
+   {0.00287, 0.004333, 0.002824}
+
+How often does the interval hold? 400 datasets of 2000 samples: the fraction in which all three
+errors are inside the radius of Eq. (7). It should be at least 0.95.
+   1.
+
+The distance between the trained model and the target, between its two bounds, Eq. (A22) at the
+learned occupations. The paper quotes 0.0018 <= 0.0034 <= 0.0088 for one dataset; another seed gives
+other numbers of this size.
+   {0.00183, 0.003364, 0.00881}
+
+The guaranteed version, Eq. (A26): the sum of the radii bounds the distance with probability 0.95.
+The paper quotes 0.033.
+   0.033409
+
+The number of samples that guarantees a distance below 0.05 with probability 0.95. The paper quotes
+4.5 x 10^4.
+   44645.7
+
+The trained model predicts the correlations that the training never used. For each set: the
+prediction c_S times the learned polarizations, the exact value at the target, and the value in the
+samples.
+      S           predicted   exact      in the data
+      {1}         0.42366     0.42       0.42366
+   
+      {2}         0.24864     0.247487   0.24864
+   
+      {3}         0.45352     0.45       0.45352
+   
+      {1, 2}      0.210678    0.207889   0.21046
+   
+      {1, 3}      0.384277    0.378      0.38022
+   
+      {2, 3}      0.225526    0.222739   0.2228
+   
+      {1, 2, 3}   0.191093    0.1871     0.18742
+
+--- A 11. Relative guarantee for rare events ---
+
+The quantities kappa_j of Eq. (A28) between qOff and the target, and their sum.
+   {{0.916291, 0.725937, 0.788457}, 2.43069}
+
+The ratio of the two model probabilities for each of the eight strings, with the two limits
+Exp[-kappa] and Exp[kappa] of Eq. (A29) at the ends of the list. All eight ratios should lie between
+the limits.
+   {0.087977, {0.740915, 1.13451, 1.11469, 1.15051, 1.3086, 1.08568, 1.31829, 1.05582}, 11.3667}
+
+An event of few qubits: 'bit 1 reads 1'. The ratio of its probabilities, between the limits with
+kappa of qubit 1 only.
+   {0.4, 1.2069, 2.5}
+
+The numbers of the example with 100 qubits: the radius of Eq. (7) at M = 10^6 and |c| = 0.5, the
+resulting kappa_j at q = 0.1, and the factors for events of 8 and of 100 qubits. The paper quotes
+0.004, 0.042, 1.4 and Exp[4.2].
+   {0.004073, 0.041581, 1.39466, 4.15811}
+
+Events of all qubits. The chi-square divergence of the two models, and the quantity Xi of the coins,
+Eq. (A30). The first should be below the second.
+   {0.048011, 0.544533}
+
+Eq. (A31) for all 255 non-empty events: the error of the probability of the event divided by Sqrt[Xi
+p(A)]. The largest of these ratios should be below 1.
+   0.219023
+
+Typical events, Eq. (A32). The identity behind it holds for any p0: the derivative of p_q(x) with
+respect to q_1 is the difference between the probability of x with bit 1 flipped and that of x,
+divided by 1 - 2 q_1. General p0 with eight symbolic entries; should give eight zeros.
+   {0, 0, 0, 0, 0, 0, 0, 0}
+
+An unlikely event on the three-qubit chain: all three bits read 1. Its probability at the target.
+   0.063005
+
+Two ways to estimate it from the 300 datasets of 2000 strings of A 9: the trained model (closed
+formula, then the model probability of the string 111), and the fraction of the strings that read
+111, which has the relative error 1/Sqrt[M p]. The relative root-mean-square errors of the two:
+model, counting.
+   {0.004559, 0.089084}
+
+The first-order formula of Eq. (A32) predicts the error of the model: the coefficients g_j for this
+event, and Sqrt[Sum g_j^2 Var(q_j)]. Compare with the first number above.
+   {{0.100195, 0.022446, 0.160313}, 0.003854}
+
+--- A 12. Circuit coefficients of any set of qubits ---
+
+A graph of four qubits with a triangle and a four-cycle: the square 1 - 2 - 3 - 4 with the diagonal
+1 - 3. The edges, with an angle for each, and a vertex phase for each qubit.
+   (plot, see the notebook)
+
+The sixteen bitstrings and their signs 1 - 2 z.
+
+The amplitudes of the circuit on the all-zero input: the Hadamard transform of the diagonal of D,
+divided by 16.
+
+The output distribution p0 and its exact coefficient for a set of qubits: the average of the parity
+of the set.
+
+The cut terms of a set, Eq. (A33): the edges with one end in the set, and the vertex terms of the
+set. Each term is stored as {its qubits, its angle}. For the single qubit 1: three edges and its
+vertex phase.
+   {{{1, 2}, t12}, {{4, 1}, t41}, {{1, 3}, t13}, {{1}, f1}}
+
+For the pair {2, 4}: the edge 1 - 3 is not cut, the other four are, and so are the two vertex terms.
+   {{{1, 2}, t12}, {{2, 3}, t23}, {{3, 4}, t34}, {{4, 1}, t41}, {{2}, f2}, {{4}, f4}}
+
+The cut-term formula, Eq. (A33): the average over all strings z of the product of Exp[-2 I angle
+sign] over the cut terms, where the sign of a term is the product of the signs of its qubits.
+
+For qubit 1 it gives the product of cosines of Eq. (4).
+   Cos[2 f1] Cos[2 t12] Cos[2 t13] Cos[2 t41]
+
+For the pair {2, 4} it gives more than a product of cosines: a second term with sines. This is
+interference.
+   (Cos[2 (f2 + f4 - t12 - t23 - t34 - t41)] + Cos[2 (f2 - f4 + t12 + t23 - t34 - t41)] + 
+    
+   >     Cos[2 (f2 - f4 + t12 - t23 + t34 - t41)] + Cos[2 (f2 + f4 - t12 + t23 + t34 - t41)] + 
+    
+   >     Cos[2 (f2 + f4 + t12 - t23 - t34 + t41)] + Cos[2 (f2 - f4 - t12 + t23 - t34 + t41)] + 
+    
+   >     2 Cos[2 (f4 + t12 + t23)] Cos[2 (f2 + t34 + t41)]) / 8
+   (10 s)
+
+The formula agrees with the exact coefficient for all 15 sets. Should give True.
+   True
+
+Even-subgraph expansion, Eq. (A34). A subset of the cut terms is even if every qubit appears in it
+an even number of times.
+
+For a single qubit only the empty subset is even.
+   {{}}
+
+For the pair {2, 4} there are further even subsets. Each contains for qubit 1, and for qubit 3, both
+edges to the pair or neither; the two vertex terms of the pair come together. Only the qubits of
+each term are shown.
+   {{}, {{1, 2}, {2, 3}, {3, 4}, {4, 1}}, {{1, 2}, {4, 1}, {2}, {4}}, {{2, 3}, {3, 4}, {2}, {4}}}
+
+The expansion: the sum over the even subsets T of (-1)^(|T|/2) times the sines of the terms in T and
+the cosines of the other cut terms.
+
+For the pair {2, 4}: one term per even subset. Compare with c24 above.
+   Cos[2 f2] Cos[2 f4] Cos[2 t12] Cos[2 t23] Cos[2 t34] Cos[2 t41] + 
+    
+   >   Cos[2 t12] Cos[2 t41] Sin[2 f2] Sin[2 f4] Sin[2 t23] Sin[2 t34] + 
+    
+   >   Cos[2 t23] Cos[2 t34] Sin[2 f2] Sin[2 f4] Sin[2 t12] Sin[2 t41] + 
+    
+   >   Cos[2 f2] Cos[2 f4] Sin[2 t12] Sin[2 t23] Sin[2 t34] Sin[2 t41]
+
+It agrees with the exact coefficient for all 15 sets. Should give True.
+   True
+
+All angles Pi/8: the coefficient of a qubit of degree d is 2^(-(d + 1)/2). The four qubits of this
+graph have the degrees 3, 2, 3, 2. First row: exact coefficients; second row: the formula. The paper
+quotes 0.354, 0.25 and 0.177 for degrees two, three and four.
+   {{0.25, 0.353553, 0.25, 0.353553}, {0.25, 0.353553, 0.25, 0.353553}, 0.176777}
+
+--- A 13. Pair ratio and the couplings ---
+
+The ratio of Eq. (A35) for a pair: the coefficient of the pair divided by the two single-qubit
+coefficients. By Eq. (A16) the same ratio is m_jk/(m_j m_k) of the data, for any occupations.
+
+A path of four qubits 1 - 2 - 3 - 4: remove the edges 4 - 1 and 1 - 3 by setting their angles to
+zero. The edge 2 - 3 lies on no triangle, and the ratio is 1/Cos[2 t23]^2, Eq. (A37): one angle and
+no occupation.
+             2
+   Sec[2 t23]
+
+The pair {1, 3} of the path is not joined and has the common neighbor 2: one plus the product of
+four tangents.
+   1 + Tan[2 f1] Tan[2 f3] Tan[2 t12] Tan[2 t23]
+   (9 s)
+
+The pair {1, 4} of the path is at distance three: the ratio is 1, the two bits are uncorrelated in
+p0.
+   1
+
+On the full graph the edge 1 - 2 lies on the triangle 1 - 2 - 3, and its ratio contains the angles
+of the neighboring edges as well, Eq. (S6).
+             2
+   Sec[2 t12]  (1 + Tan[2 f1] Tan[2 f2] Tan[2 t13] Tan[2 t23])
+
+Learning a coupling from data. The path with all angles Pi/8, occupations qPath, and 10^5 samples
+drawn by the recipe of A 2 (circuit string XOR hidden flips).
+
+The averages of bits 2 and 3 and of their parity in the samples.
+   {0.24638, 0.31564, 0.15806}
+
+Eq. (A37) solved for the angle of the edge 2 - 3, next to the true value Pi/8. The occupations were
+not used.
+   {0.396693, 0.392699}
+
+====================================================================================================
+Appendix C. Deployment: compensation
+====================================================================================================
+
+Two independent flips of one bit with probabilities qDev (device) and qAdd (added). The probability
+that the bit is flipped in the end.
+   qAdd (1 - qDev) + (1 - qAdd) qDev
+
+Polarizations multiply when flips are composed. Should give 0.
+   0
+
+The rate of added flips that brings a device with occupation qDev to the target qTarget. Compare
+with Eq. (C1).
+             qDev - qTarget
+   {{qAdd -> --------------}}
+              -1 + 2 qDev
+
+Example: a device occupation of 0.02 and a target of 0.10.
+   0.083333
+
+====================================================================================================
+Appendix D. Which circuits can be learned
+====================================================================================================
+
+--- D 1. Clifford circuits and closed sets ---
+
+The 3 x 3 lattice with the qubits numbered row by row.
+   (plot, see the notebook)
+
+The output distribution of a circuit on this lattice for given edge angles and vertex phases, by the
+same steps as in A 12.
+
+A Clifford circuit: every edge at Pi/4, random vertex phases. Its coefficients c_S for all 512 sets
+are the Hadamard transform of p0.
+
+The sets with a nonzero coefficient: how many of the 512 they are (the empty set is one of them),
+and those of at most four qubits.
+   {54, {{}, {3, 5, 7}, {2, 4, 6, 8}, {1, 5, 9}, {1, 3, 7, 9}}}
+
+A set is closed if every qubit outside it has an even number of neighbors in it.
+
+The even-cut rule, Eq. (D1): every set with a nonzero coefficient is closed. Should give True.
+   True
+
+All non-empty closed sets of the lattice, sorted by size: their number, and the first six. There are
+as many as sets with a nonzero coefficient above. The smallest have three qubits, the two diagonals;
+no single qubit and no pair is closed, so every single-qubit and pair average of a Clifford circuit
+vanishes.
+   {53, {{1, 5, 9}, {3, 5, 7}, {1, 3, 7, 9}, {2, 4, 6, 8}, {1, 2, 4, 6, 8}, {1, 2, 5, 6, 9}}}
+
+Why the diagonal is closed: the number of neighbors on the diagonal for each qubit outside it.
+   {2 -> 2, 3 -> 0, 4 -> 2, 6 -> 2, 7 -> 0, 8 -> 2}
+
+The consequence. The distance of the model from the uniform distribution at equal occupations q = 0,
+0.1, 0.2, 0.3, for the Clifford circuit (first row) and for all angles Pi/8 (second row). The first
+collapses with temperature, the second stays visible.
+   0.383215   0.12564    0.032675   0.008344
+   
+   0.453012   0.310826   0.218696   0.143969
+
+The bound of Eq. (D2) for the Clifford circuit at the same occupations, with the smallest closed set
+of size 3. Each number should be above the first row.
+   {0.69544, 0.356065, 0.150215, 0.044508}
+
+--- D 2. Visibility against anticoncentration ---
+
+The collision ratio, Eq. (D3), in its two forms for the three-qubit chain with symbolic angles: 2^n
+times the sum of the squared probabilities, and the sum of the squared coefficients including the
+empty set. Should give 0.
+   0
+
+Its value for the two circuits on the 3 x 3 lattice: Clifford, Pi/8. The uniform distribution has 1
+and a single string 512.
+   {1.93455, 6.70313}
+
+Coefficients factorize over separated sets. Qubits 1 and 9 are opposite corners, at distance four.
+The coefficient of the pair and the product of the two single-qubit coefficients, for a circuit with
+random angles on the lattice.
+   {0.15631, 0.15631}
+
+The lower bound of Eq. (D4) with I = {1, 9}: the collision ratio, the product of 1 + c_j^2 over I,
+and (1 + c_min^2) to the power Ceiling[n/(d^2 + 1)] with d = 4. Decreasing order expected.
+   {8.75684, 1.34497, 1.00838}
+
+====================================================================================================
+Appendix G. Thermometry
+====================================================================================================
+
+Temperature from the occupation for a known splitting, Eq. (G1). Planck's constant divided by
+Boltzmann's constant, in kelvin per hertz.
+
+A qubit at 5 GHz with occupations 0.005, 0.01 and 0.03, in millikelvin. The paper quotes 45, 52 and
+69 mK.
+   {45.3331, 52.2211, 69.032}
+
+The relative change of the temperature per unit change of the occupation: the derivative of 1/Log[(1
+- x)/x], divided by it. Compare with the second line of Eq. (G1).
+               1
+   -(----------------------)
+                         1
+     (-1 + x) x Log[-1 + -]
+                         x
+
+The error of the occupation that gives the temperature to 10%, and its ratio to the occupation at q
+= 0.01. The paper quotes 45%.
+   0.454917
+
+The number of bitstrings for this accuracy at coefficient c: the variance (1 - c^2 r^2)/(4 c^2 M) of
+the occupation set equal to dq^2. At q = 0.01 the paper quotes 4 x 10^4 for c = 0.5 and 3 x 10^5 for
+c = 0.2.
+   {36719.1, 290404.}
+
+The number is smallest near q = 0.17, where the paper quotes 2 x 10^3 for c = 0.5.
+   {1778.83, {x -> 0.165268}}
+
+The number of bitstrings against the occupation for three coefficients, as in Fig. 20(b).
+   (plot, see the notebook)
+
+Choice of the angle. The connected pair correlation m_23 - m_2 m_3 on the edge 2 - 3 of the path of
+A 13 with one angle b on every edge and no vertex phases. Both end qubits have degree two. Compare
+with Eq. (G2) for d_j + d_k = 4, which is Cos[2 b]^2 Sin[2 b]^2 = Sin[4 b]^2/4 per unit of the two
+polarizations.
+           2
+   Sin[4 b]
+   ---------
+       4
+
+The signal of Eq. (G2) per unit of r_j r_k for the sum dsum = d_j + d_k of the two degrees, and the
+angle that maximizes it.
+
+Chain (dsum = 4), two sites of degree three (6), square lattice (8): the best angle in units of Pi,
+and the signal there. The paper quotes Pi/8, about Pi/10 and Pi/12, with the signals 0.25, 0.15 and
+0.11.
+   4   0.125      0.25
+   
+   6   0.097957   0.148148
+   
+   8   0.083333   0.105469
+
+The signal against the angle for the three cases. It vanishes at small angles and at the Clifford
+angle Pi/4.
+   (plot, see the notebook)
+
+Spectator spins. A probe with vertex phase phi next to one spectator that shifts the phase by +x or
+-x, and is in the state with the plus sign with probability (1 + rho)/2. The coefficient of the
+probe is the average of Cos[2 (phase)] over the two cases.
+   Cos[2 phi] Cos[2 x] - rho Sin[2 phi] Sin[2 x]
+
+It equals Eq. (G3) for one spectator. Should give 0.
+   0
+
+The coefficient against the shift x (coupling times evolution time) for phi = Pi/8 and three
+polarizations of the spectator, as in Fig. 20(c). An unpolarized spectator only lowers the
+visibility; a polarized one shifts the curve, and the shift reads its polarization.
+   (plot, see the notebook)
+
+====================================================================================================
+Sec. S1. Alternative derivation from the relative entropy
+====================================================================================================
+
+The same training formula from the relative entropy, for readers who work with likelihood losses.
+The examples are those of the three-qubit chain of Appendix A.
+
+The derivation of the gradient uses nothing about p0, so we take the model pqg of A 11 with a
+general p0. The probability that bit 1 was flipped, given the output x (Bayes' rule): the part of
+the sum with y_1 = 1, divided by the whole sum.
+
+The derivative of Log p_q(x) with respect to q1 equals (post1 - q1)/(q1 (1 - q1)) for every x, which
+gives Eq. (S1). Should give eight zeros.
+   {0, 0, 0, 0, 0, 0, 0, 0}
+
+The relative entropy between target and model as a function of the three occupations. It vanishes at
+the target, and so does its gradient. Should give 0 and {0, 0, 0}.
+   {0, {0, 0, 0}}
+
+It is not jointly convex. The matrix of second derivatives at 4000 random points of the cube: the
+fraction of points with a negative eigenvalue. The paper quotes about 30%.
+   0.2905
+
+The relative entropy of two coins.
+
+The two bounds of Eq. (S2) at qOff: the average of the relative entropies of the single-bit
+marginals, the relative entropy of the models, the relative entropy of the coins. Increasing order
+expected.
+   {0.005639, 0.025239, 0.146206}
+
+The order holds at random points. Should give True.
+   True
+
+One term of the likelihood loss, Eq. (S3), with sOne of A 9.
+                      -1 + c (1 - 2 q)            1 - c (1 - 2 q)
+   -((1 - st) Log[1 + ----------------]) - st Log[---------------]
+                             2                           2
+
+Its derivative is Eq. (S4). Should give 0.
+   0
+
+Its second derivative is c^2 (st/s^2 + (1 - st)/(1 - s)^2), which is never negative: the loss is
+convex. Should give 0.
+   0
+
+Set the derivative to zero, solve for q and write st = (1 - mt)/2. The result is again Eq. (5).
+   c - mt
+   ------
+    2 c
+
+The two losses for c = 1/2 and st = 0.3: the gap of A 9 and the likelihood term, shifted to zero at
+its minimum. Different functions, same minimum.
+   (plot, see the notebook)
+
+The numerical minimum of the likelihood loss on the 10^5 samples of A 10, next to qTilde.
+   {{0.07634, 0.14837, 0.04648}, {0.07634, 0.14837, 0.04648}}
+
+For the trained model: the relative entropy to the target, and the bound of Eq. (S5). Increasing
+order expected.
+   {0.00003, 0.000491}
+
+Pinsker's inequality for the trained model: the distance, Sqrt[KL/2], and the relative entropy in
+bits. The paper quotes 0.0034, 0.0039 and about 4 x 10^-5 bits.
+   {0.003364, 0.003892, 0.000044}
+
+====================================================================================================
+Sec. S2. The classical counterpart
+====================================================================================================
+
+A classical model on the graph of A 12: every term of the circuit flips its bits independently with
+probability Sin[angle]^2, one bit for a vertex term and two for an edge. The terms as {qubits, flip
+probability}.
+
+Its distribution: start from the string 0000 and apply the terms one after another. A term with
+probability pr moves the fraction pr of the weight of each string to the string with the bits of the
+term flipped.
+
+The parity average of the pair {2, 4} in this model. It is the product of Cos[2 angle] over the cut
+terms: the empty subset of Eq. (A34), without the interference term of c24.
+   Cos[2 f2] Cos[2 f4] Cos[2 t12] Cos[2 t23] Cos[2 t34] Cos[2 t41]
+
+For single qubits the two models agree: the classical model has the visibilities of Eq. (4). Should
+give {0, 0, 0, 0}.
+   {0, 0, 0, 0}
+
+On the path without vertex phases (a tree) the classical model is the circuit: no two sets of flips
+lead to the same output. The largest difference of the 16 probabilities at random angles. Should
+give 0.
+   0
+
+On the full graph with all angles Pi/8 the two distributions differ. Their total variation distance.
+   0.347541
+
+End of the walk-through. The statements of Secs. S4 (fourth moment of the sparse ensemble) and S5
+(flag qubits) are verified in checks.nb, next to pass/fail versions of the statements above.
