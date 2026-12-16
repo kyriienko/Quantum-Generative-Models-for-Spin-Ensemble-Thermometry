@@ -11,7 +11,7 @@ This repository is meant for checking the results.
 
 | Folder | Content |
 |---|---|
-| `paper/` | LaTeX source `main.tex` and compiled `paper.pdf`: main text, Appendices A to G, and the Supplemental Material (Secs. S1 to S9) |
+| `paper/` | LaTeX source `main.tex` and the compiled PDF, figures `Fig1.pdf` to `Fig20.pdf` and `FigS1.pdf` to `FigS9.pdf`: main text, Appendices A to G, and the Supplemental Material (Secs. S1 to S9) |
 | `iqpgibbs/` | Python package: closed-form training, exact enumeration, transfer-matrix methods, classical samplers, simulator and processor backends |
 | `tests/` | Tests of the package against exact enumeration, and of stored data against fresh calculations |
 | `experiments/`, `configs/` | One script per numerical experiment, with fixed seeds |
