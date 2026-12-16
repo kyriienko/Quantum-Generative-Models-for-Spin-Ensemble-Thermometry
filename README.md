@@ -47,7 +47,7 @@ transfer-matrix likelihoods, the exact and classical samplers, the noisy-simulat
 the encoded circuits. They repeat the checks of the coefficients, of the Clifford rule, of the reduction to the all-zero input and of the
 transfer-matrix likelihood that Sec. S9 of the Supplemental Material lists.
 `tests/test_stored_data.py` also recomputes stored data from their stored inputs: the visibilities and
-distances of Figs. 2 and 4, and the flip rates and occupations of two processor runs.
+distances of Figs. 2 and 3, and the flip rates and occupations of two processor runs.
 
 The tests do not rerun the experiments. Statements that need hours of computing, such as the comparison with
 other generative models, are checked by the scripts below.
@@ -126,17 +126,17 @@ The bibliography is in `references.bib`.
 If you use this code or data, please cite
 
 > O. Kyriienko, "Trained classically, deployed on 100-qubit processors: quantum generative models
-> for spin-ensemble thermometry", arXiv:XXXX.XXXXX (2026).
+> for spin-ensemble thermometry", [arXiv:2612.23165](https://arxiv.org/abs/2612.23165) (2026).
 
 ```bibtex
 @article{kyriienko2026trained,
   author        = {Kyriienko, Oleksandr},
   title         = {Trained classically, deployed on 100-qubit processors: quantum generative models for spin-ensemble thermometry},
   year          = {2026},
-  eprint        = {XXXX.XXXXX},
+  eprint        = {2612.23165},
   archivePrefix = {arXiv},
   primaryClass  = {quant-ph},
-  url           = {https://arxiv.org/abs/XXXX.XXXXX}
+  url           = {https://arxiv.org/abs/2612.23165}
 }
 ```
 

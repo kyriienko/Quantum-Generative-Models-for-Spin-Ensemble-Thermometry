@@ -25,17 +25,17 @@ readout, and average the two, which removes the bias of the readout towards 0.
 |---|---|---|---|---|
 | `batch7` | P | 16 (4 x 4 block) | square lattice, 48 gates, `theta = pi/16`; angle sweep and input sweep, raw and mitigated | table of simulations against devices |
 | `batch8` | P | 120 | first pass on all qubits; used to choose the qubits to exclude | section "A run on a 120-qubit processor" |
-| `batch9` | P | 102 | lattice minus 18 excluded qubits, 318 gates; the run of Fig. 5 | same, Fig. 5 |
+| `batch9` | P | 102 | lattice minus 18 excluded qubits, 318 gates; the run of Fig. 4 | same, Figs. 4 and 10 |
 | `batch11_phoenix_n16`, `batch13_chicago_n16` | P, C | 16 | first design of a random degree-5 graph, least visible qubit `c_min = 0.1`; angle sweep only; this design failed | "Routed graphs" |
 | `batch14` to `batch20` | C | 16 | degree 5 with `c_min` 0.3 (14, 20 with two routings), 0.2 (18), 0.5 (19); degree 3 (16), degree 4 (17); the graph of the lattice, native (15) | Table "Angle sweeps on processor C" |
 | `batch21`, `batch22` | C | 24, 36 | degree 5 | same |
 | `batch23` to `batch25` | C | 16, 24, 36 | degree 5 compiled by a router that minimizes layers | same |
 | `batch26_chicago_n120_lattice` | C | 120 | model of the full lattice (graph and angles) and its angle sweep | layout of the 120-qubit run |
 | `batch28_chicago_n100_G` | C | 100 | designed graph G (143 couplers, 286 gates, 8 layers): angle sweep and 64 input strings (raw) | "A designed graph on 100 qubits" |
-| `batch29_chicago_n100_thermo` | C | 100 | graph G: time sweep (`A_*`), prepared occupations with gates (`B_raw`) and without (`C_raw`) | "Thermometry and dynamics", Fig. 7 |
+| `batch29_chicago_n100_thermo` | C | 100 | graph G: time sweep (`A_*`), prepared occupations with gates (`B_raw`) and without (`C_raw`) | "Thermometry and dynamics", Fig. S9 |
 | `batch30_chicago_n120_lattice_thermo` | C | 120 | time sweep on the full lattice | same |
-| `batch31_chicago_TU`, `batch31_chicago_TU_B` | C | 100 | graph T with uniform couplings: time sweep, prepared occupations (`B*`), further sets (`Aext`, `M*`) | same, Fig. 7 |
-| `batch31_chicago_TH` | C | 100 | graph T with heterogeneous couplings (153 couplers): time sweep | same, Fig. 6 |
+| `batch31_chicago_TU`, `batch31_chicago_TU_B` | C | 100 | graph T with uniform couplings: time sweep, prepared occupations (`B*`), further sets (`Aext`, `M*`) | same, Figs. 11 and S9 |
+| `batch31_chicago_TH` | C | 100 | graph T with heterogeneous couplings (153 couplers): time sweep | same, Fig. 5 |
 | `design_G.json`, `design_T.json` | C | 100 | the designed graphs: edges, couplers used, layout in the plane, measured flip rates and occupations | |
 
 ## Files
