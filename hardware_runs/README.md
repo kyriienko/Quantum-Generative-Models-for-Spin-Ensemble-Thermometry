@@ -1,18 +1,15 @@
 # Processor runs
 
-The measured data behind the processor results of the paper (the section "Deployment on a noisy
+Here we store the measured data behind the processor results of the paper (the section "Deployment on a noisy
 processor" of the appendix, with its subsections "Lattice run on 102 qubits", "Thermometry
 and dynamics on 100 qubits" and "Designed graph on 100 qubits", the subsection "Routed graphs on two
-lattice processors" in Sec. S7 of the Supplemental Material, and the figures of these parts). Only results are stored: no
-job identifiers, no circuits, no submission code, and no backend calibration tables. The runs
-cannot be repeated exactly, because the state of a processor changes; the files are the record.
+lattice processors" in Sec. S7 of the Supplemental Material, and the figures of these parts). Only results are stored. We do not include
+job identifiers, circuits, or submission code as it is done via Haiqu SDK and required API keys. We also do not add backend calibration tables for Nighthawk r2 processors, as these can be requested from IBM directly. Note that the runs cannot be repeated exactly (different calibrations) but batches over 2 weeks of simulations and 2 devices (ibm_phoenix and ibm_chicago) showed very similar and repeatable performance. The files show these records.
 
 Processor P of the paper is `ibm_phoenix` and processor C is `ibm_chicago`. Both are 120-qubit processors with a square-lattice coupling map.
-All circuits were compiled to the processor's native gates (controlled-Z) with the qubits
-pinned to the model; "gates" and "layers" below count controlled-Z gates and their depth in the
-compiled circuit.
+All circuits were compiled to the processor's native gates (controlled-Z) with the qubits pinned to the model. "Gates" and "layers" below count controlled-Z gates and their depth in the compiled circuit.
 
-What was measured. Every run reports **parity averages** `<Z_S>` of chosen sets `S` of qubits
+Every run reports **parity averages** `<Z_S>` of chosen sets `S` of qubits
 (all single qubits, and random connected sets of 2 to 5 qubits), averaged over the shots of
 the run, together with the input string `Y` (which qubits were flipped before the circuit)
 and the angle scale `s` (all entangling angles multiplied by `s`). Individual bitstrings were
