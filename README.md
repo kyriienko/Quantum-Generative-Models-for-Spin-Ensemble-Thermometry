@@ -1,15 +1,13 @@
 # Quantum generative models for spin-ensemble thermometry
 
-Code, data and checks that support the results of the paper "Trained classically, deployed on
+This repo stores the code, data and checks that support the results of the paper "Trained classically, deployed on
 100-qubit processors: quantum generative models for spin-ensemble thermometry" in `paper/`.
 
-The model is the thermal state of a spin Hamiltonian dressed by a commuting (IQP) circuit. Its
+The model is the thermal state of a spin Hamiltonian dressed by an IQP circuit. Its
 parameters, one occupation per qubit, follow from single-qubit averages of the data through a closed
 formula, and the same circuit run on a quantum processor generates new samples.
 
-This repository is meant for checking the results, not for reproducing the presentation of the
-paper. Every number the paper quotes can be traced to one of: the tests, a stored result and the
-script that wrote it, or a processor run.
+This repository is meant for checking the results.
 
 | Folder | Content |
 |---|---|
@@ -18,7 +16,7 @@ script that wrote it, or a processor run.
 | `tests/` | Tests of the package against exact enumeration, and of stored data against fresh calculations |
 | `experiments/`, `configs/` | One script per numerical experiment, with fixed seeds |
 | `results/` | Output of the experiments (JSON, NPZ) with an index in `results/README.md` |
-| `figure_scripts/` | One script per figure; the plotted arrays are in `figure_scripts/data/` and described in its `README.md` |
+| `figure_scripts/` | One script per figure. The plotted arrays are in `figure_scripts/data/` and described in its `README.md` |
 | `hardware_runs/` | Measured data of the processor runs and the script that recomputes their summary table |
 | `verification/` | Mathematica notebook that checks the derivations of the appendices and of the Supplemental Material |
 
@@ -97,8 +95,7 @@ recomputes the row of the table of angle sweeps for that run.
 Open `verification/verification.nb` in Mathematica (version 13 or later) and choose Evaluation > Evaluate
 Notebook. It runs 48 checks in about a minute and ends with a table in which every line should read PASS.
 Without the front end: `wolframscript -file verification/verification.wls`. Each check is named by the
-appendix or the section of the Supplemental Material that contains the statement: identities are verified symbolically on a graph of four qubits with a triangle and a
-four-cycle, inequalities at random points, and numbers quoted in the text are recomputed.
+appendix or the section of the Supplemental Material that contains the statement: identities are verified symbolically on a graph of four qubits with a triangle and a four-cycle, inequalities at random points, and numbers quoted in the text are recomputed.
 `verification/check_rare_events.py` (NumPy only) repeats the numerical example of Appendix A 11 on the 4 x 4
 lattice.
 
